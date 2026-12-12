@@ -8,7 +8,7 @@ ADM_inst='/bin'
 # Key="$(cat < /etc/cghkey)" && _Key='/etc/cghkey'
 [[ -d /etc/ADMcgh ]] || mkdir /etc/ADMcgh
 [[ -d /etc/ADMcgh/bin ]] || mkdir /etc/ADMcgh/bin 
-[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp)
+[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp)
 #FELICIDADES, NUNCA DEJES DE APRENDER
 # _Key='/etc/cghkey'
 
@@ -20,30 +20,30 @@ rule2SEC="-t nat -I PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 5400"
 
 call_key_fija () {
 
-echo -ne " CHECK SERVER 1 "
+echo -ne "\033[1m VERIFICAR SERVIDOR 1 \033[0m"
 
-  if wget --no-check-certificate -t3 -T3 -O ${ADM_slow}/server.key https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/server.key &>/dev/null ; then
+  if wget --no-check-certificate -t3 -T3 -O ${ADM_slow}/server.key https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/server.key &>/dev/null ; then
   chmod +x ${ADM_slow}/server.key
   msg -verd "[OK]"    
   else    
-  msg -verm "[fail]"    
+  msg -verm "[FALHA]"
   msg -bar3
-  msg -ama "No se pudo descargar el key"
-  read -p "ENTER PARA CONTINUAR"
+  msg -ama "NÃO FOI POSSÍVEL BAIXAR O CHAVE"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   rm -f ${ADM_slow}/pidfile
   exit 0
   fi
 
-echo -ne " CHECK SERVER 2 "
+echo -ne "\033[1m VERIFICAR SERVIDOR 2 \033[0m"
 
-if wget --no-check-certificate -t3 -T3 -O ${ADM_slow}/server.pub https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/server.pub &>/dev/null ; then
+if wget --no-check-certificate -t3 -T3 -O ${ADM_slow}/server.pub https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/server.pub &>/dev/null ; then
   chmod +x ${ADM_slow}/server.pub
   msg -verd "[OK]"    
   else    
-  msg -verm "[fail]"    
+  msg -verm "[FALHA]"
   msg -bar3
-  msg -ama "No se pudo descargar el key"
-  read -p "ENTER PARA CONTINUAR"
+  msg -ama "NÃO FOI POSSÍVEL BAIXAR O CHAVE"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   rm -f ${ADM_slow}/pidfile
   exit 0
   fi
@@ -52,35 +52,35 @@ if wget --no-check-certificate -t3 -T3 -O ${ADM_slow}/server.pub https://raw.git
 
 create_random_text_file () {
 msg -bar3
-print_center -verd "  NOTA IMPORTANTE !!! \n RECUERDA INGRESAR \n CLAVE PUBLICA (.PUB )\n CLAVE PRIVADA ( .KEY ) \n AMBAS COMPATIBLES "
+print_center -verd "  NOTA IMPORTANTE !!! \n LEMBRE-SE DIGITAR \n CHAVE PUBLICA (.PUB )\n CHAVE PRIVADA ( .CHAVE ) \n AMBAS COMPATIBLES "
 msg -bar3
 while true; do
-    echo -e "INGRESA TU CLAVE .PUB EN FORMATO BASE64"
-    read -p " CODE PUB :" _pub
+    echo -e "\033[1mDIGITE SUA CHAVE .PUB EM FORMATO BASE64\033[0m"
+    read -p $'\033[1m'" CODE PUB :"$'\033[0m' _pub
 
     # Comprobar si la entrada no está vacía
     if [ -n "$_pub" ]; then
         echo $_pub > ${ADM_slow}/server.pub
-        echo "La clave pública se ha guardado en ${ADM_slow}/server.pub"
+        echo "CHAVE PÚBLICA SALVA EM ${ADM_slow}/server.pub"
         break
     else
-        echo "La entrada no puede estar vacía. Por favor, intenta de nuevo."
+        echo $'\033[1m'"A ENTRADA NÃO PODE ESTAR VAZIA. POR FAVOR, TENTE DE NOVO."$'\033[0m'
     fi
 done
 
 
 
 while true; do
-    echo -e "INGRESA TU CLAVE .KEY EN FORMATO .KEY"
-    read -p " CODE KEY :" _key
+    echo -e "\033[1mDIGITE SUA CHAVE .CHAVE EM FORMATO .CHAVE\033[0m"
+    read -p $'\033[1m'" CODE CHAVE :"$'\033[0m' _key
 
     # Comprobar si la entrada no está vacía
     if [ -n "$_key" ]; then
         echo $_key > ${ADM_slow}/server.key
-        echo "La clave privada se ha guardado en ${ADM_slow}/server.key"
+        echo "CHAVE PRIVADA SALVA EM ${ADM_slow}/server.key"
         break
     else
-        echo "La entrada no puede estar vacía. Por favor, intenta de nuevo."
+        echo $'\033[1m'"A ENTRADA NÃO PODE ESTAR VAZIA. POR FAVOR, TENTE DE NOVO."$'\033[0m'
     fi
 done
 }
@@ -90,13 +90,13 @@ show_menu() {
 while true; do
 clear&&clear
 tittle
-print_center -verd "  NOTA IMPORTANTE !!! \n LA KEY FIJA, SIEMPRE SERA LA MISMA \n A EXEPCION DEL NameServer\n SU PublicKey (KEY) SERA LA MISMA AUNQUE REINSTALES "
+print_center -verd "  NOTA IMPORTANTE !!! \n A CHAVE FIXA PERMANECE A MESMA \n EXCETO O SERVIDOR DE NOMES\n A CHAVE PÚBLICA É MANTIDA MESMO APÓS A REINSTALAÇÃO "
 msg -bar3
-print_center -verm2 "  ESTA OPCION NO SALDRA MAS \n LEE DETENIDAMENTE ANTES DE SALIR!! "
+print_center -verm2 "  ESTA OPÇÃO NÃO SALDRA MAIS \n LEE DETENIDAMENTE ANTES DE SAIR!! "
 msg -bar3
-menu_func "USAR KEY FIJA ( ADMcgh )" "$(msg -ama "CARGAR TU PUB/KEY")" "$(msg -verd "GENERAR KEY RAMDOM")" "$(msg -ama "USAR EXISTENTE")" "$(msg -verm "CANCELAR")" 
+menu_func "USAR KEY FIJA ( ADMcgh )" "$(msg -ama "CARREGAR SEU PUB/CHAVE")" "$(msg -verd "GERAR CHAVE RAMDOM")" "$(msg -ama "USAR EXISTENTE")" "$(msg -verm "CANCELAR")"
 msg -bar3
-read -p "Ingrese su opción: " OPTION
+read -p $'\033[1m'"DIGITE SUA OPÇÃO: "$'\033[0m' OPTION
 
         case $OPTION in
             1)
@@ -118,7 +118,7 @@ read -p "Ingrese su opción: " OPTION
                 break
                 ;;
 			4) 
-				[[ -e ${ADM_slow}/server.pub ]] && break || echo -e " NO EXISTE KEY PUB "
+				[[ -e ${ADM_slow}/server.pub ]] && break || echo -e "\033[1m NÃO EXISTE CHAVE PUB \033[0m"
 				touch ${ADM_slow}/pidfile
 			;;
 			5) 
@@ -127,7 +127,7 @@ read -p "Ingrese su opción: " OPTION
 				break
 			;;
             *)
-                echo "Opción no válida. Intente de nuevo."
+                echo $'\033[1m'"OPÇÃO NÃO VÁLIDA. TENTE DE NOVO."$'\033[0m'
                 ;;
         esac
     done
@@ -168,8 +168,8 @@ info(){
   clear&&clear
   nodata(){
   msg -bar3
-  msg -ama "        !SIN INFORMACION SLOWDNS!"
-  read -p "ENTER PARA CONTINUAR"
+  msg -ama "        !SEM INFORMAÇÃO SLOWDNS!"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   exit 0
   }  
   if [[ -e  ${ADM_slow}/domain_ns ]]; then
@@ -200,23 +200,23 @@ info(){
   fi
   
   msg -bar3
-  print_center -verd "  NOTA IMPORTANTE !!! \n AQUI ESTA SU INFORMACION DE CONEXION \n SU NameServer (NS )\n SU PublicKey (KEY) "
+  print_center -verd "  NOTA IMPORTANTE !!! \n AQUI ESTA SEU INFORMAÇÃO DE CONEXÃO \n SEU NAMESERVER (NS )\n SEU PUBLICKEY (CHAVE) "
   msg -bar3
-  print_center -ama " SU IP PUBLICA/IP-DNS "
+  print_center -ama " SEU IP PUBLICA/IP-DNS "
   print_center -verd "$(cat < /bin/ejecutar/IPcgh)"
   msg -bar3
-  print_center -ama " NameServer ( NS ) "
+  print_center -ama " NAMESERVER ( NS ) "
   print_center -verd "${ns}"
   msg -bar3
-  print_center -ama " Public Key ( Pubkey ) " 
+  print_center -ama " PUBLIC CHAVE ( PUBKEY ) "
   print_center -verd "${key}"
   msg -bar3
-  print_center -verm2 "   ADVERTENCIA !!!"
-  print_center -ama " ESTE KEY SOLO ES PARA CONEXION BACK \n GUARDELA POR SI CREO UNA LLAVE RAMDOM "
+  print_center -verm2 "   AVISO !!!"
+  print_center -ama " ESTE CHAVE APENAS É PARA CONEXÃO BACK \n GUARDELA POR SIM CREO UMA LLAVE RAMDOM "
   msg -bar3
   print_center "${_key}"
   msg -bar3
-  read -p " ENTER PARA CONTINUAR"
+  read -p $'\033[1m'" ENTER PARA CONTINUAR"$'\033[0m'
   }    
   
   drop_port(){      
@@ -260,60 +260,60 @@ info(){
   local PRT=$(cat ${ADM_slow}/protc)
   msg -bra " INSTALADOR SLOWDNS "    
   msg -bar3  
-  echo -e " $(msg -ama "Redireccion SlowDns:") $(msg -verd "$(echo -e "${PRT}" | tr [:lower:] [:upper:])") : $(msg -verd "$PORT") $(msg -ama " -> ") $(msg -verd "5300")" 
+  echo -e " $(msg -ama "REDIRECIONAMENTO SLOWDNS:") $(msg -verd "$(echo -e "${PRT}" | tr [:lower:] [:upper:])") : $(msg -verd "$PORT") $(msg -ama " -> ") $(msg -verd "5300")"
   msg -bar3 
   [[ -e /dominio_NS.txt && ! -e ${ADM_slow}/domain_ns ]] && cp /dominio_NS.txt ${ADM_slow}/domain_ns
   [[ -e ${ADM_slow}/domain_ns ]] && NS1=$(cat < ${ADM_slow}/domain_ns) || unset NS1 NS
   unset NS   
   [[ -z $NS1 ]] && {
   while [[ -z $NS ]]; do 
-  echo -ne "\e[1;31m TU DOMINIO NS \e[1;37m: "    
+  echo -ne "\e[1;31m SEU DOMÍNIO NS \e[1;37m: \033[0m"
   read NS 
   tput cuu1 && tput dl1      
   done    
     } || {
-  echo -e "\e[1;31m      TIENES UN DOMINIO NS YA REGISTRADO \e[1;37m "    
-  echo -e "\e[1;32m   TU NS ES : ${NS1} \e[1;37m "    
-  echo -e "  SI QUIERES UTILIZARLO, SOLO PRESIONA ENTER "
-  echo -e "       CASO CONTRARIO DIJITA TU NUEVO NS "
+  echo -e "\e[1;31m      VOCÊ TEM UM DOMÍNIO NS JÁ REGISTRADO \e[1;37m \033[0m"
+  echo -e "\e[1;32m   SEU NS É : ${NS1} \e[1;37m \033[0m"
+  echo -e "\033[1m  SIM DESEJA UTILIZARLO, APENAS PRESSIONE ENTER \033[0m"
+  echo -e "\033[1m       CASO CONTRÁRIO DIGITE SEU NOVO NS \033[0m"
   msg -bar3 
-  echo -ne "\e[1;31m TU DOMINIO NS \e[1;37m: "    
+  echo -ne "\e[1;31m SEU DOMÍNIO NS \e[1;37m: \033[0m"
   read NS
   [[ -z $NS ]] && NS="${NS1}"  
   tput cuu1 && tput dl1          
   echo "$NS" > ${ADM_slow}/domain_ns
 	}
   echo "$NS" > ${ADM_slow}/domain_ns
-  echo -e " $(msg -ama "NAME SERVER:") $(msg -verd "$NS")"      
+  echo -e " $(msg -ama "NAME SERVIDOR:") $(msg -verd "$NS")"
   msg -bar3
   if [[ ! -e ${ADM_inst}/dns-server ]]; then    
-  msg -ama " Descargando binario...." 
+  msg -ama " BAIXANDO BINÁRIO...."
   [[ $(uname -m 2> /dev/null) != x86_64 ]] && {
-  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/SlowDNS https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/aarch64/SlowDNS.bin &>/dev/null ; then
+  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/SlowDNS https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/aarch64/SlowDNS.bin &>/dev/null ; then
   chmod +x /etc/ADMcgh/bin/SlowDNS
   [[ -e ${ADM_inst}/dns-server ]] && rm -f ${ADM_inst}/dns-server
   ln -s /etc/ADMcgh/bin/SlowDNS ${ADM_inst}/dns-server
   msg -verd "[OK]"    
   else    
-  msg -verm "[fail]"    
+  msg -verm "[FALHA]"
   msg -bar3
-  msg -ama "No se pudo descargar el binario"    
-  msg -verm "Instalacion canselada"    
-  read -p "ENTER PARA CONTINUAR"
+  msg -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO"
+  msg -verm "INSTALAÇÃO CANCELADA"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   exit 0    
   fi
   } || {   
-  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/SlowDNS https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/x86_64/SlowDNS.bin &>/dev/null ; then
+  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/SlowDNS https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/x86_64/SlowDNS.bin &>/dev/null ; then
   chmod +x /etc/ADMcgh/bin/SlowDNS
   [[ -e ${ADM_inst}/dns-server ]] && rm -f ${ADM_inst}/dns-server
   ln -s /etc/ADMcgh/bin/SlowDNS ${ADM_inst}/dns-server 
   msg -verd "[OK]"    
   else    
-  msg -verm "[fail]"    
+  msg -verm "[FALHA]"
   msg -bar3    
-  msg -ama "No se pudo descargar el binario"    
-  msg -verm "Instalacion canselada"    
-  read -p "ENTER PARA CONTINUAR"
+  msg -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO"
+  msg -verm "INSTALAÇÃO CANCELADA"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   exit 0    
   fi
   }
@@ -344,17 +344,17 @@ info(){
   msg -bar3      
   if ! rule_exists filter "$rule1"; then
     iptables $rule1
-		print_center -verd " REGLA DE TRAFICO AGREGADA "
+		print_center -verd " REGRA DE TRÁFEGO ADICIONADA "
 		else
-		print_center -verm2 " REGLA DE TRAFICO YA EXISTE "
+		print_center -verm2 " REGRA DE TRÁFEGO JÁ EXISTE "
   fi
   msg -bar3      
   # Comprueba y agrega la segunda regla si no existe
 	if ! rule_exists nat "$rule2"; then
 		iptables $rule2
-		print_center -verd " REGLA DE REDIRECCIONES AGREGADA "
+		print_center -verd " REGRA DE REDIRECIONAMENTO ADICIONADA "
 		else
-		print_center -verm2 " REGLA DE REDIRECCION YA EXISTE "
+		print_center -verm2 " REGRA DE REDIRECIONAMENTO JÁ EXISTE "
 	fi
 	msg -bar3
 print_center -verd "  INICIANDO SLOWDNS "
@@ -373,13 +373,13 @@ print_center -verd "  INICIANDO SLOWDNS "
 	#crontab /root/cron
 	service cron restart
   #-------------------------
-  msg -verd "    Con Exito!!!"       
+  msg -verd "    COM SUCESSO!!!"
   msg -bar3      
   else    
-  msg -verm "    Con Fallo!!!"       
+  msg -verm "    COM FALHA!!!"
   msg -bar3      
   fi      
-  read -p "ENTER PARA CONTINUAR"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   }    
 
 
@@ -405,60 +405,60 @@ ini_slow_new(){
   local PRT=$(cat ${ADM_slow}/protcSEC)
   msg -bra " INSTALADOR SLOWDNS "    
   msg -bar3  
-  echo -e " $(msg -ama "Redireccion SlowDns:") $(msg -verd "$(echo -e "${PRT}" | tr [:lower:] [:upper:])") : $(msg -verd "$PORT") $(msg -ama " -> ") $(msg -verd "5300")" 
+  echo -e " $(msg -ama "REDIRECIONAMENTO SLOWDNS:") $(msg -verd "$(echo -e "${PRT}" | tr [:lower:] [:upper:])") : $(msg -verd "$PORT") $(msg -ama " -> ") $(msg -verd "5300")"
   msg -bar3 
   [[ -e /dominio_NS.txt && ! -e ${ADM_slow}/domain_ns ]] && cp /dominio_NS.txt ${ADM_slow}/domain_ns
   [[ -e ${ADM_slow}/domain_ns ]] && NS1=$(cat < ${ADM_slow}/domain_ns) || unset NS1 NS
   unset NS   
   [[ -z $NS1 ]] && {
   while [[ -z $NS ]]; do 
-  echo -ne "\e[1;31m TU DOMINIO NS \e[1;37m: "    
+  echo -ne "\e[1;31m SEU DOMÍNIO NS \e[1;37m: \033[0m"
   read NS 
   tput cuu1 && tput dl1      
   done    
     } || {
-  echo -e "\e[1;31m      TIENES UN DOMINIO NS YA REGISTRADO \e[1;37m "    
-  echo -e "\e[1;32m   TU NS ES : ${NS1} \e[1;37m "    
-  echo -e "  SI QUIERES UTILIZARLO, SOLO PRESIONA ENTER "
-  echo -e "       CASO CONTRARIO DIJITA TU NUEVO NS "
+  echo -e "\e[1;31m      VOCÊ TEM UM DOMÍNIO NS JÁ REGISTRADO \e[1;37m \033[0m"
+  echo -e "\e[1;32m   SEU NS É : ${NS1} \e[1;37m \033[0m"
+  echo -e "\033[1m  SIM DESEJA UTILIZARLO, APENAS PRESSIONE ENTER \033[0m"
+  echo -e "\033[1m       CASO CONTRÁRIO DIGITE SEU NOVO NS \033[0m"
   msg -bar3 
-  echo -ne "\e[1;31m TU DOMINIO NS \e[1;37m: "    
+  echo -ne "\e[1;31m SEU DOMÍNIO NS \e[1;37m: \033[0m"
   read NS
   [[ -z $NS ]] && NS="${NS1}"  
   tput cuu1 && tput dl1          
   echo "$NS" > ${ADM_slow}/domain_ns
 	}
   echo "$NS" > ${ADM_slow}/domain_ns
-  echo -e " $(msg -ama "NAME SERVER:") $(msg -verd "$NS")"      
+  echo -e " $(msg -ama "NAME SERVIDOR:") $(msg -verd "$NS")"
   msg -bar3
   if [[ ! -e ${ADM_inst}/dns-server ]]; then    
-  msg -ama " Descargando binario...." 
+  msg -ama " BAIXANDO BINÁRIO...."
   [[ $(uname -m 2> /dev/null) != x86_64 ]] && {
-  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/SlowDNS https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/aarch64/SlowDNS.bin &>/dev/null ; then
+  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/SlowDNS https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/aarch64/SlowDNS.bin &>/dev/null ; then
   chmod +x /etc/ADMcgh/bin/SlowDNS
   [[ -e ${ADM_inst}/dns-server ]] && rm -f ${ADM_inst}/dns-server
   ln -s /etc/ADMcgh/bin/SlowDNS ${ADM_inst}/dns-server
   msg -verd "[OK]"    
   else    
-  msg -verm "[fail]"    
+  msg -verm "[FALHA]"
   msg -bar3
-  msg -ama "No se pudo descargar el binario"    
-  msg -verm "Instalacion canselada"    
-  read -p "ENTER PARA CONTINUAR"
+  msg -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO"
+  msg -verm "INSTALAÇÃO CANCELADA"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   exit 0    
   fi
   } || {   
-  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/SlowDNS https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/x86_64/SlowDNS.bin &>/dev/null ; then
+  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/SlowDNS https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/x86_64/SlowDNS.bin &>/dev/null ; then
   chmod +x /etc/ADMcgh/bin/SlowDNS
   [[ -e ${ADM_inst}/dns-server ]] && rm -f ${ADM_inst}/dns-server
   ln -s /etc/ADMcgh/bin/SlowDNS ${ADM_inst}/dns-server 
   msg -verd "[OK]"    
   else    
-  msg -verm "[fail]"    
+  msg -verm "[FALHA]"
   msg -bar3    
-  msg -ama "No se pudo descargar el binario"    
-  msg -verm "Instalacion canselada"    
-  read -p "ENTER PARA CONTINUAR"
+  msg -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO"
+  msg -verm "INSTALAÇÃO CANCELADA"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   exit 0    
   fi
   }
@@ -487,17 +487,17 @@ ini_slow_new(){
   msg -bar3      
   if ! rule_exists filter "$rule1SEC"; then
     iptables $rule1SEC
-		print_center -verd " REGLA 2 DE TRAFICO AGREGADA "
+		print_center -verd " REGRA 2 DE TRÁFEGO ADICIONADA "
 		else
-		print_center -verm2 " REGLA 2 DE TRAFICO YA EXISTE "
+		print_center -verm2 " REGRA 2 DE TRÁFEGO JÁ EXISTE "
   fi
   msg -bar3      
   # Comprueba y agrega la segunda regla si no existe
 	if ! rule_exists nat "$rule2SEC"; then
 		iptables $rule2SEC
-		print_center -verd " REGLA 2 DE REDIRECCIONES AGREGADA "
+		print_center -verd " REGRA 2 DE REDIRECIONAMENTO ADICIONADA "
 		else
-		print_center -verm2 " REGLA 2 DE REDIRECCION YA EXISTE "
+		print_center -verm2 " REGRA 2 DE REDIRECIONAMENTO JÁ EXISTE "
 	fi
 	msg -bar3
 	print_center -verd "  INICIANDO MULTI SLOWDNS "
@@ -518,16 +518,16 @@ ini_slow_new(){
 	#crontab /root/cron
 	service cron restart
   #-------------------------
-  msg -verd "    Con Exito!!!"       
+  msg -verd "    COM SUCESSO!!!"
   msg -bar3      
   else    
-  msg -verm "    Con Fallo!!!"       
+  msg -verm "    COM FALHA!!!"
   msg -bar3      
   fi      
   msg -bar3
-  print_center -verd "  ADVERTENCIA !!! \n ESTA FUNCION CONSISTE EN APLICAR UN \n Doble MultiConexion [ DUAL ] \n QUE PERMITIRA CONEXTAR OTRO SERVICIO !!\n "
+  print_center -verd "  AVISO !!! \n ESTA FUNÇÃO CONSISTE EM APLICAR UM \n DOBLE MULTICONEXION [ DUAL ] \n QUE PERMITIRA CONEXTAR OUTRO SERVIÇO !!\n "
   msg -bar3
-  read -p "ENTER PARA CONTINUAR"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   }    
   
   
@@ -538,17 +538,17 @@ ini_slow_new(){
   msg -bar3
     if ! rule_exists filter "$rule1"; then
     iptables $rule1
-		print_center -verd " REGLA DE TRAFICO AGREGADA "
+		print_center -verd " REGRA DE TRÁFEGO ADICIONADA "
 		else
-		print_center -verm2 " REGLA DE TRAFICO YA EXISTE "
+		print_center -verm2 " REGRA DE TRÁFEGO JÁ EXISTE "
   fi
   msg -bar3      
   # Comprueba y agrega la segunda regla si no existe
 	if ! rule_exists nat "$rule2"; then
 		iptables $rule2
-		print_center -verd " REGLA DE REDIRECCIONES AGREGADA "
+		print_center -verd " REGRA DE REDIRECIONAMENTO ADICIONADA "
 		else
-		print_center -verm2 " REGLA DE REDIRECCION YA EXISTE "
+		print_center -verm2 " REGRA DE REDIRECIONAMENTO JÁ EXISTE "
 	fi
 	msg -bar3
   screen -ls | grep slowdns | cut -d. -f1 | awk '{print $1}' | xargs kill
@@ -558,19 +558,19 @@ ini_slow_new(){
   systemctl restart networking.service &>/dev/null
   systemctl restart network-online.service &>/dev/null
   if screen -dmS slowdns ${ADM_inst}/dns-server -udp :5300 -privkey-file /root/server.key $NS 127.0.0.1:$PORT ;then
-  msg -verd "        Con exito!!!"    
+  msg -verd "        COM SUCESSO!!!"
   msg -bar3
   else    
-  msg -verm "        Con fallo!!!"    
+  msg -verm "        COM FALHA!!!"
   msg -bar3
   fi
-  read -p "ENTER PARA CONTINUAR"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   }  
   
   stop_slow(){
   clear
   msg -bar3
-  msg -ama "        Deteniendo SlowDNS...."
+  msg -ama "        PARANDO SLOWDNS...."
   systemctl restart networking.service &>/dev/null
   systemctl restart network-online.service &>/dev/null
   if screen -ls | grep slowdns | cut -d. -f1 | awk '{print $1}' | xargs kill ; then
@@ -581,76 +581,76 @@ ini_slow_new(){
 						sed -i '/slowdns/d' /bin/autoboot
 			}
   screen -wipe >/dev/null
-  msg -verd "         Con exito!!!"   msg -bar3
+  msg -verd "         COM SUCESSO!!!"   msg -bar3
   else
-  msg -verm "        Con fallo!!!"    msg -bar3
+  msg -verm "        COM FALHA!!!"    msg -bar3
   fi
-  read -p "ENTER PARA CONTINUAR"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   }    
   
   optim_slow(){
   local _time
   clear&&clear
   msg -bar3
-  print_center -verd "  ADVERTENCIA !!! \n ESTA FUNCION CONSISTE EN APLICAR UN \n POTENCIADOR [ SCRIPT ] AUTOMATIZADOR \n QUE RESTABLESCA EL SERVICIO CADA CIERTO TIEMPO \n RECUERDA QUE NO ES 100% SEGURO MANTENER ESTABILIDAD \n EN LOS METODOS UDP "
+  print_center -verd "  AVISO !!! \n ESTA FUNÇÃO CONSISTE EM APLICAR UM \n POTENCIADOR [ SCRIPT ] AUTOMATIZADOR \n QUE RESTABLESCA O SERVIÇO CADA CIERTO TEMPO \n LEMBRE-SE QUE NÃO É 100% SEGURO MANTENER ESTABILIDAD \n NOS MÉTODOS UDP "
   msg -bar3
-  read -p "ENTER PARA CONTINUAR"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   [[ $(ps aux | grep 'rDNS.bin' | grep -v grep) ]] && {
   msg -bar3
-  msg -ama " DETENIENDO SERVICIO DE VERIFICACION . . . "
-  killall rDNS.bin &>/dev/null && msg -verd "[OK]" || msg -verm "[fail]"
+  msg -ama " PARANDO SERVIÇO DE VERIFICAÇÃO . . . "
+  killall rDNS.bin &>/dev/null && msg -verd "[OK]" || msg -verm "[FALHA]"
   kill -9 $(ps x |  grep 'rDNS.bin'  | grep -v grep | awk '{print $1}') &>/dev/null
   msg -bar3
   } || {
-  msg -ama " Descargando binario de AutoControl...."
+  msg -ama " BAIXANDO BINÁRIO DE AUTOCONTROL...."
   [[ $(uname -m 2> /dev/null) != x86_64 ]] && {
-  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/rDNS.bin https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/aarch64/rDNS.bin &>/dev/null ; then
+  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/rDNS.bin https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/aarch64/rDNS.bin &>/dev/null ; then
   chmod +x /etc/ADMcgh/bin/rDNS.bin
   [[ -e /bin/rDNS.bin ]] && rm -f /bin/rDNS.bin
   ln -s /etc/ADMcgh/bin/rDNS.bin /bin/rDNS.bin
   msg -verd "[OK]"    
   else    
-  msg -verm "[fail]"    
+  msg -verm "[FALHA]"
   msg -bar3
-  msg -ama "No se pudo descargar el binario"    
-  msg -verm "Instalacion canselada"    
-  read -p "ENTER PARA CONTINUAR"
+  msg -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO"
+  msg -verm "INSTALAÇÃO CANCELADA"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   exit 0    
   fi
   } || {   
-  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/rDNS.bin https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/x86_64/rDNS.bin &>/dev/null ; then
+  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/rDNS.bin https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/x86_64/rDNS.bin &>/dev/null ; then
   chmod +x /etc/ADMcgh/bin/rDNS.bin
   [[ -e /bin/rDNS.bin ]] && rm -f /bin/rDNS.bin
   ln -s /etc/ADMcgh/bin/rDNS.bin /bin/rDNS.bin
   msg -verd "[OK]"    
   else    
-  msg -verm "[fail]"    
+  msg -verm "[FALHA]"
   msg -bar3    
-  msg -ama "No se pudo descargar el binario"    
-  read -p "ENTER PARA CONTINUAR"
+  msg -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   exit 0    
   fi
   }
   msg -bar3
-  print_center -verd "  POR FAVOR, INGRESA EL INTERVALO DE REINICIOS  \n LOS SERVICIOS SE AUTOVALIDARAN"
+  print_center -verd "  POR FAVOR, DIGITE O INTERVALO DE REINÍCIOS  \n OS SERVIÇOS SERÃO VALIDADOS AUTOMATICAMENTE"
   msg -bar3
   while [[ -z $_time ]]; do 
-  echo -ne "\e[1;31m VALIDACION EN HORAS  \e[1;37m: "    
+  echo -ne "\e[1;31m VALIDAÇÃO EM HORAS  \e[1;37m: \033[0m"
   read _time 
   tput cuu1 && tput dl1
   done
-  print_center -verd "  INICIANDO VALIDACION DE BINARIO "
+  print_center -verd "  INICIANDO VALIDAÇÃO DE BINÁRIO "
   if screen -dmS ardns /bin/rDNS.bin ${_time}  ; then
   msg -verd "[OK]"    
   else    
-  msg -verm "[fail]"    
+  msg -verm "[FALHA]"
   msg -bar3    
   fi
   msg -bar3
   }
-  print_center -verm2 "  Funcion en Prediseño \n\n Power By @ChumoGH \n\n"
+  print_center -verm2 "  FUNÇÃO EM PREDISEÑO \n\n POWER POR @CHUMOGH \n\n"
   msg bar3
-  read -p "ENTER PARA CONTINUAR"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   }
   
   remove_slow(){
@@ -668,26 +668,26 @@ while true; do
 sudo resolvectl flush-caches &>/dev/null
 [[ -e ${ADM_slow}/protc ]] &&  PRT=$(cat ${ADM_slow}/protc | tr [:lower:] [:upper:]) ||  PRT='NULL' 
 [[ -e ${ADM_slow}/puerto ]] &&  PT=$(cat ${ADM_slow}/puerto) ||  PT='NULL' 
-[[ $(ps x | grep dns-server | grep -v grep) ]] &&  MT=$(msg -verd "ACTIVO!!!" ) ||  MT=$(msg -verm "INACTIVO!!!")
+[[ $(ps x | grep dns-server | grep -v grep) ]] &&  MT=$(msg -verd "ATIVO!!!" ) ||  MT=$(msg -verm "INATIVO!!!")
   msg -bar3
   tittle
-  msg -ama "         INSTALADOR SLOWDNS | @ChumoGH${p1t0}Plus"
+  msg -ama "         INSTALADOR SLOWDNS | @CHUMOGH${p1t0}PLUS"
   msg -bar3 #
-  echo -e " SlowDNS +" "${PRT} ""->" "${PT}"  "| ESTADO -> ${MT}"
+  echo -e "\033[1m SLOWDNS +\033[0m" "${PRT} ""->" "${PT}"  "| ESTADO -> ${MT}"
   msg -bar3
   [[ $(ps x | grep -w 'sl54' | grep -v grep) ]] && {
-  print_center -verd "  MultiSlowDNS INICIALIZADO "
+  print_center -verd "  MULTISLOWDNS INICIALIZADO "
   [[ -e ${ADM_slow}/protcSEC ]] && print_center -verd " PROT : $(cat ${ADM_slow}/protcSEC) -> $(cat ${ADM_slow}/puertoSEC) <|> $(ps x |  grep -w '5400'  | grep -v grep | awk '{print $1}'| head -1) " || print_center -verd " PROCESO ENCONTRADO | VERIFICACION FALLIDA "
   msg -bar3
   }
   [[ $(ps aux | grep 'rDNS.bin' | grep -v grep) ]] && {
-  print_center -verd "  INICIANDO VALIDACION DE BINARIO "
+  print_center -verd "  INICIANDO VALIDAÇÃO DE BINÁRIO "
   print_center -verd "  $(ps x |  grep 'rDNS.bin'  | grep -v grep | awk '{print $1}' | head -1) "
   msg -bar3
   }
-  menu_func "Instalar SlowDns" "$(msg -verd "Ver Informacion")" "$(msg -ama "Reiniciar SlowDns")" "$(msg -verm2 "Detener SlowDns")" "$(msg -verm2 "Remover SlowDns")" "$(msg -ama "Optimizador SlowDNS")" "DualPort SlowDns"
+  menu_func "Instalar SlowDns" "$(msg -verd "VER INFORMAÇÃO")" "$(msg -ama "REINICIAR SLOWDNS")" "$(msg -verm2 "PARAR SLOWDNS")" "$(msg -verm2 "REMOVER SLOWDNS")" "$(msg -ama "OPTIMIZADOR SLOWDNS")" "DualPort SlowDns"
   msg -bar3
-  echo -ne "$(msg -verd "  [0]") $(msg -verm2 "=>>") " && msg -bra "\033[1;41m Volver "
+  echo -ne "$(msg -verd "  [0]") $(msg -verm2 "=>>") " && msg -bra "\033[1;41m VOLTAR "
   msg -bar3
   #[[ ! -e /etc/chekKEY ]] && chekKEY &>/dev/null
   opcion=$(selection_fun 7)

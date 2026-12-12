@@ -8,7 +8,7 @@
 rm -f /tmp/*
 
 echo " ====================================== "
-echo " ======== ENTRANDO EN $1 ========= "
+echo $'\033[1m'" ======== ENTRANDO EM $1 ========= "$'\033[0m'
 echo " ====================================== "
 #[[ -z $(cat /etc/crontab | grep ejecutar) ]] && {
 
@@ -66,9 +66,9 @@ function aguarde() {
 		done
 		tput cnorm
 	}
-	echo -ne "\033[1;37m Reconstruyendo \033[1;32mLOGS de \033[1;37me \033[1;32m USERS\033[1;32m.\033[1;33m.\033[1;31m. \033[1;33m"
+	echo -ne "\033[1;37m RECONSTRUYENDO \033[1;32mLOGS DE \033[1;37mE \033[1;32m USUÁRIOS\033[1;32m.\033[1;33m.\033[1;31m. \033[1;33m\033[0m"
 	helice
-	echo -e "\e[1DOk"
+	echo -e "\033[1m\e[1DOK\033[0m"
 }
 
 function task_exists() {
@@ -79,19 +79,19 @@ function task_exists() {
 function checkON () {
 clear&&clear
 tittle
-read -rp "INTERVALO DE EJECUCION EN HORAS (6, 12 o 24): " interval
+read -rp $'\033[1m'"INTERVALO DE EXECUÇÃO EM HORAS (6, 12 OU 24): "$'\033[0m' interval
 msg -bar3
-echo -ne "VALIDANDO EXISTENCIAS DE DUMMPERS"
+echo -ne "\033[1mVALIDANDO EXISTENCIAS DE DUMMPERS\033[0m"
 awk '!a[$0]++' /etc/crontab > /etc/crontab.temp
 mv /etc/crontab.temp /etc/crontab
-echo -e "\033[1;32m DONE \n" && msg -bar3
+echo -e "\033[1;32m CONCLUÍDO \n\033[0m" && msg -bar3
 sed -i "/automatizar.sh/d" /etc/crontab && sed -i "/gnula.sh/d" /etc/crontab
 
 case $interval in
     6|12|24)
-echo -ne " COMPILANDO BINARIO DE AUTOPTIMIZACIONES "
+echo -ne "\033[1m COMPILANDO BINÁRIO DE OTIMIZAÇÕES AUTOMÁTICAS \033[0m"
 if wget https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/Plugins/Extras/$(uname -m)/killram.sh &>/dev/null -O /etc/ADMcgh/bin/CleanCache &>/dev/null ; then
-echo -e "\033[1;32m DONE \n" && msg -bar3 
+echo -e "\033[1;32m CONCLUÍDO \n\033[0m" && msg -bar3
 chmod +x /etc/ADMcgh/bin/CleanCache
 [[ -e /bin/automatizar.sh  ]] && rm -f /bin/automatizar.sh
 ln -s /etc/ADMcgh/bin/CleanCache /bin/automatizar.sh &>/dev/null
@@ -100,15 +100,15 @@ if ! task_exists "/bin/automatizar.sh"; then
 fi
 tput cuu1 && tput dl1
 else
-echo -e "\033[1;31m FAIL \n" && msg -bar3 
+echo -e "\033[1;31m FALHA \n\033[0m" && msg -bar3
 rm -f /bin/automatizar.sh
 sleep 2s
 return
 fi
 
-echo -ne " COMPILANDO BINARIO DE AUTOPLIMPIEZAS "
-if wget https://www.dropbox.com/s/x6fp9f14ob1i5ez/gnula.sh &>/dev/null -O /etc/ADMcgh/bin/ServiceRestart &>/dev/null ; then
-echo -e " \033[1;32m DONE \n" && msg -bar3 
+echo -ne "\033[1m COMPILANDO BINÁRIO DE AUTOPLIMPIEZAS \033[0m"
+if wget https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/gnula.sh &>/dev/null -O /etc/ADMcgh/bin/ServiceRestart &>/dev/null ; then
+echo -e " \033[1;32m CONCLUÍDO \n\033[0m" && msg -bar3
 chmod +x /etc/ADMcgh/bin/ServiceRestart &>/dev/null
 [[ -e /bin/gnula.sh ]] && rm -f /bin/gnula.sh
 ln -s /etc/ADMcgh/bin/ServiceRestart /bin/gnula.sh &>/dev/null
@@ -117,16 +117,16 @@ if ! task_exists "/bin/gnula.sh"; then
 fi
 tput cuu1 && tput dl1
 else
-echo -e " \033[1;31m FAIL \n" && msg -bar3 
+echo -e " \033[1;31m FALHA \n\033[0m" && msg -bar3
 rm -f /bin/gnula.sh
 sleep 2s
 return
 fi
 
 
-echo -ne "COMPILANDO LIBERACIONES DE LOGS Y BUGS"
+echo -ne "\033[1mCOMPILANDO CORREÇÕES DE LOGS E ERROS\033[0m"
 if wget https://www.dropbox.com/scl/fi/hz5po9qozo8k91gr8vz5k/cleanup-logs.sh?rlkey=dayb0x5dvwrobvobizasterqc &>/dev/null -O /etc/ADMcgh/bin/cleanup-logs.sh &>/dev/null ; then
-echo -e " \033[1;32m DONE \n" && msg -bar3 
+echo -e " \033[1;32m CONCLUÍDO \n\033[0m" && msg -bar3
 chmod +x /etc/ADMcgh/bin/cleanup-logs.sh &>/dev/null
 [[ -e /usr/local/bin/cleanup-logs.sh ]] && rm -f /usr/local/bin/cleanup-logs.sh
 ln -s /etc/ADMcgh/bin/cleanup-logs.sh /usr/local/bin/cleanup-logs.sh &>/dev/null
@@ -153,7 +153,7 @@ WantedBy=timers.target
 sudo systemctl enable --now cleanup-logs.timer
 tput cuu1 && tput dl1
 else
-echo -e " \033[1;31m FAIL \n" && msg -bar3 
+echo -e " \033[1;31m FALHA \n\033[0m" && msg -bar3
 rm -f /etc/ADMcgh/bin/cleanup-logs.sh /usr/local/bin/cleanup-logs.sh
 sleep 2s
 return
@@ -162,9 +162,9 @@ fi
     ;;
     *)
 	interval='24'
-echo -ne " COMPILANDO BINARIO DE AUTOPTIMIZACIONES "
+echo -ne "\033[1m COMPILANDO BINÁRIO DE OTIMIZAÇÕES AUTOMÁTICAS \033[0m"
 if wget https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/Plugins/Extras/$(uname -m)/killram.sh &>/dev/null -O /etc/ADMcgh/bin/CleanCache &>/dev/null ; then
-echo -e "\033[1;32m DONE \n" && msg -bar3 
+echo -e "\033[1;32m CONCLUÍDO \n\033[0m" && msg -bar3
 chmod +x /etc/ADMcgh/bin/CleanCache
 [[ -e /bin/automatizar.sh  ]] && rm -f /bin/automatizar.sh
 ln -s /etc/ADMcgh/bin/CleanCache /bin/automatizar.sh &>/dev/null
@@ -173,15 +173,15 @@ if ! task_exists "/bin/automatizar.sh"; then
 fi
 tput cuu1 && tput dl1
 else
-echo -e "\033[1;31m FAIL \n" && msg -bar3 
+echo -e "\033[1;31m FALHA \n\033[0m" && msg -bar3
 rm -f /bin/automatizar.sh
 sleep 2s
 return
 fi
 
-echo -ne " COMPILANDO BINARIO DE AUTOPLIMPIEZAS "
-if wget https://www.dropbox.com/s/x6fp9f14ob1i5ez/gnula.sh &>/dev/null -O /etc/ADMcgh/bin/ServiceRestart &>/dev/null ; then
-echo -e " \033[1;32m DONE \n" && msg -bar3 
+echo -ne "\033[1m COMPILANDO BINÁRIO DE AUTOPLIMPIEZAS \033[0m"
+if wget https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/gnula.sh &>/dev/null -O /etc/ADMcgh/bin/ServiceRestart &>/dev/null ; then
+echo -e " \033[1;32m CONCLUÍDO \n\033[0m" && msg -bar3
 chmod +x /etc/ADMcgh/bin/ServiceRestart &>/dev/null
 [[ -e /bin/gnula.sh ]] && rm -f /bin/gnula.sh
 ln -s /etc/ADMcgh/bin/ServiceRestart /bin/gnula.sh &>/dev/null
@@ -190,15 +190,15 @@ if ! task_exists "/bin/gnula.sh"; then
 fi
 tput cuu1 && tput dl1
 else
-echo -e " \033[1;31m FAIL \n" && msg -bar3 
+echo -e " \033[1;31m FALHA \n\033[0m" && msg -bar3
 rm -f /bin/gnula.sh
 sleep 2s
 return
 fi
 
-echo -ne "COMPILANDO LIBERACIONES DE LOGS Y BUGS"
+echo -ne "\033[1mCOMPILANDO CORREÇÕES DE LOGS E ERROS\033[0m"
 if wget https://www.dropbox.com/scl/fi/hz5po9qozo8k91gr8vz5k/cleanup-logs.sh?rlkey=dayb0x5dvwrobvobizasterqc &>/dev/null -O /etc/ADMcgh/bin/cleanup-logs.sh &>/dev/null ; then
-echo -e " \033[1;32m DONE \n" && msg -bar3 
+echo -e " \033[1;32m CONCLUÍDO \n\033[0m" && msg -bar3
 chmod +x /etc/ADMcgh/bin/cleanup-logs.sh &>/dev/null
 [[ -e /usr/local/bin/cleanup-logs.sh ]] && rm -f /usr/local/bin/cleanup-logs.sh
 ln -s /etc/ADMcgh/bin/cleanup-logs.sh /usr/local/bin/cleanup-logs.sh &>/dev/null
@@ -225,7 +225,7 @@ WantedBy=timers.target
 sudo systemctl enable --now cleanup-logs.timer
 tput cuu1 && tput dl1
 else
-echo -e " \033[1;31m FAIL \n" && msg -bar3 
+echo -e " \033[1;31m FALHA \n\033[0m" && msg -bar3
 rm -f /etc/ADMcgh/bin/cleanup-logs.sh /usr/local/bin/cleanup-logs.sh
 sleep 2s
 return
@@ -261,7 +261,7 @@ sed -i "/automatizar.sh/d" /etc/crontab && sed -i "/gnula.sh/d" /etc/crontab
 #sed -i "/autoboot/d" /etc/crontab
 service cron restart
 unset _opti
-echo -e " DESACTIVADA DEL SISTEMA CORRECTAMENTE"
+echo -e "\033[1m DESATIVADA DO SISTEMA COM SUCESSO\033[0m"
 #rm -f /etc/fixrsyslog
 }
 

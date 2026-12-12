@@ -1,10 +1,10 @@
 function swap(){
 #echo -e "Se instalara la particion SWAP en tu vps"
-echo -e "Escribe la cantidad de GB, Similar o Superior a su Memoria RAM"
-echo -e "     No puede exceder el tamaño del disco duro de tu vps"
-echo -e "Ejemplo : 4G"
+echo -e "\033[1mDIGITE A QUANTIDADE DE GB, SIMILAR OU SUPERIOR A SEU MEMÓRIA RAM\033[0m"
+echo -e "\033[1m     NÃO PODE EXCEDER O TAMANHO DO DISCO DURO DE SUA VPS\033[0m"
+echo -e "\033[1mEXEMPLO : 4G\033[0m"
 gbswap=2
-echo -e "Cuantos GB quieres agregar a memoria SWAP"
+echo -e "\033[1mQUANTOS GB DESEJA ADICIONAR A MEMÓRIA SWAP\033[0m"
 read -p ": " gbswap
 set -e
 fallocate -l $gbswap /swapfile
@@ -12,8 +12,8 @@ chmod 600 /swapfile
 mkswap /swapfile
 swapon /swapfile
 echo "/swapfile   none    swap    sw    0   0" | sudo tee -a /etc/fstab
-echo -e "Proceso finalizado [complete]"
-echo -e "\033[1;31mPRESIONE ENTER PARA CONTINUAR\033[0m"
+echo -e "\033[1mPROCESSO FINALIZADO [COMPLETE]\033[0m"
+echo -e "\033[1;31mPRESSIONE ENTER PARA CONTINUAR\033[0m"
 read -p " "
 exit
 }

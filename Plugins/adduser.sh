@@ -19,9 +19,9 @@ fecha=$(printf '%(%D)T')
  
 on_off_res(){
 	if [[ $(cat $v2rdir/conf | grep "autBackup" | cut -d " " -f2) = "0" ]]; then
-		echo -e "\033[0;31m[off]"
+		echo -e "\033[1;31m[OFF]\033[0m"
 	else
-		echo -e "\033[1;92m[on]"
+		echo -e "\033[1;92m[ON]\033[0m"
 	fi
  }
 
@@ -52,7 +52,7 @@ rojo(){
 col(){
 
 	nom=$(printf '%-55s' "\033[0;92m${1} \033[0;31m>> \033[1;37m${2}")
-	echo -e "	$nom\033[0;31m${3}   \033[0;92m${4}\033[0m"
+	echo -e "	$nom\033[1;31m${3}   \033[1;92m${4}\033[0m"
 }
 
 col2(){
@@ -67,19 +67,19 @@ vacio(){
 
 cancelar(){
 
-	echo -e "\n \033[3;49;31minstalacion cancelada...\033[0m"
+	echo -e "\033[1m\n \033[3;49;31mINSTALAÇÃO CANCELADA...\033[0m"
 }
 
 continuar(){
 
-	echo -e " \033[3;49;32mEnter para continuar...\033[0m"
+	echo -e "\033[1m \033[3;49;32mENTER PARA CONTINUAR...\033[0m"
 }
 
 title2(){
 	v1=$(cat /etc/adm-lite/v-local.log)
 	v2=$(cat /bin/ejecutar/v-new.log)
 	echo -e $barra
-	[[ $v1 = $v2 ]] && echo -e "   \e[97m\033[1;41m V2ray by @Rufu99 Remasterizado @ChumoGH [$v1] \033[0m" || echo -e " \e[97m\033[1;41m V2ray by @Rufu99 Remasterizado @ChumoGH [$v1] >> \033[1;92m[$v2] \033[0m"
+	[[ $v1 = $v2 ]] && echo -e "\033[1m   \e[97m\033[1;41m V2ray POR @Rufu99 REMASTERIZADO @CHUMOGH [$v1] \033[0m" || echo -e "\033[1m \e[97m\033[1;41m V2ray POR @Rufu99 REMASTERIZADO @CHUMOGH [$v1] >> \033[1;92m[$v2] \033[0m"
 }
 
 title(){
@@ -151,7 +151,7 @@ name=$1
 		[[ -e /bin/ejecutar/${name}_vmess_qr.png ]] && {
 		mv /bin/ejecutar/${name}_vmess_qr.png /var/www/html/${name}_vmess_qr.png 
 		echo -e "QR Code : http://$(${IP}):81/${name}_vmess_qr.png "
-		} || echo -e "ERROR AL CREAR QR"
+		} || echo -e "\033[1mERRO AO CRIAR QR\033[0m"
 		blanco $barra
 		break
 	done
@@ -201,7 +201,7 @@ name=$1
  }
 
 [[ $1 = "" && $2 = "" ]] && {
-	echo -e "PARAMETRO NOMBRE Y DIAS NO DEFINIDOS"
+	echo -e "\033[1mPARAMETRO NOME E DIAS NÃO DEFINIDOS\033[0m"
 	exit
 } || {
 	name="$1"

@@ -10,7 +10,7 @@ if [[ -f /bin/ejecutar/msg ]]; then
 elif [[ -f /etc/adm-lite/msg ]]; then
     source /etc/adm-lite/msg
 else
-    source <(curl -fsSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp 2>/dev/null || curl -fsSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/msg 2>/dev/null)
+    source <(curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp 2>/dev/null || curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/msg 2>/dev/null)
 fi
 
 command -v msg >/dev/null 2>&1 || msg() {
@@ -34,7 +34,7 @@ function chekKEY { return 0; }
 
 
 # check root
-[[ $EUID -ne 0 ]] && echo -e "${red}Error: ${plain}¡Debe utilizar el usuario root para ejecutar este script!\n" && exit 1
+[[ $EUID -ne 0 ]] && echo -e "\033[1m${red}ERRO: ${plain}DEVE UTILIZAR O USUÁRIO root PARA EXECUTAR ESTE SCRIPT!\n\033[0m" && exit 1
 
 # check os
 if [[ -f /etc/redhat-release ]]; then
@@ -52,7 +52,7 @@ elif cat /proc/version | grep -Eqi "ubuntu"; then
 elif cat /proc/version | grep -Eqi "centos|red hat|redhat"; then
     release="centos"
 else
-    echo -e "${red} No se detecta la versión del sistema, póngase en contacto con el autor del script.${plain}\n" && exit 1
+    echo -e "\033[1m${red} NÃO SE DETECTA A VERSÃO DO SISTEMA, PÓNGASE EM CONTACTO COM O AUTOR DO SCRIPT.${plain}\n\033[0m" && exit 1
 fi
 
 os_version=""
@@ -67,21 +67,21 @@ fi
 
 if [[ x"${release}" == x"centos" ]]; then
     if [[ ${os_version} -le 6 ]]; then
-        echo -e "${red}Por Favor Use - CentOS 7 o sistema superior!${plain}\n" && exit 1
+        echo -e "\033[1m${red}POR FAVOR USE - CENTOS 7 OU SISTEMA SUPERIOR!${plain}\n\033[0m" && exit 1
     fi
 elif [[ x"${release}" == x"ubuntu" ]]; then
     if [[ ${os_version} -lt 16 ]]; then
-        echo -e "${red}¡Utilice Ubuntu 16 o una versión superior del sistema!${plain}\n" && exit 1
+        echo -e "\033[1m${red}USE UBUNTU 16 OU UMA VERSÃO SUPERIOR DO SISTEMA!${plain}\n\033[0m" && exit 1
     fi
 elif [[ x"${release}" == x"debian" ]]; then
     if [[ ${os_version} -lt 8 ]]; then
-        echo -e "${red}¡Utilice Debian 8 o un sistema de versión superior!${plain}\n" && exit 1
+        echo -e "\033[1m${red}USE DEBIAN 8 OU UM SISTEMA DE VERSÃO SUPERIOR!${plain}\n\033[0m" && exit 1
     fi
 fi
 
 confirm() {
     if [[ $# > 1 ]]; then
-        echo && read -p "$1 [s/n] (por defecto: $2): " temp
+        echo && read -p $'\033[1m'"$1 [S/N] (POR PADRÃO: $2): "$'\033[0m' temp
         if [[ "${temp}" == "" ]]; then
             temp=$2
         fi
@@ -106,13 +106,13 @@ confirm_restart() {
 }
 
 before_show_menu() {
-    echo && echo -n -e "${yellow}Presione enter para regresar al menú principal: ${plain}" && read temp
+    echo && echo -n -e "\033[1m${yellow}PRESSIONE ENTER PARA VOLTAR AO MENU PRINCIPAL: ${plain}\033[0m" && read temp
     show_menu
 }
 
 install() {
     bash <(curl -Ls https://raw.githubusercontent.com/vaxilu/x-ui/master/install.sh)
-	curl -o /usr/bin/x-ui -sSL https://www.dropbox.com/s/lf2b5rhkasgjr8g/x-ui.sh
+	curl -o /usr/bin/x-ui -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/x-ui.sh
 	chmod +x /usr/bin/x-ui
     if [[ $? == 0 ]]; then
         if [[ $# == 0 ]]; then
@@ -126,17 +126,17 @@ install() {
 update() {
    confirm "Esta función reinstalará a la fuerza la última versión actual y los datos no se perderán. ¿Desea continuar?" "n"
     if [[ $? != 0 ]]; then
-        echo -e "${red}Cancelado${plain}"
+        echo -e "\033[1m${red}CANCELADO${plain}\033[0m"
         if [[ $# == 0 ]]; then
             before_show_menu
         fi
         return 0
     fi
     bash <(curl -Ls https://raw.githubusercontent.com/vaxilu/x-ui/master/install.sh)
-	curl -o /usr/bin/x-ui -sSL https://www.dropbox.com/s/lf2b5rhkasgjr8g/x-ui.sh
+	curl -o /usr/bin/x-ui -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/x-ui.sh
 	chmod +x /usr/bin/x-ui
     if [[ $? == 0 ]]; then
-        echo -e "${green}La actualización está completa y el panel se ha reiniciado automáticamente${plain}"
+        echo -e "\033[1m${green}A ATUALIZAÇÃO ESTA COMPLETA E O PAINEL FOI REINICIADO AUTOMÁTICAMENTE${plain}\033[0m"
         exit 0
     fi
 }
@@ -158,7 +158,7 @@ uninstall() {
     rm /usr/local/x-ui/ -rf
 	rm /usr/bin/x-ui -f
     echo ""
-    echo -e "La desinstalacion se realizo correctamente. Ejecuta ${green}rm /usr/bin/x-ui -f${plain} para terminar"
+    echo -e "DESINSTALAÇÃO CONCLUÍDA. EXECUTE ${green}rm /usr/bin/x-ui -f${plain} PARA CONCLUIR"
     echo ""
 	rm -f $(which x-ui)
     if [[ $# == 0 ]]; then
@@ -175,7 +175,7 @@ reset_user() {
         return 0
     fi
     /usr/local/x-ui/x-ui setting -username admin -password admin
-    echo -e "El nombre de usuario y la contraseña se han restablecido a ${green}admin${plain}, Reinicia el panel ahora"
+    echo -e "\033[1mO NOME DE USUÁRIO E A SENHA FORAM REDEFINIDO A ${green}ADMIN${plain}, REINICIE O PAINEL AGORA\033[0m"
     confirm_restart
 }
 
@@ -188,18 +188,18 @@ reset_config() {
         return 0
     fi
     /usr/local/x-ui/x-ui setting -reset
-    echo -e "Todos los paneles se han restablecido a los valores predeterminados, ahora reinicie los paneles y utilice los valores predeterminados. ${green}65432${plain}Panel de acceso al puerto"
+    echo -e "\033[1mTODOS OS PAINÉIS FORAM REDEFINIDO AOS VALORES PADRÃO, AGORA REINICIE OS PAINÉIS E USE OS VALORES PADRÃO. ${green}65432${plain}PAINEL DE ACESSO AO PORTA\033[0m"
     confirm_restart
 }
 
 set_port() {
-    echo && echo -n -e "Ingrese el número de puerto [1-65535]: " && read port
+    echo && echo -n -e "\033[1mDIGITE O NÚMERO DE PORTA [1-65535]: \033[0m" && read port
     if [[ -z "${port}" ]]; then
-        echo -e "${yellow}Cancelado${plain}"
+        echo -e "\033[1m${yellow}CANCELADO${plain}\033[0m"
         before_show_menu
     else
         /usr/local/x-ui/x-ui setting -port ${port}
-        echo -e "Después de configurar el puerto, reinicie el panel y use el puerto recién configurado${green} ${port} ${plain}Panel de acceso"
+        echo -e "\033[1mDEPOIS DE CONFIGURAR A PORTA, REINICIE O PAINEL E USE A PORTA RECIÉN CONFIGURADO${green} ${port} ${plain}PAINEL DE ACESSO\033[0m"
         confirm_restart
     fi
 }
@@ -208,15 +208,15 @@ start() {
     check_status
     if [[ $? == 0 ]]; then
         echo ""
-        echo -e "${green}PANNEL INICIADO EXITOSAMENTE\n SELECCIONE REINICIAR SI QUIERES REINICIAR${plain}"
+        echo -e "\033[1m${green}PAINEL INICIADO COM SUCESSO\n SELECIONE REINICIAR SIM DESEJA REINICIAR${plain}\033[0m"
     else
         systemctl start x-ui
         sleep 2
         check_status
         if [[ $? == 0 ]]; then
-            echo -e "${green}x-ui Comenzó exitosamente${plain}"
+            echo -e "\033[1m${green}X-UI COMEÇOU COM SUCESSO${plain}\033[0m"
         else
-            echo -e "${red}El panel no pudo iniciarse. Puede deberse a que tardó más de dos segundos en iniciarse. Verifique la información de registro más tarde.${plain}"
+            echo -e "\033[1m${red}O PAINEL NÃO CONSEGUIU INICIAR. PODE DEBERSE A QUE TARDÓ MAIS DE DOIS SEGUNDOS EM INICIAR. VERIFIQUE A INFORMAÇÃO DE REGISTRO MAIS TARDE.${plain}\033[0m"
         fi
     fi
 
@@ -229,15 +229,15 @@ stop() {
     check_status
     if [[ $? == 1 ]]; then
         echo ""
-        echo -e "${green}YA ESTA DETENIDO${plain}"
+        echo -e "\033[1m${green}JÁ ESTA PARADO${plain}\033[0m"
     else
         systemctl stop x-ui
         sleep 2
         check_status
         if [[ $? == 1 ]]; then
-            echo -e "${green}X-UI / XRAY DETENIDO EXITOSAMENTE${plain}"
+            echo -e "\033[1m${green}X-UI / XRAY PARADO COM SUCESSO${plain}\033[0m"
         else
-            echo -e "${red}NO SE PUDO DETENER${plain}"
+            echo -e "\033[1m${red}NÃO FOI POSSÍVEL PARAR${plain}\033[0m"
         fi
     fi
 
@@ -251,9 +251,9 @@ restart() {
     sleep 2
     check_status
     if [[ $? == 0 ]]; then
-        echo -e "${green}x-ui y xray REINCIADO EXITOSAMENTE${plain}"
+        echo -e "\033[1m${green}X-UI E XRAY REINCIADO COM SUCESSO${plain}\033[0m"
     else
-        echo -e "${red}FALLO AL REINICIAR X-UI${plain}"
+        echo -e "\033[1m${red}FALHA AO REINICIAR X-UI${plain}\033[0m"
     fi
     if [[ $# == 0 ]]; then
         before_show_menu
@@ -270,9 +270,9 @@ status() {
 enable() {
     systemctl enable x-ui
     if [[ $? == 0 ]]; then
-        echo -e "${green}AUTOINICIO DE X-UI ACTIVADO${plain}"
+        echo -e "\033[1m${green}INICIALIZAÇÃO AUTOMÁTICA DE X-UI ATIVADO${plain}\033[0m"
     else
-        echo -e "${red}x-ui ERROR AL ACTIVAR INICIO AUTOMATICO${plain}"
+        echo -e "\033[1m${red}X-UI ERRO AO ATIVAR INÍCIO AUTOMÁTICO${plain}\033[0m"
     fi
 
     if [[ $# == 0 ]]; then
@@ -283,9 +283,9 @@ enable() {
 disable() {
     systemctl disable x-ui
     if [[ $? == 0 ]]; then
-        echo -e "${green}AUTOINICIO DE X-UI DESACTIVADO${plain}"
+        echo -e "\033[1m${green}INICIALIZAÇÃO AUTOMÁTICA DE X-UI DESATIVADO${plain}\033[0m"
     else
-        echo -e "${red}ERROR AL DESCATIVAR AUTOINICIO${plain}"
+        echo -e "\033[1m${red}ERRO AO DESCATIVAR INICIALIZAÇÃO AUTOMÁTICA${plain}\033[0m"
     fi
 
     if [[ $# == 0 ]]; then
@@ -317,11 +317,11 @@ update_shell() {
     wget -O /usr/bin/x-ui -N --no-check-certificate https://github.com/vaxilu/x-ui/raw/master/x-ui.sh
     if [[ $? != 0 ]]; then
         echo ""
-        echo -e "${red}ERROR AL ENLAZAR CON Github${plain}"
+        echo -e "\033[1m${red}ERRO AO ENLAZAR COM GITHUB${plain}\033[0m"
         before_show_menu
     else
         chmod +x /usr/bin/x-ui
-        echo -e "${green}La secuencia de comandos de actualización se realizó correctamente.\n Vuelva a ejecutar la secuencia de comandos.${plain}" && exit 0
+        echo -e "\033[1m${green}A SEQUÊNCIA DE COMANDOS DE ATUALIZAÇÃO SE REALIZÓ COM SUCESSO.\n VOLTE A EXECUTAR A SEQUÊNCIA DE COMANDOS.${plain}\033[0m" && exit 0
     fi
 }
 
@@ -351,7 +351,7 @@ check_uninstall() {
     check_status
     if [[ $? != 2 ]]; then
         echo ""
-        echo -e "${red}El panel se ha instalado, no repita la instalación${plain}"
+        echo -e "\033[1m${red}O PAINEL FOI INSTALADO, NÃO REPITA A INSTALAÇÃO${plain}\033[0m"
         if [[ $# == 0 ]]; then
             before_show_menu
         fi
@@ -365,7 +365,7 @@ check_install() {
     check_status
     if [[ $? == 2 ]]; then
         echo ""
-        echo -e "${red}Primero instale el panel ${plain}"
+        echo -e "\033[1m${red}PRIMEIRO INSTALE O PAINEL ${plain}\033[0m"
         if [[ $# == 0 ]]; then
             before_show_menu
         fi
@@ -379,15 +379,15 @@ show_status() {
     check_status
     case $? in
         0)
-            echo -e "Estado del panel: ${green} EJECUTANDO ${plain}"
+            echo -e "\033[1mESTADO DO PAINEL: ${green} EXECUTANDO ${plain}\033[0m"
             show_enable_status
             ;;
         1)
-            echo -e "Estado del panel: ${yellow}NO EJECUTADO ${plain}"
+            echo -e "\033[1mESTADO DO PAINEL: ${yellow}NÃO EXECUTADO ${plain}\033[0m"
             show_enable_status
             ;;
         2)
-            echo -e "Estado del panel: ${red}No Instalao${plain}"
+            echo -e "\033[1mESTADO DO PAINEL: ${red}NÃO INSTALAO${plain}\033[0m"
     esac
     show_xray_status
 }
@@ -395,9 +395,9 @@ show_status() {
 show_enable_status() {
     check_enabled
     if [[ $? == 0 ]]; then
-        echo -e "AUTOINICIO: ${green}SI${plain}"
+        echo -e "\033[1mINICIALIZAÇÃO AUTOMÁTICA: ${green}SIM${plain}\033[0m"
     else
-        echo -e "AUTOINICIO: ${red}NO${plain}"
+        echo -e "\033[1mINICIALIZAÇÃO AUTOMÁTICA: ${red}NÃO${plain}\033[0m"
     fi
 }
 
@@ -413,55 +413,55 @@ check_xray_status() {
 show_xray_status() {
     check_xray_status
     if [[ $? == 0 ]]; then
-        echo -e "xray ESTADO: ${green}EJECUTANDO${plain}"
+        echo -e "\033[1mXRAY ESTADO: ${green}EXECUTANDO${plain}\033[0m"
     else
-        echo -e "xray ESTADO: ${red}NO EJECUTADO${plain}"
+        echo -e "\033[1mXRAY ESTADO: ${red}NÃO EXECUTADO${plain}\033[0m"
     fi
 }
 
 show_usage() {
-    title "OPCIONES DISPONIBLES DE X-UI WEB (Traduccion ADMcgh 2024)"
+    title "OPÇÕES DISPONÍVEIS DE X-UI WEB (TRADUÇÃO ADMCGH 2024)"
     msg -bar3
-    echo "x-ui              - Menú de gestión de pantalla (más funciones)"
-    echo "x-ui              - Menú de gestión de pantalla (más funciones)"
-    echo "x-ui start        - Inicie el panel x-ui"
-    echo "x-ui stop         - Detener el panel x-ui"
-    echo "x-ui restart      - Reinicie el panel x-ui"
-    echo "x-ui status       - Ver el estado de x-ui"
-    echo "x-ui enable       - AutoEjecutar al Arranque"
-    echo "x-ui disable      - Desactivar AutoEjecutar al Arranque "
-    echo "x-ui log          - Ver registro x-ui"
-    echo "x-ui update       - Actualizar el panel x-ui"
-    echo "x-ui install      - Instalar el panel x-ui"
-    echo "x-ui uninstall    - Desinstalar el panel x-ui"
+    echo $'\033[1m'"X-UI              - MENU DE GERENCIAMENTO DE TELA (MAIS FUNÇÕES)"$'\033[0m'
+    echo $'\033[1m'"X-UI              - MENU DE GERENCIAMENTO DE TELA (MAIS FUNÇÕES)"$'\033[0m'
+    echo $'\033[1m'"X-UI START        - INICIE O PAINEL X-UI"$'\033[0m'
+    echo $'\033[1m'"X-UI STOP         - PARAR O PAINEL X-UI"$'\033[0m'
+    echo $'\033[1m'"X-UI REINICIAR      - REINICIE O PAINEL X-UI"$'\033[0m'
+    echo $'\033[1m'"X-UI STATUS       - VER O ESTADO DE X-UI"$'\033[0m'
+    echo $'\033[1m'"X-UI ATIVAR       - EXECUTAR AUTOMATICAMENTE AO INICIALIZAÇÃO"$'\033[0m'
+    echo $'\033[1m'"X-UI DISABLE      - DESATIVAR EXECUTAR AUTOMATICAMENTE AO INICIALIZAÇÃO "$'\033[0m'
+    echo $'\033[1m'"X-UI LOG          - VER REGISTRO X-UI"$'\033[0m'
+    echo $'\033[1m'"X-UI ATUALIZAÇÃO       - ATUALIZAR O PAINEL X-UI"$'\033[0m'
+    echo $'\033[1m'"X-UI INSTALAR      - INSTALAR O PAINEL X-UI"$'\033[0m'
+    echo $'\033[1m'"X-UI UNINSTALL    - DESINSTALAR O PAINEL X-UI"$'\033[0m'
     msg -bar3
 }
 
 show_menu() {
 msg -bar3
-print_center -verm2 'MENU PRINCIPAL DE X-UI WEB (ADMgh)'
-echo -e "\033[0;35m [${cor[2]}01\033[0;35m]\033[0;33m ${flech}${cor[3]}INSTALAR X-UI WEB" 
-echo -e "\033[0;35m [${cor[2]}02\033[0;35m]\033[0;33m ${flech}${cor[3]}ACTUALIZAR X-UI WEB (BORRA ESTA TRADUCCION)" 
-echo -e "\033[0;35m [${cor[2]}03\033[0;35m]\033[0;33m ${flech}${cor[3]}DESINSTALAR X-UI WEB"
+print_center -verm2 'MENU PRINCIPAL DE X-UI WEB (ADMGH)'
+echo -e "\033[1;35m [${cor[2]}01\033[1;35m]\033[1;33m ${flech}${cor[3]}INSTALAR X-UI WEB\033[0m"
+echo -e "\033[1;35m [${cor[2]}02\033[1;35m]\033[1;33m ${flech}${cor[3]}ATUALIZAR X-UI WEB (BORRA ESTA TRADUÇÃO)\033[0m"
+echo -e "\033[1;35m [${cor[2]}03\033[1;35m]\033[1;33m ${flech}${cor[3]}DESINSTALAR X-UI WEB\033[0m"
 msg -bar3
-echo -e "\033[0;35m [${cor[2]}04\033[0;35m]\033[0;33m ${flech}${cor[3]}REESTABLECER USUARIO Y CONTRASEÑA DE ACCESO"
-echo -e "\033[0;35m [${cor[2]}05\033[0;35m]\033[0;33m ${flech}${cor[3]}REESTABLECER CONFIG DEL PANNEL"
-echo -e "\033[0;35m [${cor[2]}06\033[0;35m]\033[0;33m ${flech}${cor[3]}CAMBIAR PUERTO DEL PANNEL"
+echo -e "\033[1;35m [${cor[2]}04\033[1;35m]\033[1;33m ${flech}${cor[3]}REDEFINIR USUÁRIO E SENHA DE ACESSO\033[0m"
+echo -e "\033[1;35m [${cor[2]}05\033[1;35m]\033[1;33m ${flech}${cor[3]}REDEFINIR CONFIG DO PAINEL\033[0m"
+echo -e "\033[1;35m [${cor[2]}06\033[1;35m]\033[1;33m ${flech}${cor[3]}ALTERAR PORTA DO PAINEL\033[0m"
 msg -bar3
-echo -e "\033[0;35m [${cor[2]}07\033[0;35m]\033[0;33m ${flech}${cor[3]}INICIAR SERVICIO X-UI"
-echo -e "\033[0;35m [${cor[2]}08\033[0;35m]\033[0;33m ${flech}${cor[3]}DETENER SERVICIO X-UI"
-echo -e "\033[0;35m [${cor[2]}09\033[0;35m]\033[0;33m ${flech}${cor[3]}REINICIAR SERVICIO X-UI"
-echo -e "\033[0;35m [${cor[2]}10\033[0;35m]\033[0;33m ${flech}${cor[3]}VER ESTADO DEL SERVICIO"
-echo -e "\033[0;35m [${cor[2]}11\033[0;35m]\033[0;33m ${flech}${cor[3]}VER REGISTRO X-UI"
+echo -e "\033[1;35m [${cor[2]}07\033[1;35m]\033[1;33m ${flech}${cor[3]}INICIAR SERVIÇO X-UI\033[0m"
+echo -e "\033[1;35m [${cor[2]}08\033[1;35m]\033[1;33m ${flech}${cor[3]}PARAR SERVIÇO X-UI\033[0m"
+echo -e "\033[1;35m [${cor[2]}09\033[1;35m]\033[1;33m ${flech}${cor[3]}REINICIAR SERVIÇO X-UI\033[0m"
+echo -e "\033[1;35m [${cor[2]}10\033[1;35m]\033[1;33m ${flech}${cor[3]}VER ESTADO DO SERVIÇO\033[0m"
+echo -e "\033[1;35m [${cor[2]}11\033[1;35m]\033[1;33m ${flech}${cor[3]}VER REGISTRO X-UI\033[0m"
 msg -bar3
-echo -e "\033[0;35m [${cor[2]}12\033[0;35m]\033[0;33m ${flech}${cor[3]}ACTIVAR AUTOREINICIO"
-echo -e "\033[0;35m [${cor[2]}13\033[0;35m]\033[0;33m ${flech}${cor[3]}DESACTIVAR AUTOREINICIO"
-echo -e "\033[0;35m [${cor[2]}14\033[0;35m]\033[0;33m ${flech}${cor[3]}INSTALACION DE BBR (NO RECOMENDADO)"
+echo -e "\033[1;35m [${cor[2]}12\033[1;35m]\033[1;33m ${flech}${cor[3]}ATIVAR REINÍCIO AUTOMÁTICO\033[0m"
+echo -e "\033[1;35m [${cor[2]}13\033[1;35m]\033[1;33m ${flech}${cor[3]}DESATIVAR REINÍCIO AUTOMÁTICO\033[0m"
+echo -e "\033[1;35m [${cor[2]}14\033[1;35m]\033[1;33m ${flech}${cor[3]}INSTALAÇÃO DE BBR (NÃO RECOMENDADO)\033[0m"
 msg -bar3
-echo -e "\033[0;35m [${cor[2]}0\033[0;35m]\033[0;33m ${flech}${cor[3]} SALIR"
+echo -e "\033[1;35m [${cor[2]}0\033[1;35m]\033[1;33m ${flech}${cor[3]} SAIR\033[0m"
 msg -bar3
 show_status
-echo && read -p "INGRESA DEL [0-14]: " num
+echo && read -p $'\033[1m'"DIGITE DO [0-14]: "$'\033[0m' num
     [[ "${num}" =~ ^0[0-9]$ ]] && num="${num#0}"
     case "${num}" in
         0) exit 0
@@ -494,7 +494,7 @@ echo && read -p "INGRESA DEL [0-14]: " num
         ;;
         14) install_bbr
         ;;
-        *) echo -e "${red}OPCIONES ENTRE [0-14]${plain}"
+        *) echo -e "\033[1m${red}OPÇÕES ENTRE [0-14]${plain}\033[0m"
         ;;
     esac
 }

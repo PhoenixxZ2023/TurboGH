@@ -1,12 +1,12 @@
 #!/bin/bash
-[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp)
+[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp)
 
 selection_fun () {
 local selection="null"
 local range
 for((i=0; i<=$1; i++)); do range[$i]="$i "; done
 while [[ ! $(echo ${range[*]}|grep -w "$selection") ]]; do
-echo -ne "\033[1;31m NUMERO DE OPCION : " >&2
+echo -ne "\033[1;31m NÚMERO DE OPÇÃO : \033[0m" >&2
 read selection
 tput cuu1 >&2 && tput dl1 >&2
 done
@@ -17,7 +17,7 @@ act_hora () {
 echo "America/Chihuahua"
 echo "America/Chihuahua" > /etc/timezone
 ln -fs /usr/share/zoneinfo/America/Chihuahua /etc/localtime > /dev/null 2>&1
-dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 msg -bar3
 return 0
 }
@@ -25,14 +25,14 @@ act_hora1 () {
 echo "America/Mexico_City"
 echo "America/Mexico_City" > /etc/timezone
 ln -fs /usr/share/zoneinfo/America/Mexico_City /etc/localtime > /dev/null 2>&1
-dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 msg -bar3
 return 0
 }
 act_hora2 () {
 echo "Argentina"
 ln -sf /usr/share/zoneinfo/America/Argentina/Buenos_Aires /etc/localtime > /dev/null 2>&1
-dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 msg -bar3
 return 0
 }
@@ -41,7 +41,7 @@ echo "CHILE"
 timedatectl > /dev/null 2>&1
 timedatectl list-timezones  | grep Chile/Continental > /dev/null 2>&1
 timedatectl set-timezone Chile/Continental > /dev/null 2>&1
-dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 msg -bar3
 return 0
 }
@@ -57,7 +57,7 @@ act_hora5 () {
 echo "America/La_Paz"
 echo "America/La_Paz" > /etc/timezone
 ln -fs /usr/share/zoneinfo/America/La_Paz /etc/localtime > /dev/null 2>&1
-dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 msg -bar3
 return 0
 }
@@ -65,7 +65,7 @@ act_hora6 () {
 echo "America/Guatemala"
 echo "America/Guatemala" > /etc/timezone
 ln -fs /usr/share/zoneinfo/America/Guatemala /etc/localtime > /dev/null 2>&1
-dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 msg -bar3
 return 0
 }
@@ -73,7 +73,7 @@ act_hora7 () {
 echo "America/Bogota"
 echo "America/Bogota" > /etc/timezone
 ln -fs /usr/share/zoneinfo/America/Bogota /etc/localtime > /dev/null 2>&1
-dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 msg -bar3
 return 0
 }
@@ -81,13 +81,13 @@ act_hora8 () {
 echo "America/Guayaquil"
 echo "America/Guayaquil" > /etc/timezone
 ln -fs /usr/share/zoneinfo/America/Guayaquil /etc/localtime > /dev/null 2>&1
-dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 msg -bar3
 return 0
 }
 verzm () {
 timedatectl
-echo -e "\033[1;31m PRESIONE ENTER PARA CONTINUAR \033[0m"
+echo -e "\033[1;31m PRESSIONE ENTER PARA CONTINUAR \033[0m"
 read -p " "
 return 0
 }
@@ -97,12 +97,12 @@ while true; do
 clear&&clear
 _tm=$(timedatectl | grep "Time zone")
 unset selection
-echo -e " \033[1;36m ZONA HORARIO \033[1;32m[ChumoGH-ADM]"
+echo -e " \033[1;36m ZONA HORARIO \033[1;32m[CHUMOGH-ADM]\033[0m"
 msg -bar3
 echo -e "${_tm}"
 msg -bar3
 menu_func " VER ZONA HORARIA ACTUAL" " HORARIO MEXICO" " HORARIO Argentina" " HORARIO CHILE" " HORARIO MEXICO" " HORARIO Bolivia " " HORARIO Guatemala" " HORARIO COLOMBIA" " HORARIO ECUADOR " " HORARIO Los Angeles (USA)" " RESTAURAR ZONA ORIGINAL" " HORARIO VENEZUELA" " HORARIO BRAZIL"
-echo -e "${cor[4]} [0] > ${cor[0]}SALIR"
+echo -e "\033[1m${cor[4]} [0] > ${cor[0]}SAIR\033[0m"
 msg -bar3
 selection=$(selection_fun 13)
 case ${selection} in
@@ -171,42 +171,42 @@ case ${selection} in
 	fun_bar
 	echo "Etc/UTC" > /etc/timezone
 	ln -fs /usr/share/zoneinfo/Etc/UTC /etc/localtime
-	dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+	dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 	sleep 2s
 	;;
 	12)
 	fun_bar
 	echo "America/Caracas" > /etc/timezone
 	ln -fs /usr/share/zoneinfo/America/Caracas /etc/localtime
-	dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+	dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 	sleep 2s
 	;;
 	13)
 	fun_bar
 	echo "America/Sao_Paulo" > /etc/timezone
 	ln -fs /usr/share/zoneinfo/America/Sao_Paulo /etc/localtime
-	dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+	dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 	sleep 2s
 	;;
 	14)
 	fun_bar
 	echo "America/Caracas" > /etc/timezone
 	ln -fs /usr/share/zoneinfo/America/Caracas /etc/localtime
-	dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+	dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 	sleep 2s
 	;;
 	15)
 	fun_bar
 	echo "America/Caracas" > /etc/timezone
 	ln -fs /usr/share/zoneinfo/America/Caracas /etc/localtime
-	dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+	dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 	sleep 2s
 	;;
 	16)
 	fun_bar
 	echo "America/Caracas" > /etc/timezone
 	ln -fs /usr/share/zoneinfo/America/Caracas /etc/localtime
-	dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]" || echo -e "\033[1;31m [FAIL]"
+	dpkg-reconfigure --frontend noninteractive tzdata > /dev/null 2>&1 && echo -e "\033[1;32m [OK]\033[0m" || echo -e "\033[1;31m [FALHA]\033[0m"
 	sleep 2s
 	;;
 	17)

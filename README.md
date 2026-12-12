@@ -26,6 +26,8 @@ wget -O install.sh https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/
 curl -fL -o install.sh https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.sh && bash install.sh
 ```
 
+**DIGITE** `INSTALAR` **PARA CONFIRMAR OU PRESSIONE ENTER PARA CANCELAR.**
+
 **ESCOLHA UM DOS COMANDOS. O INSTALADOR BAIXA A VERSÃO DA BRANCH** `main` **E ABRE A CONFIGURAÇÃO. PARA USAR UMA CÓPIA LOCAL, ENTRE NA RAIZ DO PROJETO E EXECUTE** `bash setup.sh`**.**
 
 ## COMANDOS APÓS A INSTALAÇÃO

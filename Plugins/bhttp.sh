@@ -16,15 +16,15 @@ BHTTP_CONF="${CONF_DIR}/bhttp.conf"
 
 # Variables visuales (Fallbacks por si se ejecuta fuera de la matriz)
 [[ -z "$flech" ]] && flech=">"
-[[ -z "${cor[3]}" ]] && cor[3]="\033[0;33m"
+[[ -z "${cor[3]}" ]] && cor[3]="\033[1;33m"
 
 if ! type msg >/dev/null 2>&1; then
     msg() {
         case $1 in
-            -bar3) echo -e "\033[0;36m======================================================\033[0m" ;;
-            -verd) echo -e "\033[0;32m$2\033[0m" ;;
-            -verm) echo -e "\033[0;31m$2\033[0m" ;;
-            -ama)  echo -e "\033[0;33m$2\033[0m" ;;
+            -bar3) echo -e "\033[1;36m======================================================\033[0m" ;;
+            -verd) echo -e "\033[1;32m$2\033[0m" ;;
+            -verm) echo -e "\033[1;31m$2\033[0m" ;;
+            -ama)  echo -e "\033[1;33m$2\033[0m" ;;
             -bra)  echo -e "\033[1;37m$2\033[0m" ;;
         esac
     }
@@ -32,7 +32,7 @@ fi
 
 require_root() {
     if [ "$(id -u)" -eq 0 ]; then return; fi
-    msg -verm "Error: Este script debe ejecutarse como root (sudo)."
+    msg -verm "ERRO: ESTE SCRIPT DEVE SER EXECUTADO COMO root (SUDO)."
     exit 1
 }
 
@@ -91,36 +91,36 @@ EOF
 install_btun() {
     clear 2>/dev/null || true
     msg -bar3
-    echo -e "\033[0;36m      INSTALACIÓN DE BTUN\033[0m"
+    echo -e "\033[1;36m      INSTALAÇÃO DE BTUN\033[0m"
     msg -bar3
-    echo -e "\033[0;33m Verificando binario BTUN...\033[0m"
+    echo -e "\033[1;33m VERIFICANDO BINÁRIO BTUN...\033[0m"
     
     if [[ -f "/bin/BTUN" && -x "/bin/BTUN" ]]; then
         cp -f /bin/BTUN ${DEST}/BTUN 2>/dev/null || true
-        msg -verd "[OK] Binario instalado"
-    elif [[ -f "/root/ChumoGH/bin/x86_64/BTUN" ]]; then
-        cp -f "/root/ChumoGH/bin/x86_64/BTUN" ${DEST}/BTUN
-        cp -f "/root/ChumoGH/bin/x86_64/BTUN" /bin/BTUN
+        msg -verd "[OK] BINÁRIO INSTALADO"
+    elif [[ -f "/root/TurboGH/bin/x86_64/BTUN" ]]; then
+        cp -f "/root/TurboGH/bin/x86_64/BTUN" ${DEST}/BTUN
+        cp -f "/root/TurboGH/bin/x86_64/BTUN" /bin/BTUN
         chmod +x ${DEST}/BTUN /bin/BTUN
-        msg -verd "[OK] Binario instalado"
-    elif wget --no-check-certificate -t3 -T3 -O ${DEST}/BTUN https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/x86_64/BTUN 2>/dev/null || wget --no-check-certificate -t3 -T3 -O ${DEST}/BTUN https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/BINARIOS/x86_64/BTUN &>/dev/null ; then
+        msg -verd "[OK] BINÁRIO INSTALADO"
+    elif wget --no-check-certificate -t3 -T3 -O ${DEST}/BTUN https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/x86_64/BTUN 2>/dev/null || wget --no-check-certificate -t3 -T3 -O ${DEST}/BTUN https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/BINARIOS/x86_64/BTUN &>/dev/null ; then
         chmod +x ${DEST}/BTUN
         [[ -e /bin/BTUN ]] && rm -f /bin/BTUN
         ln -s ${DEST}/BTUN /bin/BTUN
-        msg -verd "[OK] Binario instalado"
+        msg -verd "[OK] BINÁRIO INSTALADO"
     else    
-        msg -verm "[Fail]"    
+        msg -verm "[FALHA]"
         msg -bar3    
-        msg -ama "No se pudo descargar el binario BTUN"    
-        read -p "ENTER PARA CONTINUAR"
+        msg -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO BTUN"
+        read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
         return
     fi
     
     echo ""
-    read -p "$(echo -e "\033[0;33m Puerto TCP [Default 7300]: \033[0m")" in_tcp
+    read -p "$(echo -e "\033[1;33m PORTA TCP [PADRÃO 7300]: \033[0m")" in_tcp
     BTUN_TCP=${in_tcp:-7300}
     
-    read -p "$(echo -e "\033[0;33m Puerto UDP [Default 7300]: \033[0m")" in_udp
+    read -p "$(echo -e "\033[1;33m PORTA UDP [PADRÃO 7300]: \033[0m")" in_udp
     BTUN_UDP=${in_udp:-7300}
 
     save_btun_conf
@@ -129,7 +129,7 @@ install_btun() {
     [[ "$BTUN_TCP" != "$BTUN_UDP" ]] && manage_iptables "add" "$BTUN_UDP"
 
     systemctl enable --now btun >/dev/null 2>&1
-    msg -verd " Instalación de BTUN completada."
+    msg -verd " INSTALAÇÃO DE BTUN CONCLUÍDA."
     sleep 2
 }
 
@@ -146,20 +146,20 @@ menu_btun() {
 
         clear 2>/dev/null || true
         msg -bar3
-        echo -e "\033[0;35m       [ CONFIGURACIÓN BTUN ] - Estado: $est_btun"
+        echo -e "\033[1;35m       [ CONFIGURAÇÃO BTUN ] - ESTADO: $est_btun\033[0m"
         msg -bar3
-        echo -e "\033[0;35m [\033[0;36m1\033[0;35m]\033[0;33m ${flech} ${cor[3]}Cambiar Puerto TCP \033[0;32m[${BTUN_TCP}]\033[0m"
-        echo -e "\033[0;35m [\033[0;36m2\033[0;35m]\033[0;33m ${flech} ${cor[3]}Cambiar Puerto UDP \033[0;32m[${BTUN_UDP}]\033[0m"
-        echo -e "\033[0;35m [\033[0;36m3\033[0;35m]\033[0;33m ${flech} ${cor[3]}Reiniciar Servicio\033[0m"
-        echo -e "\033[0;35m [\033[0;36m4\033[0;35m]\033[0;33m ${flech} ${cor[3]}Iniciar/Detener\033[0m"
-        echo -e "\033[0;35m [\033[0;36m5\033[0;35m]\033[0;31m ${flech} ${cor[3]}Desinstalar BTUN\033[0m"
-        echo -e "\033[0;35m [\033[0;36m0\033[0;35m]\033[0;31m ${flech} $(msg -bra "\033[1;41m[ REGRESAR ]\e[0m")"
+        echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ${flech} ${cor[3]}ALTERAR PORTA TCP \033[1;32m[${BTUN_TCP}]\033[0m"
+        echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m ${flech} ${cor[3]}ALTERAR PORTA UDP \033[1;32m[${BTUN_UDP}]\033[0m"
+        echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;33m ${flech} ${cor[3]}REINICIAR SERVIÇO\033[0m"
+        echo -e "\033[1;35m [\033[1;36m4\033[1;35m]\033[1;33m ${flech} ${cor[3]}INICIAR/PARAR\033[0m"
+        echo -e "\033[1;35m [\033[1;36m5\033[1;35m]\033[1;31m ${flech} ${cor[3]}DESINSTALAR BTUN\033[0m"
+        echo -e "\033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ${flech} $(msg -bra "\033[1;41m[ VOLTAR ]\e[0m")"
         msg -bar3
-        read -p "$(echo -e "\033[0;33m Opcion: \033[0m")" opt
+        read -p "$(echo -e "\033[1;33m OPÇÃO: \033[0m")" opt
 
         case $opt in
             1)
-                read -p "$(echo -e "\033[0;33m Nuevo TCP: \033[0m")" n_tcp
+                read -p "$(echo -e "\033[1;33m NOVO TCP: \033[0m")" n_tcp
                 if [[ -n "$n_tcp" ]]; then
                     manage_iptables "remove" "$BTUN_TCP"
                     BTUN_TCP="$n_tcp"
@@ -168,7 +168,7 @@ menu_btun() {
                 fi
                 ;;
             2)
-                read -p "$(echo -e "\033[0;33m Nuevo UDP: \033[0m")" n_udp
+                read -p "$(echo -e "\033[1;33m NOVO UDP: \033[0m")" n_udp
                 if [[ -n "$n_udp" ]]; then
                     manage_iptables "remove" "$BTUN_UDP"
                     BTUN_UDP="$n_udp"
@@ -177,7 +177,7 @@ menu_btun() {
                 fi
                 ;;
             3)
-                systemctl restart btun && msg -verd "[OK] Reiniciado." && sleep 1
+                systemctl restart btun && msg -verd "[OK] REINICIADO." && sleep 1
                 ;;
             4)
                 if systemctl is-active --quiet btun 2>/dev/null; then systemctl stop btun; else systemctl start btun; fi
@@ -189,7 +189,7 @@ menu_btun() {
                 systemctl daemon-reload
                 manage_iptables "remove" "$BTUN_TCP"
                 manage_iptables "remove" "$BTUN_UDP"
-                msg -verm "BTUN Desinstalado" && sleep 2 && break
+                msg -verm "BTUN DESINSTALADO" && sleep 2 && break
                 ;;
             0) break ;;
         esac
@@ -240,36 +240,36 @@ EOF
 install_bhttp() {
     clear 2>/dev/null || true
     msg -bar3
-    echo -e "\033[0;36m      INSTALACIÓN DE BHTTP\033[0m"
+    echo -e "\033[1;36m      INSTALAÇÃO DE BHTTP\033[0m"
     msg -bar3
-    echo -e "\033[0;33m Verificando binario BHTTP...\033[0m"
+    echo -e "\033[1;33m VERIFICANDO BINÁRIO BHTTP...\033[0m"
     
     if [[ -f "/bin/BHTTP" && -x "/bin/BHTTP" ]]; then
         cp -f /bin/BHTTP ${DEST}/BHTTP 2>/dev/null || true
-        msg -verd "[OK] Binario instalado"
-    elif [[ -f "/root/ChumoGH/bin/x86_64/BHTTP" ]]; then
-        cp -f "/root/ChumoGH/bin/x86_64/BHTTP" ${DEST}/BHTTP
-        cp -f "/root/ChumoGH/bin/x86_64/BHTTP" /bin/BHTTP
+        msg -verd "[OK] BINÁRIO INSTALADO"
+    elif [[ -f "/root/TurboGH/bin/x86_64/BHTTP" ]]; then
+        cp -f "/root/TurboGH/bin/x86_64/BHTTP" ${DEST}/BHTTP
+        cp -f "/root/TurboGH/bin/x86_64/BHTTP" /bin/BHTTP
         chmod +x ${DEST}/BHTTP /bin/BHTTP
-        msg -verd "[OK] Binario instalado"
-    elif wget --no-check-certificate -t3 -T3 -O ${DEST}/BHTTP https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/x86_64/BHTTP 2>/dev/null || wget --no-check-certificate -t3 -T3 -O ${DEST}/BHTTP https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/BINARIOS/x86_64/BHTTP &>/dev/null ; then
+        msg -verd "[OK] BINÁRIO INSTALADO"
+    elif wget --no-check-certificate -t3 -T3 -O ${DEST}/BHTTP https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/x86_64/BHTTP 2>/dev/null || wget --no-check-certificate -t3 -T3 -O ${DEST}/BHTTP https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/BINARIOS/x86_64/BHTTP &>/dev/null ; then
         chmod +x ${DEST}/BHTTP
         [[ -e /bin/BHTTP ]] && rm -f /bin/BHTTP
         ln -s ${DEST}/BHTTP /bin/BHTTP
-        msg -verd "[OK] Binario instalado"
+        msg -verd "[OK] BINÁRIO INSTALADO"
     else    
-        msg -verm "[Fail]"    
+        msg -verm "[FALHA]"
         msg -bar3    
-        msg -ama "No se pudo descargar el binario BHTTP"    
-        read -p "ENTER PARA CONTINUAR"
+        msg -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO BHTTP"
+        read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
         return
     fi
     
     echo ""
-    read -p "$(echo -e "\033[0;33m Puerto de escucha (--port) [Default 80]: \033[0m")" in_port
+    read -p "$(echo -e "\033[1;33m PORTA DE ESCUTA (--port) [PADRÃO 80]: \033[0m")" in_port
     BHTTP_PORT=${in_port:-80}
     
-    read -p "$(echo -e "\033[0;33m Puerto SSH local (--ssh) [Default 22]: \033[0m")" in_ssh
+    read -p "$(echo -e "\033[1;33m PORTA SSH LOCAL (--ssh) [PADRÃO 22]: \033[0m")" in_ssh
     BHTTP_SSH=${in_ssh:-22}
 
     save_bhttp_conf
@@ -277,7 +277,7 @@ install_bhttp() {
     manage_iptables "add" "$BHTTP_PORT"
 
     systemctl enable --now bhttp >/dev/null 2>&1
-    msg -verd " Instalación de BHTTP completada."
+    msg -verd " INSTALAÇÃO DE BHTTP CONCLUÍDA."
     sleep 2
 }
 
@@ -294,20 +294,20 @@ menu_bhttp() {
 
         clear 2>/dev/null || true
         msg -bar3
-        echo -e "\033[0;35m      [ CONFIGURACIÓN BHTTP ] - Estado: $est_bhttp"
+        echo -e "\033[1;35m      [ CONFIGURAÇÃO BHTTP ] - ESTADO: $est_bhttp\033[0m"
         msg -bar3
-        echo -e "\033[0;35m [\033[0;36m1\033[0;35m]\033[0;33m ${flech} ${cor[3]}Cambiar Puerto Escucha \033[0;32m[${BHTTP_PORT}]\033[0m"
-        echo -e "\033[0;35m [\033[0;36m2\033[0;35m]\033[0;33m ${flech} ${cor[3]}Cambiar Puerto SSH Dest \033[0;32m[${BHTTP_SSH}]\033[0m"
-        echo -e "\033[0;35m [\033[0;36m3\033[0;35m]\033[0;33m ${flech} ${cor[3]}Reiniciar Servicio\033[0m"
-        echo -e "\033[0;35m [\033[0;36m4\033[0;35m]\033[0;33m ${flech} ${cor[3]}Iniciar/Detener\033[0m"
-        echo -e "\033[0;35m [\033[0;36m5\033[0;35m]\033[0;31m ${flech} ${cor[3]}Desinstalar BHTTP\033[0m"
-        echo -e "\033[0;35m [\033[0;36m0\033[0;35m]\033[0;31m ${flech} $(msg -bra "\033[1;41m[ REGRESAR ]\e[0m")"
+        echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ${flech} ${cor[3]}ALTERAR PORTA ESCUTA \033[1;32m[${BHTTP_PORT}]\033[0m"
+        echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m ${flech} ${cor[3]}ALTERAR PORTA SSH DEST \033[1;32m[${BHTTP_SSH}]\033[0m"
+        echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;33m ${flech} ${cor[3]}REINICIAR SERVIÇO\033[0m"
+        echo -e "\033[1;35m [\033[1;36m4\033[1;35m]\033[1;33m ${flech} ${cor[3]}INICIAR/PARAR\033[0m"
+        echo -e "\033[1;35m [\033[1;36m5\033[1;35m]\033[1;31m ${flech} ${cor[3]}DESINSTALAR BHTTP\033[0m"
+        echo -e "\033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ${flech} $(msg -bra "\033[1;41m[ VOLTAR ]\e[0m")"
         msg -bar3
-        read -p "$(echo -e "\033[0;33m Opcion: \033[0m")" opt
+        read -p "$(echo -e "\033[1;33m OPÇÃO: \033[0m")" opt
 
         case $opt in
             1)
-                read -p "$(echo -e "\033[0;33m Nuevo Listen Port: \033[0m")" n_port
+                read -p "$(echo -e "\033[1;33m NOVA PORTA DE ESCUTA: \033[0m")" n_port
                 if [[ -n "$n_port" ]]; then
                     manage_iptables "remove" "$BHTTP_PORT"
                     BHTTP_PORT="$n_port"
@@ -316,14 +316,14 @@ menu_bhttp() {
                 fi
                 ;;
             2)
-                read -p "$(echo -e "\033[0;33m Nuevo Target SSH: \033[0m")" n_ssh
+                read -p "$(echo -e "\033[1;33m NOVO DESTINO SSH: \033[0m")" n_ssh
                 if [[ -n "$n_ssh" ]]; then
                     BHTTP_SSH="$n_ssh"
                     save_bhttp_conf && render_bhttp_service && systemctl restart bhttp
                 fi
                 ;;
             3)
-                systemctl restart bhttp && msg -verd "[OK] Reiniciado." && sleep 1
+                systemctl restart bhttp && msg -verd "[OK] REINICIADO." && sleep 1
                 ;;
             4)
                 if systemctl is-active --quiet bhttp 2>/dev/null; then systemctl stop bhttp; else systemctl start bhttp; fi
@@ -334,7 +334,7 @@ menu_bhttp() {
                 rm -f /etc/systemd/system/bhttp.service /bin/BHTTP ${DEST}/BHTTP "$BHTTP_CONF"
                 systemctl daemon-reload
                 manage_iptables "remove" "$BHTTP_PORT"
-                msg -verm "BHTTP Desinstalado" && sleep 2 && break
+                msg -verm "BHTTP DESINSTALADO" && sleep 2 && break
                 ;;
             0) break ;;
         esac
@@ -355,22 +355,22 @@ main_menu() {
 
         clear 2>/dev/null || true
         msg -bar3
-        echo -e "\033[0;36m      GESTOR DE PROTOCOLOS ADMcgh\033[0m"
+        echo -e "\033[1;36m      GERENCIADOR DE PROTOCOLOS ADMCGH\033[0m"
         msg -bar3
-        echo -e "\033[0;35m [\033[0;36m1\033[0;35m]\033[0;33m ${flech} ${cor[3]}Gestionar BTUN       $st_btun"
-        echo -e "\033[0;35m [\033[0;36m2\033[0;35m]\033[0;33m ${flech} ${cor[3]}Gestionar BHTTP      $st_bhttp"
-        echo -e "\033[0;35m [\033[0;36m3\033[0;35m]\033[0;33m ${flech} ${cor[3]}Opción 3 (Reservada) \033[0;37m[PRONTO]\033[0m"
-        echo -e "\033[0;35m [\033[0;36m0\033[0;35m]\033[0;31m ${flech} $(msg -bra "\033[1;41m[ SALIR ]\e[0m")"
+        echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ${flech} ${cor[3]}GERENCIAR BTUN       $st_btun\033[0m"
+        echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m ${flech} ${cor[3]}GERENCIAR BHTTP      $st_bhttp\033[0m"
+        echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;33m ${flech} ${cor[3]}OPÇÃO 3 (RESERVADA) \033[1;37m[PRONTO]\033[0m"
+        echo -e "\033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ${flech} $(msg -bra "\033[1;41m[ SAIR ]\e[0m")"
         msg -bar3
         
-        read -p "$(echo -e "\033[0;33m Seleccione una opción: \033[0m")" m_opt
+        read -p "$(echo -e "\033[1;33m SELECIONE UMA OPÇÃO: \033[0m")" m_opt
 
         case $m_opt in
             1) menu_btun ;;
             2) menu_bhttp ;;
-            3) msg -ama "Opción 3 reservada para futuras herramientas." ; sleep 2 ;;
+            3) msg -ama "OPÇÃO 3 RESERVADA PARA FUTURAS FERRAMENTAS." ; sleep 2 ;;
             0) clear 2>/dev/null || true; exit 0 ;;
-            *) echo -e "\033[0;31m Opción inválida.\033[0m" ; sleep 1 ;;
+            *) echo -e "\033[1;31m OPÇÃO INVÁLIDA.\033[0m" ; sleep 1 ;;
         esac
     done
 }

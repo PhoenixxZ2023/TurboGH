@@ -5,7 +5,7 @@ function chekKEY {
     return 0
 }
 
-[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp)
+[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp)
 
 apt install jq -y
 BEIJING_UPDATE_TIME=3
@@ -62,10 +62,10 @@ done
 
 help(){
     echo "bash v2ray.sh [-h|--help] [-k|--keep] [--remove]"
-    echo "  -h, --help           Show help"
-    echo "  -k, --keep           keep the config.json to update"
-    echo "      --remove         remove v2ray,xray && multi-v2ray"
-    echo "                       no params to new install"
+    echo $'\033[1m'"  -h, --help           EXIBIR AJUDA"$'\033[0m'
+    echo $'\033[1m'"  -k, --keep           MANTER config.json AO ATUALIZAR"$'\033[0m'
+    echo "      --remove         REMOVER V2RAY, XRAY E MULTI-V2RAY"
+    echo $'\033[1m'"                       SEM PARÂMETROS PARA UMA NOVA INSTALAÇÃO"$'\033[0m'
     return 0
 }
 
@@ -158,7 +158,7 @@ installDependent(){
 
 updateProject() {
 	if [[ ! $(type pip 2>/dev/null) ]]; then
-		print_center -ama 'Falta en la dependencia pip\nNo se puede continuar con la instalacion'
+		print_center -ama 'FALTA NA DEPENDENCIA PIP\nNÃO SE PODE CONTINUAR COM A INSTALAÇÃO'
 		enter
 		return 1
 	fi
@@ -189,7 +189,7 @@ updateProject() {
 #时间同步
 timeSync() {
     if [[ ${INSTALL_WAY} == 0 ]];then
-        echo -e "${Info} Sincronizando tiempo!.. ${Font}"
+        echo -e "\033[1m${Info} SINCRONIZANDO TEMPO!.. ${Font}\033[0m"
         if [[ `command -v ntpdate` ]];then
             ntpdate pool.ntp.org
         elif [[ `command -v chronyc` ]];then
@@ -197,7 +197,7 @@ timeSync() {
         fi
 
         if [[ $? -eq 0 ]];then 
-            echo -e "${OK} Tiempo Sync Exitosamente ${Font}"
+            echo -e "\033[1m${OK} TEMPO SYNC COM SUCESSO ${Font}\033[0m"
             echo -e "${OK} Ahora: `date -R`${Font}"
         fi
     fi
@@ -234,19 +234,19 @@ clear&&clear
     if [[ $(v2ray restart|grep success) ]]; then
     	[[ $(which v2ray) ]] && v2ray info
     	msg -bar
-        echo -e "\033[1;32mINSTALACION FINALIZADA"
+        echo -e "\033[1;32mINSTALAÇÃO CONCLUÍDA\033[0m"
     else
     	[[ $(which v2ray) ]] && v2ray info
     	msg -bar
-        print_center -verm2 "INSTALACION FINALIZADA"
-        echo -e "\033[1;31m "  'Pero fallo el reinicio del servicio v2ray'
-	echo -e " LEA DETALLADAMENTE LOS MENSAJES "
+        print_center -verm2 "INSTALAÇÃO CONCLUÍDA"
+        echo -e "\033[1;31m "  'FALHA AO REINICIAR O SERVIÇO V2RAY'
+	echo -e "\033[1m LEA DETALLADAMENTE OS MENSAGENS \033[0m"
 	echo -e ""
     fi
 	cd ${BEGIN_PATH}
     [[ ${INSTALL_WAY} == 0 ]] && WAY="install" || WAY="update"
     colorEcho  ${GREEN} "multi-v2ray ${WAY} success!\n"
-    echo -e  "Por favor verifique el log"
+    echo -e  "\033[1mPOR FAVOR VERIFIQUE O LOG\033[0m"
 	#chekKEY &> /dev/null 2>&1
     #回到原点
 }

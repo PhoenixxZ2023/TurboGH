@@ -4,7 +4,7 @@ rm -rf /tmp/* &>/dev/null
 #rm -f $(pwd)/${script_name}
 clear&&clear
 
-source <(curl -sSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp)
+source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp)
 
 function chekKEY {
     return 0
@@ -36,26 +36,26 @@ yellow(){
 zip_udp(){
 systemctl stop zivpn.service 1> /dev/null 2> /dev/null
 [[ $(uname -m 2> /dev/null) != x86_64 ]] && {
-authSSH="https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/aarch64/authSSH" 
+authSSH="https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/aarch64/authSSH"
 
-} || local authSSH="https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/x86_64/authSSH"
+} || local authSSH="https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/x86_64/authSSH"
 local _config='/etc/zivpn/config.json'
 [[ -d /etc/zivpn ]] || mkdir /etc/zivpn
 openssl req -new -newkey rsa:4096 -days 365 -nodes -x509 -subj "/C=US/ST=@ChumoGH/L=ADMcgh/O=Example Corp/OU=IT Department/CN=zivpn" -keyout "/etc/zivpn/zivpn.key" -out "/etc/zivpn/zivpn.crt" &>/dev/null
 sysctl -w net.core.rmem_max=16777216 1> /dev/null 2> /dev/null
 sysctl -w net.core.wmem_max=16777216 1> /dev/null 2> /dev/null
 clear&&clear
-figlet " ZiVPN UDP " | boxes -d stone -p a2v1 | lolcat  
+figlet " ZIVPN UDP " | boxes -d stone -p a2v1 | lolcat
 [[ $(uname -m 2> /dev/null) != x86_64 ]] && { 
-print_center -verm2 'NOTA !!!\nPARA ARM64 SELECCIONE LA OPC 2 \n'
+print_center -verm2 'NOTA !!!\nPARA ARM64 SELECIONE A OPC 2 \n'
 }
 msg -bar3
-  echo -e "\033[0;35m [${cor[2]}01\033[0;35m]\033[0;33m ${flech}${cor[3]}ZiVPN V1 ( USER SSH 5667 ) " 
-  echo -e "\033[0;35m [${cor[2]}02\033[0;35m]\033[0;33m ${flech}${cor[3]}ZiVPN V2 ( USER JSON 5667 ) \033[0;32m[RECOMENDADO]  "
-  echo -e "\033[0;35m [${cor[2]}03\033[0;35m]\033[0;33m ${flech}${cor[3]}ZiVPN V1 ( USER JSON 5666 ) "
-  echo -e "\033[0;35m [${cor[2]}04\033[0;35m]\033[0;33m ${flech}${cor[3]}ZiVPN V2 ( USER JSON 5666 ) "
+  echo -e "\033[1;35m [${cor[2]}01\033[1;35m]\033[1;33m ${flech}${cor[3]}ZIVPN V1 ( USUÁRIO SSH 5667 ) \033[0m"
+  echo -e "\033[1;35m [${cor[2]}02\033[1;35m]\033[1;33m ${flech}${cor[3]}ZIVPN V2 ( USUÁRIO JSON 5667 ) \033[1;32m[RECOMENDADO]  \033[0m"
+  echo -e "\033[1;35m [${cor[2]}03\033[1;35m]\033[1;33m ${flech}${cor[3]}ZIVPN V1 ( USUÁRIO JSON 5666 ) \033[0m"
+  echo -e "\033[1;35m [${cor[2]}04\033[1;35m]\033[1;33m ${flech}${cor[3]}ZIVPN V2 ( USUÁRIO JSON 5666 ) \033[0m"
   msg -bar3
-  echo -ne "$(msg -verd "  [0]") $(msg -verm2 "=>>") " && msg -bra "\033[1;41m Volver "
+  echo -ne "$(msg -verd "  [0]") $(msg -verm2 "=>>") " && msg -bra "\033[1;41m VOLTAR "
   msg -bar3
   local Vopcion=$(selection_fun 4)
   case $Vopcion in
@@ -63,16 +63,16 @@ msg -bar3
   local _nport='5667'
   local _enviorement="ExecStart=/bin/ZipVPN -config ${_config} server"
   local _enviorementPATCH='Environment="PATH=/etc/zivpn:/usr/bin:/bin"'
-  local _linkC='https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/UDP/ZipVPN/config/configv1.json'
-  local _linkB='https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/UDP/ZipVPN/udp-x64_v1.bin'
-  msg -nama '     COMPILANDO BINARIO DE AUTENTIFICACION SSH V2'
-	if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/authSSH https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/$(uname -m 2> /dev/null)/authSSH &>/dev/null ; then
+  local _linkC='https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/UDP/ZipVPN/config/configv1.json'
+  local _linkB='https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/UDP/ZipVPN/udp-x64_v1.bin'
+  msg -nama '     COMPILANDO BINÁRIO DE AUTENTICAÇÃO SSH V2'
+	if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/authSSH https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/$(uname -m 2> /dev/null)/authSSH &>/dev/null ; then
 			chmod +x /etc/ADMcgh/bin/authSSH
 			[[ -e /bin/authSSH ]] && rm -f /bin/authSSH
 			ln -s /etc/ADMcgh/bin/authSSH /bin/authSSH &>/dev/null
 			msg -verd ' OK'
 		else
-			msg -verm2 ' FAIL '
+			msg -verm2 ' FALHA '
 			rm -rf /bin/authSSH
 	fi
 	sleep 2s && del 1
@@ -81,14 +81,14 @@ msg -bar3
   local _nport='5667'
   local _enviorement="ExecStart=/bin/ZipVPN server -c ${_config}"
   local _enviorementPATCH='Environment=ZIVPN_LOG_LEVEL=info'
-  [[ $(uname -m 2> /dev/null) != x86_64 ]] && local _linkB='https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/UDP/ZipVPN/udp-arm64.bin' || local _linkB='https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/UDP/ZipVPN/udp-x64_v2.bin'
-  local _linkC='https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/UDP/ZipVPN/config/configv2.json'
+  [[ $(uname -m 2> /dev/null) != x86_64 ]] && local _linkB='https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/UDP/ZipVPN/udp-arm64.bin' || local _linkB='https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/UDP/ZipVPN/udp-x64_v2.bin'
+  local _linkC='https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/UDP/ZipVPN/config/configv2.json'
   msg -bar3
-echo -e " ESTAS CLAVES SERAN FIJAS, NO CADUCARAN!!"
-echo -e " SI QUIERES CAMBIARLAS, EDITA EL FICHERO"
+echo -e "\033[1m ESTÁ CHAVES SERAN FIJAS, NÃO CADUCARAN!!\033[0m"
+echo -e "\033[1m SIM DESEJA CAMBIARLAS, EDITA O ARQUIVO\033[0m"
 echo -e "        ${_config}"
 msg -bar3
-echo -e "ZIVPN UDP Usernames/Passwords"
+echo -e "\033[1mZIVPN UDP USERNAMES/PASSWORDS\033[0m"
 read -p "Ingresa tus Claves separadas por COMAS, 
    Ejemplo: user1,user2,user3,etc 
 (Press enter for Default 'admcgh'): " input_config
@@ -107,23 +107,23 @@ new_config_str="\"config\": [$(printf "\"%s\"," "${config[@]}" | sed 's/,$//')]"
   local _nport='5666'
   local _enviorement="ExecStart=/bin/ZipVPN -config ${_config} server"
   local _enviorementPATCH='Environment="PATH=/etc/zivpn:/usr/bin:/bin"'
-  local _linkC='https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/UDP/ZipVPN/config/configv3.json'
-  local _linkB='https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/UDP/ZipVPN/udp-x64_v1.bin'
-  msg -nama '     COMPILANDO BINARIO DE AUTENTIFICACION SSH V2'
+  local _linkC='https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/UDP/ZipVPN/config/configv3.json'
+  local _linkB='https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/UDP/ZipVPN/udp-x64_v1.bin'
+  msg -nama '     COMPILANDO BINÁRIO DE AUTENTICAÇÃO SSH V2'
   sleep 2s && del 1
   ;;
   4)
   local _nport='5666'
   local _enviorement="ExecStart=/bin/ZipVPN server -c ${_config}"
   local _enviorementPATCH='Environment=ZIVPN_LOG_LEVEL=info'
-  [[ $(uname -m 2> /dev/null) != x86_64 ]] && local _linkB='https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/UDP/ZipVPN/udp-arm64.bin' || local _linkB='https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/UDP/ZipVPN/udp-x64_v2.bin'
-  local _linkC='https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/UDP/ZipVPN/config/configv4.json'
+  [[ $(uname -m 2> /dev/null) != x86_64 ]] && local _linkB='https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/UDP/ZipVPN/udp-arm64.bin' || local _linkB='https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/UDP/ZipVPN/udp-x64_v2.bin'
+  local _linkC='https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/UDP/ZipVPN/config/configv4.json'
   msg -bar3
-  echo -e " ESTAS CLAVES SERAN FIJAS, NO CADUCARAN!!"
-  echo -e " SI QUIERES CAMBIARLAS, EDITA EL FICHERO"
+  echo -e "\033[1m ESTÁ CHAVES SERAN FIJAS, NÃO CADUCARAN!!\033[0m"
+  echo -e "\033[1m SIM DESEJA CAMBIARLAS, EDITA O ARQUIVO\033[0m"
   echo -e "        ${_config}"
   msg -bar3
-  echo -e "ZIVPN UDP Usernames/Passwords"
+  echo -e "\033[1mZIVPN UDP USERNAMES/PASSWORDS\033[0m"
   read -p "Ingresa tus Claves separadas por COMAS, 
    Ejemplo: user1,user2,user3,etc 
 (Press enter for Default 'admcgh'): " input_config
@@ -142,21 +142,21 @@ new_config_str="\"config\": [$(printf "\"%s\"," "${config[@]}" | sed 's/,$//')]"
   esac  
 
 msg -bar3
-msg -nama "     DOWNLOADER BIN ZipVPN. V${Vopcion}.0"
+msg -nama "     DOWNLOADER BIN ZIPVPN. V${Vopcion}.0"
 if wget -O /etc/ADMcgh/bin/ZipVPN ${_linkB} &>/dev/null ; then
 		chmod +x /etc/ADMcgh/bin/ZipVPN
 		[[ -e /bin/ZipVPN ]] && rm -f /bin/ZipVPN
 		ln -s /etc/ADMcgh/bin/ZipVPN /bin/ZipVPN &>/dev/null
 		msg -verd ' OK'
 	else
-		msg -verm2 ' FAIL '
+		msg -verm2 ' FALHA '
 		rm -f /bin/ZipVPN
 fi
 #chmod +x /bin/ZipVPN
 echo " IP : $(cat < /bin/ejecutar/IPcgh)" > /etc/zivpn/data
 [[ ${Vopcion} = 1 ]] && echo " Usuarios SSH del sistema !!" >> /etc/zivpn/data
 echo " PUERTO : ${_nport}" >> /etc/zivpn/data
-echo " RECUERDA EL FORMATO DE USUARIO Y CLAVE" >> /etc/zivpn/data
+echo " CONFIRA O FORMATO DO USUÁRIO E DA SENHA" >> /etc/zivpn/data
 [[ ${Vopcion} = 1 ]] && echo " FORMATO SSH EN APP : miusuario" >> /etc/zivpn/data
 echo " FORMATO SSH EN APP : miusuario" >> /etc/zivpn/data
 echo -e " \n 	Power By @ChumoGH" >> /etc/zivpn/data
@@ -165,7 +165,7 @@ if wget -O ${_config} ${_linkC} &>/dev/null ; then
 		chmod +x ${_config}
 		msg -verd ' OK'
 	else
-		msg -verm2 ' FAIL '
+		msg -verm2 ' FALHA '
 		rm -f ${_config}
 fi
 echo " IP : $(cat < /bin/ejecutar/IPcgh)" > /etc/zivpn/data
@@ -208,11 +208,11 @@ rm -f zi.*
 iptables -t nat -A PREROUTING -i $(ip -4 route ls|grep default|grep -Po '(?<=dev )(\S+)'|head -1) -p udp --dport 6000:19999 -j DNAT --to-destination :${_nport}
 ufw allow 6000:19999/udp &>/dev/null
 ufw allow ${_nport}/udp &>/dev/null
-echo -e "$(msg -verd 'SERVICIO UDP-ZIPVPN INICIADO EXITOSAMENTE')" 
-} || echo -e "$(msg -verm2 'SERVICIO UDP-ZIPVPN NO INICIADO')"
+echo -e "$(msg -verd 'SERVIÇO UDP-ZIPVPN INICIADO EXITOSAMENTE')"
+} || echo -e "$(msg -verm2 'SERVIÇO UDP-ZIPVPN NO INICIADO')"
 msg -bar3
 echo ""
-[[ ${Vopcion} = 1 ]] && echo "RECUERDA CREAR UN USUARIO SSH PARA TU CONEXION!!!"
+[[ ${Vopcion} = 1 ]] && echo $'\033[1m'"LEMBRE-SE CRIAR UM USUÁRIO SSH PARA SEU CONEXÃO!!!"$'\033[0m'
 echo ""
 read -p "$(green "ZipVPN Modulos UDP By @ChumoGH Finalizado ")"
 msg -bar3
@@ -248,14 +248,14 @@ showConf(){
 inst_port(){
     iptables -t nat -F PREROUTING &>/dev/null 2>&1
 	msg -bar3
-	echo -e "Configure el puerto Hysteria2 entre [1-65535] "
-    read -p " (Enter para puerto aleatorio) : " port
+	echo -e "\033[1mCONFIGURE A PORTA Hysteria2 ENTRE [1-65535] \033[0m"
+    read -p $'\033[1m'" (ENTER PARA PORTA ALEATORIO) : "$'\033[0m' port
     [[ -z $port ]] && port=$(shuf -i 2000-65535 -n 1)
     until [[ -z $(ss -tunlp | grep -w udp | awk '{print $5}' | sed 's/.*://g' | grep -w "$port") ]]; do
         if [[ -n $(ss -tunlp | grep -w udp | awk '{print $5}' | sed 's/.*://g' | grep -w "$port") ]]; then
-            echo -e "${RED} $port ${PLAIN} El puerto ya está ocupado por otro programa, ¡cambie el puerto e inténtelo de nuevo! "
-            echo -e "Configure el puerto Hysteria2 entre [1-65535] "
-			read -p " (Enter para puerto aleatorio) : " port
+            echo -e "\033[1m${RED} $port ${PLAIN} A PORTA JÁ ESTA OCUPADO POR OUTRO PROGRAMA, CAMBIE A PORTA E INTÉNTELO DE NOVO! \033[0m"
+            echo -e "\033[1mCONFIGURE A PORTA Hysteria2 ENTRE [1-65535] \033[0m"
+			read -p $'\033[1m'" (ENTER PARA PORTA ALEATORIO) : "$'\033[0m' port
             [[ -z $port ]] && port=$(shuf -i 2000-65535 -n 1)
         fi
     done
@@ -265,18 +265,18 @@ inst_port(){
 inst_jump(){
     green "El modo de uso del puerto Hysteria 2 es el siguiente:"
     echo ""
-    echo -e " ${GREEN}1.${PLAIN} Puerto Unico ${YELLOW}（default）${PLAIN}"
-    echo -e " ${GREEN}2.${PLAIN} Puerto RANGOS/RAMDOM (INICIO-FIN )"
+    echo -e "\033[1m ${GREEN}1.${PLAIN} PORTA UNICO ${YELLOW}（PADRÃO）${PLAIN}\033[0m"
+    echo -e "\033[1m ${GREEN}2.${PLAIN} PORTA RANGOS/RAMDOM (INÍCIO-FIM )\033[0m"
     echo ""
-    read -rp "Escoge [1-2]: " jumpInput
+    read -rp $'\033[1m'"ESCOLHA [1-2]: "$'\033[0m' jumpInput
     if [[ $jumpInput == 2 ]]; then
-        read -p "Configure el puerto de inicio del puerto de rango (recomendado entre 10000-65535):" firstport
-        read -p "Configure el puerto final de un puerto de rango (recomendado entre 10000-65535, debe ser más grande que el puerto de inicio anterior):" endport
+        read -p $'\033[1m'"CONFIGURE A PORTA DE INÍCIO DA PORTA DE RANGO (RECOMENDADO ENTRE 10000-65535):"$'\033[0m' firstport
+        read -p $'\033[1m'"CONFIGURE A PORTA FINAL DE UMA PORTA DE RANGO (RECOMENDADO ENTRE 10000-65535, DEVE SER MAIS GRANDE QUE A PORTA DE INÍCIO ANTERIOR):"$'\033[0m' endport
         if [[ $firstport -ge $endport ]]; then
             until [[ $firstport -le $endport ]]; do
                 if [[ $firstport -ge $endport ]]; then
                     red "El puerto de inicio que configuró es menor que el puerto final; vuelva a ingresar el puerto inicial y final"
-                    read -p "Configure el puerto de inicio del puerto de rango (recomendado entre 10000-65535): " firstport
+                    read -p $'\033[1m'"CONFIGURE A PORTA DE INÍCIO DA PORTA DE RANGO (RECOMENDADO ENTRE 10000-65535): "$'\033[0m' firstport
                     read -p ":" endport
                 fi
             done
@@ -296,13 +296,13 @@ msg -bar3
 NAME=hysteria
 VERSION=$(curl -fsSL https://api.github.com/repos/apernet/hysteria/releases/latest | grep -w tag_name |sed -e 's/[^v.0-9 -]//ig'| tr -d '[:space:]')
 [[ $(uname -m 2> /dev/null) != x86_64 ]] && TARBALL="$NAME-linux-arm64" || TARBALL="$NAME-linux-amd64"
-msg -nama "     Descargando Modulo ${VERSION}.(Evozi)."
+msg -nama "     BAIXANDO MÓDULO ${VERSION}.(EVOZI)."
 #if wget -O /bin/Hysteria2 https://github.com/apernet/hysteria/releases/download/app/${VERSION}/${TARBALL} &>/dev/null ; then
 if wget -O /bin/Hysteria2 https://github.com/rudi9999/UDPMOD/raw/main/hysteria-v2-linux-amd64 &>/dev/null ; then
 		chmod +x /bin/Hysteria2
 		msg -verd ' OK'
 	else
-		msg -verm2 ' FAIL '
+		msg -verm2 ' FALHA '
 		rm -f /bin/Hysteria2
 fi
 echo "
@@ -333,22 +333,22 @@ install -Dm644 /hysteria-server.service /etc/systemd/system
 }
 
 inst_pwd(){
-    read -p "Establecer contraseña de Hysteria2 (ingrese para obtener una contraseña aleatoria): " auth_pwd
+    read -p $'\033[1m'"DEFINIR SENHA DE Hysteria2 (DIGITE PARA OBTENER UMA SENHA ALEATORIA): "$'\033[0m' auth_pwd
     [[ -z $auth_pwd ]] && auth_pwd=$(date +%s%N | md5sum | cut -c 1-8)
 }
 
 inst_site(){
 msg -bar3
-echo -e "INGRESA SU SNI ( HOST FAKE ) "
+echo -e "\033[1mDIGITE SEU SNI ( HOST FAKE ) \033[0m"
 msg -bar3
     echo -e "Ingrese su Sitio WEB Falso A Hysteria 2 (elimine https://) "
-	read -rp  " [Default : plus.admcgh.online]: " proxysite
+	read -rp  $'\033[1m'" [PADRÃO : plus.admcgh.ONLINE]: "$'\033[0m' proxysite
     [[ -z $proxysite ]] && proxysite='plus.admcgh.online'
 }
 
 inst_cert(){
 msg -bar3
-echo -ne " Ingresa Tu Dominio Enlazado a este IP ( Omite con Enter ) :"
+echo -ne "\033[1m DIGITE SEU DOMÍNIO ENLAZADO A ESTE IP ( OMITE COM ENTER ) :\033[0m"
 read -p " " domainH2
 [[ -z ${domainH2} ]] && domainH2='Hysteria2'
         cert_path="/etc/hysteria/cert.crt"
@@ -525,9 +525,9 @@ ip6t=$(which ip6tables)
 #OBFS=$(head /dev/urandom | tr -dc 'a-zA-Z0-9' | head -c 10)
 OBFS='ADMcghPLUS'
 
-msg -nama '   INGRESA TU SUBDOMINIO/DOMINIO  \n'
+msg -nama '   DIGITE SEU SUBDOMINIO/DOMÍNIO  \n'
 #msg -nama '              Prederteminado ( ENTER )\n'
-read -p "               DOMAIN : " domain
+read -p $'\033[1m'"               DOMÍNIO : "$'\033[0m' domain
 [[ -z ${domain} ]] && domain='ADMcgh'
 sleep 2s
 
@@ -552,48 +552,48 @@ openssl x509 -req -extfile <(printf "subjectAltName=DNS:${domain}") -days 3650 -
 del 1
 [[ -e /etc/adm-lite/HYSTERIA/udp.server.crt ]] && chmod +x /etc/adm-lite/HYSTERIA/udp.server.crt
 [[ -e /etc/adm-lite/HYSTERIA/udp.server.key ]] && chmod +x /etc/adm-lite/HYSTERIA/udp.server.key
-msg -nama "     Descargando BINARIO  v${VERSION}.(FAKE). "
+msg -nama "     BAIXANDO BINÁRIO  V${VERSION}.(FAKE). "
 #if wget -O /bin/hysteria https://github.com/apernet/hysteria/releases/download/app%2F${VERSION}/${TARBALL} &>/dev/null ; then
 if wget -O /bin/hysteria https://github.com/apernet/hysteria/releases/download/v1.3.5/${TARBALL} &>/dev/null ; then
 #if wget -O /bin/hysteria https://github.com/rudi9999/UDPMOD/raw/main/hysteria-v1-linux-amd64 &>/dev/null ; then
 		chmod +x /bin/hysteria
 		msg -verd ' OK'
 	else
-		msg -verm2 ' FAIL '
+		msg -verm2 ' FALHA '
 		rm -f /bin/hysteria
 fi
 sleep 4s && del 1
-msg -nama '     Descargando Motor JSON . . . . '
-if wget -O /etc/adm-lite/HYSTERIA/config.json https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/config.json &>/dev/null ; then
+msg -nama '     BAIXANDO MOTOR JSON . . . . '
+if wget -O /etc/adm-lite/HYSTERIA/config.json https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/config.json &>/dev/null ; then
 		chmod +x /etc/adm-lite/HYSTERIA/config.json
 		sed -i "s/setobfs/${OBFS}/" /etc/adm-lite/HYSTERIA/config.json
 		msg -verd ' OK'
 	else
-		msg -verm2 ' FAIL '
+		msg -verm2 ' FALHA '
 		rm -rf /etc/adm-lite/HYSTERIA/config.json
 fi
 sleep 4s && del 1
-msg -nama '     COMPILANDO GoLang AUTHSSH '
+msg -nama '     COMPILANDO GOLANG AUTHSSH '
 #if wget -O /bin/authSSH https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/Plugins/authSSH &>/dev/null ; then
-	if wget -O /etc/ADMcgh/bin/authSSH https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/$(uname -m 2> /dev/null)/authSSH &>/dev/null ; then
+	if wget -O /etc/ADMcgh/bin/authSSH https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/$(uname -m 2> /dev/null)/authSSH &>/dev/null ; then
 			chmod +x /etc/ADMcgh/bin/authSSH
 			[[ -e /bin/authSSH ]] && rm -f /bin/authSSH
 			ln -s /etc/ADMcgh/bin/authSSH /bin/authSSH &>/dev/null
 			msg -verd ' OK'
 	else
-		msg -verm2 ' FAIL '
+		msg -verm2 ' FALHA '
 		rm -rf /bin/authSSH
 fi
 sleep 4s && del 1
-msg -nama '     COMPILANDO BINARIO DE SYSTEMA . . . . '
-if wget -O /etc/adm-lite/HYSTERIA/hysteria.service https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/hysteria.service &>/dev/null ; then
+msg -nama '     COMPILANDO BINÁRIO DE SYSTEMA . . . . '
+if wget -O /etc/adm-lite/HYSTERIA/hysteria.service https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/hysteria.service &>/dev/null ; then
 		chmod +x /etc/adm-lite/HYSTERIA/hysteria.service
 		systemctl disable hysteria.service &>/dev/null
 		#rm -f /etc/systemd/system/hysteria.service
 		
 		msg -verd ' OK'
 	else
-		msg -verm2 ' FAIL '
+		msg -verm2 ' FALHA '
 		rm -f /etc/adm-lite/HYSTERIA/hysteria.service
 fi
 sleep 4s && del 1
@@ -616,14 +616,14 @@ echo " RANGO DE PUERTOS : 10000:65000" >> /etc/adm-lite/HYSTERIA/data
 echo -e " \n 	Power By @ChumoGH" >> /etc/adm-lite/HYSTERIA/data
 msg -bar3
 echo ""
-echo " --- TUS DATOS DE SERVICIO SON ---"
+echo $'\033[1m'" --- SEUS DADOS DE SERVIÇO SON ---"$'\033[0m'
 msg -bar3
 figlet -p -f smslant Hysteria | lolcat
 msg -bar3
 cat /etc/adm-lite/HYSTERIA/data
 msg -bar3
 enter
-[[ $(ps x | grep hysteria| grep -v grep) ]] && echo -e "$(msg -verd 'SERVICIO HYSTERIA INICIADO EXITOSAMENTE')" || echo -e "$(msg -verm2 'SERVICIO HYSTERIA NO INICIADO')"
+[[ $(ps x | grep hysteria| grep -v grep) ]] && echo -e "$(msg -verd 'SERVIÇO HYSTERIA INICIADO EXITOSAMENTE')" || echo -e "$(msg -verm2 'SERVIÇO HYSTERIA NO INICIADO')"
 _menuH
 }
 
@@ -634,7 +634,7 @@ cat /etc/adm-lite/HYSTERIA/data
 msg -bar3
 unset op
 [[ $(cat /etc/adm-lite/HYSTERIA/config.json | grep -w '//"alpn"') ]] && _ap='\033[0;31mOFF' || _ap='\033[0;32mON'
-menu_func "CAMBIAR PUERTO" "CAMBIAR OBFS" "ALPN (http injector)  \033[0;32m[ ${_ap}\033[0;32m ]" "REINICIAR SERVICIO" "\033[0;31mREMOVER SERVICIO"
+menu_func "ALTERAR PORTA" "CAMBIAR OBFS" "ALPN (http injector)  \033[0;32m[ ${_ap}\033[0;32m ]" "REINICIAR SERVICIO" "\033[0;31mREMOVER SERVICIO"
 msg -bar3
   selecy=$(selection_fun 5)  
 case $selecy in
@@ -642,8 +642,8 @@ case $selecy in
 clear&&clear
 unset _col
 msg -bar3
-echo  -e "INGRESE EL NUEVO PUERTO DE SERVICIO "
-read -p " PUERTO : " _col
+echo  -e "\033[1mDIGITE A NOVA PORTA DE SERVIÇO \033[0m"
+read -p $'\033[1m'" PORTA : "$'\033[0m' _col
 #_PA=$(cat /etc/adm-lite/HYSTERIA/config.json | grep -i listen |cut -d '"' -f4 |sed -e 's/[^0-9]//ig')
 _PA=$(cat /etc/adm-lite/HYSTERIA/config.json |jq -r .listen |sed -e 's/[^0-9]//ig')
   #sed -i "s%/bin/false%filemancgh%g" /etc/adm-lite/HYSTERIA/config.json
@@ -657,8 +657,8 @@ systemctl restart hysteria &>/dev/null
 clear&&clear
 unset _col
 msg -bar3
-echo  -e "INGRESE SU NUEVO OBFS "
-read -p " OBFS : " _col
+echo  -e "\033[1mDIGITE SEU NOVO OBFS \033[0m"
+read -p $'\033[1m'" OBFS : "$'\033[0m' _col
 _obfs=$(cat /etc/adm-lite/HYSTERIA/config.json |jq -r .obfs)
   #sed -i "s%/bin/false%filemancgh%g" /etc/adm-lite/HYSTERIA/config.json
 [[ ${_col} ]] && { 
@@ -703,7 +703,7 @@ cat /etc/zivpn/data
 msg -bar3
 unset op
 #[[ $(cat /etc/zivpn/config.json | grep -w '//"alpn"') ]] && _ap='\033[0;31mOFF' || _ap='\033[0;32mON'
-menu_func "ADMINISTRAR USUARIOS" "CAMBIAR PUERTO" "REINICIAR SERVICIO" "\033[0;31mREMOVER SERVICIO"
+menu_func "ADMINISTRAR USUARIOS" "ALTERAR PORTA" "REINICIAR SERVICIO" "\033[0;31mREMOVER SERVICIO"
 msg -bar3
 selecy=$(selection_fun 5)
 case $selecy in
@@ -711,34 +711,34 @@ case $selecy in
 cd /etc/zivpn/
 [[ $(uname -m 2> /dev/null) != x86_64 ]] && {
 
-  print_center -nama ' DESCARGANDO MODULO DE CONTROL '
-  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/CjsonUSER.bin https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/Cjson_USERS.bin &>/dev/null ; then
+  print_center -nama ' BAIXANDO MÓDULO DE CONTROLE '
+  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/CjsonUSER.bin https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/Cjson_USERS.bin &>/dev/null ; then
   chmod +x /etc/ADMcgh/bin/CjsonUSER.bin
   [[ -e /bin/CjsonUSER.bin ]] && rm -f /bin/CjsonUSER.bin
   ln -s /etc/ADMcgh/bin/CjsonUSER.bin /bin/CjsonUSER.bin
   msg -verd "[OK]"    
   else    
-  msg -verm "[fail]"    
+  msg -verm "[FALHA]"
   msg -bar3
-  print_center -ama "No se pudo descargar el binario"    
-  print_center -verm "Instalacion canselada"    
-  read -p "ENTER PARA CONTINUAR"
+  print_center -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO"
+  print_center -verm "INSTALAÇÃO CANCELADA"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   exit 0   
   fi
 
 } || {
-  print_center -nama ' DESCARGANDO MODULO DE CONTROL '
-  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/CjsonUSER.bin https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/Cjson_USERS.bin &>/dev/null ; then
+  print_center -nama ' BAIXANDO MÓDULO DE CONTROLE '
+  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/CjsonUSER.bin https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/Cjson_USERS.bin &>/dev/null ; then
   chmod +x /etc/ADMcgh/bin/CjsonUSER.bin
   [[ -e /bin/CjsonUSER.bin ]] && rm -f /bin/CjsonUSER.bin
   ln -s /etc/ADMcgh/bin/CjsonUSER.bin /bin/CjsonUSER.bin
   msg -verd "[OK]"    
   else    
-  msg -verm "[fail]"    
+  msg -verm "[FALHA]"
   msg -bar3
-  print_center -ama "No se pudo descargar el binario"    
-  print_center -verm "Instalacion canselada"    
-  read -p "ENTER PARA CONTINUAR"
+  print_center -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO"
+  print_center -verm "INSTALAÇÃO CANCELADA"
+  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
   exit 0   
   fi
 }
@@ -752,8 +752,8 @@ cd $HOME
 clear&&clear
 unset _col
 msg -bar3
-echo  -e "INGRESE EL NUEVO PUERTO DE SERVICIO "
-read -p " PUERTO : " _col
+echo  -e "\033[1mDIGITE A NOVA PORTA DE SERVIÇO \033[0m"
+read -p $'\033[1m'" PORTA : "$'\033[0m' _col
 #_PA=$(cat /etc/adm-lite/HYSTERIA/config.json | grep -i listen |cut -d '"' -f4 |sed -e 's/[^0-9]//ig')
 _PA=$(cat /etc/zivpn/config.json |jq -r .listen |sed -e 's/[^0-9]//ig')
   #sed -i "s%/bin/false%filemancgh%g" /etc/adm-lite/HYSTERIA/config.json
@@ -761,12 +761,12 @@ _PA=$(cat /etc/zivpn/config.json |jq -r .listen |sed -e 's/[^0-9]//ig')
 sed -i "s/${_PA}/${_col}/" /etc/zivpn/config.json
 sed -i "s/${_PA}/${_col}/" /etc/zivpn/data
 systemctl restart zivpn &>/dev/null
-read -p "PRESIONA ENTER PARA RETORNAR"
+read -p $'\033[1m'"PRESSIONE ENTER PARA RETORNAR"$'\033[0m'
 }
 ;;
 3)
 systemctl restart zivpn &>/dev/null 
-read -p "PRESIONA ENTER PARA RETORNAR"
+read -p $'\033[1m'"PRESSIONE ENTER PARA RETORNAR"$'\033[0m'
 ;;
 4)
 clear&&clear
@@ -776,7 +776,7 @@ systemctl remove zivpn &>/dev/null
 rm -f /etc/systemd/system/zivpn.service
 systemctl stop zivpn &>/dev/null
 iptables -t nat -F PREROUTING  &>/dev/null
-read -p "PRESIONA ENTER PARA RETORNAR"
+read -p $'\033[1m'"PRESSIONE ENTER PARA RETORNAR"$'\033[0m'
 break
 ;;
 0)
@@ -798,7 +798,7 @@ red "$(cat /root/hy/url-nohop.txt)"
 msg -bar3
 unset op
 [[ $(cat /etc/adm-lite/HYSTERIA/config.yaml | grep -w '//"alpn"') ]] && _ap='\033[0;31mOFF' || _ap='\033[0;32mON'
-menu_func "CAMBIAR PUERTO" "CAMBIAR CONTRASEÑA" "REINICIAR SERVICIO" "\033[0;31mREMOVER SERVICIO"
+menu_func "ALTERAR PORTA" "CAMBIAR CONTRASEÑA" "REINICIAR SERVICIO" "\033[0;31mREMOVER SERVICIO"
 msg -bar3
   selecy=$(selection_fun 5)  
 case $selecy in
@@ -807,13 +807,13 @@ clear&&clear
 unset _col
 msg -bar3
     oldport=$(cat /etc/adm-lite/HYSTERIA/config.yaml 2>/dev/null | sed -n 1p | awk '{print $2}' | awk -F ":" '{print $2}')    
-	echo  -e "INGRESE EL NUEVO PUERTO DE SERVICIO "
-	read -p "Puerto [1-65535] (Puerto Ramdom Enter): " port
+	echo  -e "\033[1mDIGITE A NOVA PORTA DE SERVIÇO \033[0m"
+	read -p $'\033[1m'"PORTA [1-65535] (PORTA RAMDOM ENTER): "$'\033[0m' port
     [[ -z $port ]] && port=$(shuf -i 2000-65535 -n 1)
     until [[ -z $(ss -tunlp | grep -w udp | awk '{print $5}' | sed 's/.*://g' | grep -w "$port") ]]; do
         if [[ -n $(ss -tunlp | grep -w udp | awk '{print $5}' | sed 's/.*://g' | grep -w "$port") ]]; then
-            echo -e "${RED} $port ${PLAIN} Puerto Ocupado , Reintente Nuevamente!  "
-            read -p "Puerto [1-65535] (Puerto Ramdom Enter): " port
+            echo -e "\033[1m${RED} $port ${PLAIN} PORTA OCUPADA , REINTENTE NOVAMENTE!  \033[0m"
+            read -p $'\033[1m'"PORTA [1-65535] (PORTA RAMDOM ENTER): "$'\033[0m' port
             [[ -z $port ]] && port=$(shuf -i 2000-65535 -n 1)
         fi
     done
@@ -831,8 +831,8 @@ unset _col
 msg -bar3
     oldpasswd=$(cat /etc/adm-lite/HYSTERIA/config.yaml 2>/dev/null | sed -n 20p | awk '{print $2}')
     oldobfs=$(cat /etc/adm-lite/HYSTERIA/config.yaml 2>/dev/null | sed -n 10p | awk '{print $2}')
-	echo  -e "INGRESE SU NUEVA CLAVE/CONTRASEÑA "
-    read -p " (Enter Clave RAMDON): " passwd
+	echo  -e "\033[1mDIGITE SEU NOVA CHAVE/SENHA \033[0m"
+    read -p $'\033[1m'" (ENTER CHAVE RAMDON): "$'\033[0m' passwd
     [[ -z $passwd ]] && passwd=$(date +%s%N | md5sum | cut -c 1-8)
 
     sed -i "20s#$oldpasswd#$passwd#g" /etc/adm-lite/HYSTERIA/config.yaml
@@ -868,7 +868,7 @@ exit
 
 OptimizedUDP(){
 msg -bar3
-print_center -verd "  ADVERTENCIA !!! \n ESTA FUNCION CONSISTE EN QUITAR SEGURIDAD \n Y POTENCIADOR VELOCIDAD \n POTENCIANDO LOS BUFFERS UDP \n RECUERDA QUE NO ES 100% SEGURO MANTENER ESTABILIDAD \n EN LOS METODOS UDP "
+print_center -verd "  AVISO !!! \n ESTA FUNÇÃO CONSISTE EM REMOVER SEGURANÇA \n E POTENCIADOR VELOCIDADE \n POTENCIANDO OS BUFFERS UDP \n LEMBRE-SE QUE NÃO É 100% SEGURO MANTENER ESTABILIDAD \n NOS MÉTODOS UDP "
 msg -bar3
 
 echo 0 >/proc/sys/net/ipv4/tcp_timestamps  
@@ -885,12 +885,12 @@ if [ -f "$tcp_backlog_file" ]; then
     if [ "$current_value" -lt 4000 ]; then
         echo 4096 > $tcp_backlog_file
     else
-        print_center " NO REAJUSTADO!!"
+        print_center " NÃO REAJUSTADO!!"
     fi
 fi
 sudo systemctl restart networking &>/dev/null
 
-read -p " PRESIONE ENTER PARA VOLVER!!"
+read -p $'\033[1m'" PRESSIONE ENTER PARA VOLTAR!!"$'\033[0m'
 }
 
 _reglas(){
@@ -903,12 +903,12 @@ INTERFAZ_RED=$(ip -4 route ls | grep default | grep -Po '(?<=dev )(\S+)' | head 
 REGLES_NAT=$(sudo iptables -t nat -L PREROUTING  -n --line-numbers)
 
 # Mostrar las reglas actuales
-echo "Reglas actuales de la tabla nat:"
+echo $'\033[1m'"REGLAS ATUAIS DA TABLA NAT:"$'\033[0m'
 msg -bar3
 echo "$REGLES_NAT"
 msg -bar3
 # Solicitar al usuario que seleccione un número de línea para editar
-read -p "Seleccione el nnmero de linea para editar la regla (o ingrese '0' para salir): " NUMERO_LINEA
+read -p $'\033[1m'"SELECIONE O NNMERO DE LINHA PARA EDITAR A REGRA (OU DIGITE '0' PARA SAIR): "$'\033[0m' NUMERO_LINEA
 
 # Salir si se ingresa '0'
 if [ "$NUMERO_LINEA" -eq 0 ]; then
@@ -919,18 +919,18 @@ fi
 INFO_REGLA=$(echo "$REGLES_NAT" | grep "^$NUMERO_LINEA" | awk '{print $2, $9, $10, $11, $12}')
 
 msg -bar3
-echo -e " USA EL EJEMPLO \n R-INICIAL:R-FINAL N-PUERTO(MISMO-PUERTO)"
+echo -e "\033[1m USA O EXEMPLO \n R-INICIAL:R-FINAL N-PORTA(MISMO-PORTA)\033[0m"
 msg -bar3
 # Solicitar al usuario el nuevo rango y puerto de destino
-read -p "Ingrese el nuevo rango de puertos y puerto de destino (ejemplo: 30000:60000 8888): " NUEVO_RANGO_PUERTOS NUEVO_PUERTO_DESTINO
+read -p $'\033[1m'"DIGITE O NOVO RANGO DE PORTAS E PORTA DE DESTINO (EXEMPLO: 30000:60000 8888): "$'\033[0m' NUEVO_RANGO_PUERTOS NUEVO_PUERTO_DESTINO
 
 # Editar la regla seleccionada con los nuevos valores
 sudo iptables -t nat -R PREROUTING $NUMERO_LINEA -i $INTERFAZ_RED -p udp --dport $NUEVO_RANGO_PUERTOS -j DNAT --to-destination :$NUEVO_PUERTO_DESTINO
 
 # Mostrar las reglas actualizadas
-echo "Reglas actualizadas de la tabla nat:"
+echo $'\033[1m'"REGLAS ACTUALIZADAS DA TABLA NAT:"$'\033[0m'
 sudo iptables -t nat -L PREROUTING -n --line-numbers
-read -p "ENTER PARA SALIR"
+read -p $'\033[1m'"ENTER PARA SAIR"$'\033[0m'
 }
 
 rm -f /tmp/*
@@ -943,23 +943,23 @@ while :
 [[ $(ps x | grep -w '/bin/hysteria' | grep -v grep) ]] && _HIS="$(msg -verd 'ON')" || _HIS="$(msg -verm2 'OFF')"
 [[ $(ps x | grep -w '/bin/Hysteria2'| grep -v grep) ]] && _HIS2="$(msg -verd 'ON')" || _HIS2="$(msg -verm2 'OFF')"
 [[ $(ps x | grep -w 'ZipVPN'| grep -v grep) ]] && _zip="$(msg -verd 'ON')" || _zip="$(msg -verm2 'OFF')"
-_MSYS=" \n$(print_center "\033[0;35mUsuarios SSH del Sistema")"
-_MSYS2="\n$(print_center "\033[0;35mNO SOPORTA USERS DE SISTEMA")"
-__MSYS2="\n$(print_center "\033[0;35mnull")"
+_MSYS=" \n$(print_center "\033[1;35mUSUÁRIOS SSH DO SISTEMA")"
+_MSYS2="\n$(print_center "\033[1;35mNÃO SOPORTA USUÁRIOS DE SISTEMA")"
+__MSYS2="\n$(print_center "\033[1;35mNULL")"
 
 do
 unset port
   tittle
   #menu_func " UDP-REQUEST  SocksIP    \033[0;31m[${_So}\033[0;31m]${_MSYS}" "UDP-CUSTOM HTTPCustom \033[0;31m[${_Cu}\033[0;31m]${_MSYS}" "UDP-Hysteria APPMod's \033[0;31m[${_HIS}\033[0;31m] ${_MSYS}"
-  echo -e "\033[0;35m [${cor[2]}01\033[0;35m]\033[0;33m ${flech}${cor[3]}UDP-REQUEST  SocksIP         \033[0;31m[${_So}\033[0;31m] ${_MSYS}" 
-  echo -e "\033[0;35m [${cor[2]}02\033[0;35m]\033[0;33m ${flech}${cor[3]}UDP-CUSTOM HTTPCustom        \033[0;31m[${_Cu}\033[0;31m] ${_MSYS}" 
-  echo -e "\033[0;35m [${cor[2]}03\033[0;35m]\033[0;33m ${flech}${cor[3]}UDP-Hysteria APPMod's        \033[0;31m[${_HIS}\033[0;31m] ${_MSYS}"
-  echo -e "\033[0;35m [${cor[2]}04\033[0;35m]\033[0;33m ${flech}${cor[3]}UDP-Hysteria2 HTTP-Injector  \033[0;31m[${_HIS2}\033[0;31m] ${_MSYS2}"
-  echo -e "\033[0;35m [${cor[2]}05\033[0;35m]\033[0;33m ${flech}${cor[3]}UDP-ZipVPN APPMod's          \033[0;31m[${_zip}\033[0;31m] ${_MSYS2}"
-  echo -e "\033[0;35m [${cor[2]}06\033[0;35m]\033[0;33m ${flech}${cor[3]}EDITAR REGLAS UDP (${TTcent})\033[0;31m] ${__MSYS2}"
-  echo -e "\033[0;35m [${cor[2]}07\033[0;35m]\033[0;33m ${flech}${cor[3]}UDP Buffers Speed ​​Boost"
+  echo -e "\033[1;35m [${cor[2]}01\033[1;35m]\033[1;33m ${flech}${cor[3]}UDP-REQUEST  SOCKSIP         \033[1;31m[${_So}\033[1;31m] ${_MSYS}\033[0m"
+  echo -e "\033[1;35m [${cor[2]}02\033[1;35m]\033[1;33m ${flech}${cor[3]}UDP-PERSONALIZADO HTTPCUSTOM        \033[1;31m[${_Cu}\033[1;31m] ${_MSYS}\033[0m"
+  echo -e "\033[1;35m [${cor[2]}03\033[1;35m]\033[1;33m ${flech}${cor[3]}UDP-HYSTERIA APPMOD'S        \033[1;31m[${_HIS}\033[1;31m] ${_MSYS}\033[0m"
+  echo -e "\033[1;35m [${cor[2]}04\033[1;35m]\033[1;33m ${flech}${cor[3]}UDP-Hysteria2 HTTP-INJECTOR  \033[1;31m[${_HIS2}\033[1;31m] ${_MSYS2}\033[0m"
+  echo -e "\033[1;35m [${cor[2]}05\033[1;35m]\033[1;33m ${flech}${cor[3]}UDP-ZIPVPN APPMOD'S          \033[1;31m[${_zip}\033[1;31m] ${_MSYS2}\033[0m"
+  echo -e "\033[1;35m [${cor[2]}06\033[1;35m]\033[1;33m ${flech}${cor[3]}EDITAR REGLAS UDP (${TTcent})\033[1;31m] ${__MSYS2}\033[0m"
+  echo -e "\033[1;35m [${cor[2]}07\033[1;35m]\033[1;33m ${flech}${cor[3]}UDP BUFFERS VELOCIDADE ​​BOOST\033[0m"
   msg -bar3
-  echo -ne "$(msg -verd "  [0]") $(msg -verm2 "=>>") " && msg -bra "\033[1;41m Volver "
+  echo -ne "$(msg -verd "  [0]") $(msg -verm2 "=>>") " && msg -bra "\033[1;41m VOLTAR "
   msg -bar3
   opcion=$(selection_fun 7)
   case $opcion in

@@ -4,9 +4,9 @@ function chekKEY {
 }
 [[ -z $1 ]] && config="/etc/v2ray/config.json" || config="$1"
 _v2=`if netstat -tunlp | grep v2ray 1> /dev/null 2> /dev/null; then
-echo -e "\033[1;32m[ ONLINE ] "
+echo -e "\033[1;32m[ ONLINE ] \033[0m"
 else
-echo -e "\033[1;31m[ NO ACTIVADO ]"
+echo -e "\033[1;31m[ NÃO ATIVADO ]\033[0m"
 fi`;
 configLOCK="/etc/v2ray/config.json.lock"
 temp="/etc/v2ray/temp.json"
@@ -20,7 +20,7 @@ if [[ $(cat $v2rdir/conf | grep "autBackup") = "" ]]; then
 echo "autBackup 0" >> $v2rdir/conf
 fi
 barra="\033[0;31m=====================================================\033[0m"
-[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp)
+[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp)
 numero='^[0-9]+$'
 hora=$(printf '%(%H:%M:%S)T')
 fecha=$(printf '%(%D)T')
@@ -88,7 +88,7 @@ pid=$!
 while [[ -d /proc/$pid ]]; do
 for i in "${bar[@]}"; do
 echo -ne "\r $in"
-echo -ne "ESPERE $en $in \033[1;31m$i"
+echo -ne "\033[1mESPERE $en $in \033[1;31m$i\033[0m"
 echo -ne " $en"
 sleep 0.2
 done
@@ -102,8 +102,8 @@ v2ray clean &> /dev/null && let log0++ && clear
 }
 msg -bar3
 echo -e ""
-echo -e " ESPERANDO A LA VERIFICACION DE IPS Y USUARIOS "
-echo -e "      ESPERE UN MOMENTO PORFAVOR $log0"
+echo -e "\033[1m ESPERANDO À VERIFICAÇÃO DE IPS E USUÁRIOS \033[0m"
+echo -e "\033[1m      ESPERE UM MOMENTO POR FAVOR $log0\033[0m"
 echo -e ""
 msg -bar3
 fun_bar
@@ -115,7 +115,7 @@ msg -bar3
 users="$(cat $config | jq -r .inbounds[].settings.clients[].email)"
 IP_tconex=$(netstat -nap | grep "$v2rayports"| grep v2ray | grep ESTABLISHED | grep tcp6 | awk {'print $5'}| awk -F ":" '{print $1}' | sort | uniq)
 n=1
-[[ -z $IP_tconex ]] && echo -e " NO HAY USUARIOS CONECTADOS!"
+[[ -z $IP_tconex ]] && echo -e "\033[1m NÃO HÁ USUÁRIOS CONECTADOS!\033[0m"
 for i in $IP_tconex
 do
 USERauth=$(cat ${CGHlog} | grep $i | grep accepted |awk '{print $7}'| sort | uniq)
@@ -141,82 +141,82 @@ add-apt-repository universe
 apt update -y; apt upgrade -y
 clear
 msg -bar3
-echo -e "\033[92m        -- INSTALANDO PAQUETES NECESARIOS -- "
+echo -e "\033[1m\033[92m        -- INSTALANDO PACOTES NECESSÁRIOS -- \033[0m"
 msg -bar3
 [[ $(dpkg --get-selections|grep -w "bc"|head -1) ]] || apt-get install bc -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "bc"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "bc"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install bc................... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "bc"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "bc"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO BC................... $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "python"|head -1) ]] || apt-get install python -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "python"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "python"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install python .............. $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "python"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "python"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO PYTHON .............. $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "python-pip"|head -1) ]] || apt-get install python-pip -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "python-pip"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "python-pip"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install python-pip........... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "python-pip"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "python-pip"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO PYTHON-PIP........... $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "python3"|head -1) ]] || apt-get install python3 -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "python3"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "python3"|head -1) ]] && ESTATUS=`echo -e "\e[3;32mINSTALADO\e[0m"` &>/dev/null
-echo -e "\033[97m  # apt-get install python3.............. $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "python3"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "python3"|head -1) ]] && ESTATUS=`echo -e "\033[1m\e[3;32mINSTALADO\e[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO python3.............. $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "python3-pip"|head -1) ]] || apt-get install python3-pip -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "python3-pip"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "python3-pip"|head -1) ]] && ESTATUS=`echo -e "\e[3;32mINSTALADO\e[0m"` &>/dev/null
-echo -e "\033[97m  # apt-get install python3-pip.......... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "python3-pip"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "python3-pip"|head -1) ]] && ESTATUS=`echo -e "\033[1m\e[3;32mINSTALADO\e[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO python3-PIP.......... $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "qrencode"|head -1) ]] || apt-get install qrencode -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "qrencode"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "qrencode"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install qrencode............. $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "qrencode"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "qrencode"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO QRENCODE............. $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] || apt-get install jq -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install jq................... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO JQ................... $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "curl"|head -1) ]] || apt-get install curl -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "curl"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "curl"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install curl................. $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "curl"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "curl"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO CURL................. $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] || apt-get install npm -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install npm.................. $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO NPM.................. $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] || apt-get install nodejs -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install nodejs............... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO NODEJS............... $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "socat"|head -1) ]] || apt-get install socat -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "socat"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "socat"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install socat................ $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "socat"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "socat"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO SOCAT................ $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "netcat"|head -1) ]] || apt-get install netcat -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "netcat"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "netcat"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install netcat............... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "netcat"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "netcat"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO NETCAT............... $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "netcat-traditional"|head -1) ]] || apt-get install netcat-traditional -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "netcat-traditional"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "netcat-traditional"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install netcat-traditional... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "netcat-traditional"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "netcat-traditional"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO NETCAT-TRADITIONAL... $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "net-tools"|head -1) ]] || apt-get net-tools -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "net-tools"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "net-tools"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install net-tools............ $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "net-tools"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "net-tools"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO NET-TOOLS............ $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "cowsay"|head -1) ]] || apt-get install cowsay -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "cowsay"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "cowsay"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install cowsay............... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "cowsay"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "cowsay"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO COWSAY............... $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "figlet"|head -1) ]] || apt-get install figlet -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "figlet"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "figlet"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install figlet............... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "figlet"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "figlet"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO FIGLET............... $ESTATUS \033[0m"
 apt-get install lolcat -y &>/dev/null
 sudo gem install lolcat &>/dev/null
-[[ $(dpkg --get-selections|grep -w "lolcat"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "lolcat"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install lolcat............... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "lolcat"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "lolcat"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO LOLCAT............... $ESTATUS \033[0m"
 msg -bar3
-echo -e "\033[92m La instalacion de paquetes necesarios a finalizado"
+echo -e "\033[1m\033[92m A INSTALAÇÃO DE PACOTES NECESSÁRIOS A FINALIZADO\033[0m"
 msg -bar3
-echo -e "\033[97m Si la instalacion de paquetes tiene fallas"
-echo -ne "\033[97m Puede intentar de nuevo [s/n]: "
+echo -e "\033[1m\033[97m SE A INSTALAÇÃO DE PACOTES TEM FALHAS\033[0m"
+echo -ne "\033[1m\033[97m PODE TENTAR DE NOVO [S/N]: \033[0m"
 read inst
 [[ $inst = @(s|S|y|Y) ]] && install_ini
 }
@@ -231,12 +231,12 @@ unset num
 unset opcion
 unset _res
 if [[ -z $(ls $backdir) ]]; then
-title "	no se encontraron respaldos"
+title "	NENHUM BACKUP ENCONTRADO"
 sleep 0.5
 return
 fi
 num=1
-title "	   Lista de Respaldos creados"
+title "	   LISTA DE BACKUPS CRIADOS"
 blanco "	      nom  \033[0;31m| \033[1;37mfechas \033[0;31m|  \033[1;37mhora"
 msg -bar3
 for i in $(ls $backdir); do
@@ -256,7 +256,7 @@ read opcion
 mkdir $backdir/tmp
 tar xpf $backdir/${_res[$opcion]} -C $backdir/tmp/
 clear
-title "	Archivos que se restauran"
+title "	ARQUIVOS QUE SE RESTAURAM"
 if rm -rf $config && cp $tmpdir/config.json $temp; then
 sleep 0.1
 echo "cat $temp | jq '.inbounds[].streamSettings.tlsSettings += {certificates:[{certificateFile:\"/data/v2ray.crt\",keyFile:\"/data/v2ray.key\"}]}' >> $config" | bash
@@ -279,7 +279,7 @@ else
 blanco " /data/v2ray.crt..." && rojo "[fail]"
 blanco " /data/v2ray.key..." && rojo "[fail]"
 msg -bar3
-echo -e "VALIDA TU CERTIFICADO SSL "
+echo -e "\033[1mVÁLIDA SEU CERTIFICADO SSL \033[0m"
 v2ray tls
 fi
 rm -rf $tmpdir
@@ -295,14 +295,14 @@ clear
 fi
 if [[ $(ps x | grep "http-server" | grep -v grep) = "" ]]; then
 screen -dmS online http-server /etc/v2r/back/ --port 95 -s
-title "	Respaldos en linea"
+title "	BACKUPS ONLINE"
 col "su url:" "http://$(wget -qO- ipv4.icanhazip.com):95"
 msg -bar3
 continuar
 read foo
 else
 killall http-server
-title "	servidor detenido..."
+title "	SERVIDOR PARADO..."
 sleep 0.1
 fi
 }
@@ -329,14 +329,14 @@ cp $back /var/www/html/v2rayBack.tar && echo -e "
 Descargarlo desde cualquier sitio con acceso WEB
 LINK : http://$(curl -sSL  ifconfig.me):81/v2rayBack.tar \033[0m
 -------------------------------------------------------"
-read -p "ENTER PARA CONTINUAR"
+read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
 rm -rf $tmp
 }
 on_off_res(){
 if [[ $(cat $v2rdir/conf | grep "autBackup" | cut -d " " -f2) = "0" ]]; then
-echo -e "\033[0;31m[off]"
+echo -e "\033[1;31m[OFF]\033[0m"
 else
-echo -e "\033[1;92m[on]"
+echo -e "\033[1;92m[ON]\033[0m"
 fi
 }
 blanco(){
@@ -362,7 +362,7 @@ echo -ne " \033[1;31m$1:\033[0m "
 }
 col(){
 nom=$(printf '%-55s' "\033[0;92m${1} \033[0;31m>> \033[1;37m${2}")
-echo -e "	$nom\033[0;31m${3}   \033[0;92m${4}\033[0m"
+echo -e "	$nom\033[1;31m${3}   \033[1;92m${4}\033[0m"
 }
 col2(){
 echo -e " \033[1;91m$1\033[0m \033[1;37m$2\033[0m"
@@ -371,10 +371,10 @@ vacio(){
 blanco "\n no se puede ingresar campos vacios..."
 }
 cancelar(){
-echo -e "\n \033[3;49;31minstalacion cancelada...\033[0m"
+echo -e "\033[1m\n \033[3;49;31mINSTALAÇÃO CANCELADA...\033[0m"
 }
 continuar(){
-echo -e " \033[3;49;32mEnter para continuar...\033[0m"
+echo -e "\033[1m \033[3;49;32mENTER PARA CONTINUAR...\033[0m"
 }
 title2(){
 local _STATUS="$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" |grep -v "COMMAND" | grep "LISTEN")"
@@ -390,8 +390,8 @@ local _tconex=$(netstat -nap | grep "$v2rayports" | grep v2ray | grep ESTABLISHE
 local v1=$(cat /etc/adm-lite/v-local.log)
 local v2=$(cat /bin/ejecutar/v-new.log)
 msg -bar3
-[[ $v1 = $v2 ]] && echo -e "   \e[97m\033[1;44m MENU V2RAY LITE [$v1] POWER BY @ChumoGH \033[0m" || echo -e " \e[97m\033[1;44m MENU V2RAY LITE POWER BY @ChumoGH [$v1] >> \033[1;92m[$v2] \033[0m"
-[[ ! -z $v2rayports ]] && echo -e "       \e[97m\033[1;44mPUERTO ACTIVO :\033[0m \033[3;32m$v2rayports\033[0m   \e[97m\033[1;44m ACTIVOS:\033[0m \033[3;32m\e[97m\033[1;41m $_tconex " ||  echo -e "  \e[97m\033[1;41mERROR A INICIAR V2RAY : \033[0m \033[3;32m FAIL\033[3;32m"
+[[ $v1 = $v2 ]] && echo -e "\033[1m   \e[97m\033[1;44m MENU V2RAY LITE [$v1] POWER POR @CHUMOGH \033[0m" || echo -e "\033[1m \e[97m\033[1;44m MENU V2RAY LITE POWER POR @CHUMOGH [$v1] >> \033[1;92m[$v2] \033[0m"
+[[ ! -z $v2rayports ]] && echo -e "\033[1m       \e[97m\033[1;44mPORTA ATIVO :\033[0m \033[3;32m$v2rayports\033[0m   \e[97m\033[1;44m ATIVOS:\033[0m \033[3;32m\e[97m\033[1;41m $_tconex \033[0m" ||  echo -e "\033[1m  \e[97m\033[1;41mERRO A INICIAR V2RAY : \033[0m \033[3;32m FALHA\033[3;32m\033[0m"
 }
 title(){
 msg -bar3
@@ -406,14 +406,14 @@ domain_check() {
 ssl_install_fun
 clear
 msg -bar3
-echo -e "   \033[1;49;37mgenerador de certificado ssl/tls\033[0m"
+echo -e "   \033[1;49;37mGERADOR DE CERTIFICADO SSL/TLS\033[0m"
 msg -bar3
-echo -e " \033[1;49;37mingrese su dominio (ej: midominio.com.ar)\033[0m"
+echo -e " \033[1;49;37mDIGITE SEU DOMÍNIO (EX: midominio.com.AR)\033[0m"
 echo -ne ' \033[3;49;31m>>>\033[0m '
 read domain
-echo -e "\n \033[1;49;36mOteniendo resolucion dns de su dominio...\033[0m"
+echo -e "\033[1m\n \033[1;49;36mOBTENDO RESOLUÇÃO DNS DE SEU DOMÍNIO...\033[0m"
 domain_ip=$(ping "${domain}" -c 1 | sed '1{s/[^(]*(//;s/).*//;q}')
-echo -e "\n \033[1;49;36mOteniendo IP local...\033[0m"
+echo -e "\033[1m\n \033[1;49;36mOBTENDO IP LOCAL...\033[0m"
 local_ip=$(wget -qO- ipv4.icanhazip.com)
 sleep 0.5
 while :
@@ -421,47 +421,47 @@ do
 if [[ $(echo "${local_ip}" | tr '.' '+' | bc) -eq $(echo "${domain_ip}" | tr '.' '+' | bc) ]]; then
 clear
 msg -bar3
-echo -e " \033[1;49;37mSu dominio: ${domain}\033[0m"
+echo -e " \033[1;49;37mSEU DOMÍNIO: ${domain}\033[0m"
 msg -bar3
-echo -e " \033[1;49;37mIP dominio:\033[0m  \033[1;49;32m${domain_ip}\033[0m"
-echo -e " \033[1;49;37mIP local:\033[0m    \033[1;49;32m${local_ip}\033[0m"
+echo -e " \033[1;49;37mIP DOMÍNIO:\033[0m  \033[1;49;32m${domain_ip}\033[0m"
+echo -e " \033[1;49;37mIP LOCAL:\033[0m    \033[1;49;32m${local_ip}\033[0m"
 msg -bar3
-echo -e "      \033[1;49;32mComprovacion exitosa\033[0m"
-echo -e " \033[1;49;37mLa IP de su dominio coincide\n con la IP local, desea continuar?\033[0m"
+echo -e "      \033[1;49;32mVERIFICAÇÃO BEM-SUCEDIDA\033[0m"
+echo -e " \033[1;49;37mA IP DE SEU DOMÍNIO COINCIDE\n COM A IP LOCAL, DESEJA CONTINUAR?\033[0m"
 msg -bar3
-echo -ne " \033[1;49;37msi o no [S/N]:\033[0m "
+echo -ne " \033[1;49;37mSIM OU NÃO [S/N]:\033[0m \033[0m"
 read opcion
 case $opcion in
 [Yy]|[Ss]) port_exist_check;;
 [Nn]) cancelar && sleep 0.5;;
-*) echo -e "\n \033[1;49;37mselecione (S) para si o (N) para no!\033[0m" && sleep 0.5 && continue;;
+*) echo -e "\033[1m\n \033[1;49;37mSELECIONE (S) PARA SIM OU (N) PARA NÃO!\033[0m" && sleep 0.5 && continue;;
 esac
 else
 clear
 msg -bar3
-echo -e " \033[1;49;37mSu dominio: ${domain}\033[0m"
+echo -e " \033[1;49;37mSEU DOMÍNIO: ${domain}\033[0m"
 msg -bar3
-echo -e " \033[1;49;37mIP dominio:\033[0m  \033[3;49;31m${domain_ip}\033[0m"
-echo -e " \033[1;49;37mIP local:\033[0m    \033[3;49;31m${local_ip}\033[0m"
+echo -e " \033[1;49;37mIP DOMÍNIO:\033[0m  \033[3;49;31m${domain_ip}\033[0m"
+echo -e " \033[1;49;37mIP LOCAL:\033[0m    \033[3;49;31m${local_ip}\033[0m"
 msg -bar3
-echo -e "      \033[3;49;31mComprovacion fallida\033[0m"
-echo -e " \033[4;49;97mLa IP de su dominio no coincide\033[0m\n         \033[4;49;97mcon la IP local\033[0m"
+echo -e "\033[1m      \033[3;49;31mVERIFICAÇÃO COM FALHA\033[0m"
+echo -e "\033[1m \033[4;49;97mA IP DE SEU DOMÍNIO NÃO COINCIDE\033[0m\n         \033[4;49;97mCOM A IP LOCAL\033[0m"
 msg -bar3
-echo -e " \033[1;49;36m> Asegúrese que se agrego el registro"
-echo -e "   (A) correcto al nombre de dominio."
-echo -e " > Asegurece que su registro (A)"
-echo -e "   no posea algun tipo de seguridad"
-echo -e "   adiccional y que solo resuelva DNS."
-echo -e " > De lo contrario, V2ray no se puede"
-echo -e "   utilizar normalmente...\033[0m"
+echo -e " \033[1;49;36m> CERTIFIQUE-SE QUE SE AGREGO O REGISTRO\033[0m"
+echo -e "\033[1m   (A) CORRETO AO NOME DE DOMÍNIO.\033[0m"
+echo -e "\033[1m > ASEGURECE QUE SEU REGISTRO (A)\033[0m"
+echo -e "\033[1m   NÃO POSEA ALGUM TIPO DE SEGURANÇA\033[0m"
+echo -e "\033[1m   ADICCIONAL E QUE APENAS RESOLVA DNS.\033[0m"
+echo -e "\033[1m > DE O CONTRÁRIO, V2ray NÃO SE PODE\033[0m"
+echo -e "\033[1m   UTILIZAR NORMALMENTE...\033[0m"
 msg -bar3
-echo -e " \033[1;49;37mdesea continuar?"
-echo -ne " si o no [S/N]:\033[0m "
+echo -e " \033[1;49;37mDESEJA CONTINUAR?\033[0m"
+echo -ne "\033[1m SIM OU NÃO [S/N]:\033[0m \033[0m"
 read opcion
 case $opcion in
 [Yy]|[Ss]) port_exist_check;;
 [Nn]) cancelar && sleep 0.5;;
-*) echo -e "\n \033[1;49;37mselecione (S) para si o (N) para no!\033[0m" && sleep 0.2 && continue;;
+*) echo -e "\033[1m\n \033[1;49;37mSELECIONE (S) PARA SIM OU (N) PARA NÃO!\033[0m" && sleep 0.2 && continue;;
 esac
 fi
 break
@@ -472,15 +472,15 @@ while :
 do
 clear
 msg -bar3
-echo -e " \033[1;49;37mPara la compilacion del certificado"
-echo -e " se requiere que los siguientes puerto"
-echo -e " esten libres."
+echo -e " \033[1;49;37mPARA A COMPILAÇÃO DO CERTIFICADO\033[0m"
+echo -e "\033[1m SE REQUER QUE OS SEGUINTES PORTA\033[0m"
+echo -e "\033[1m ESTEN LIVRES.\033[0m"
 echo -e "        '80' '443'"
-echo -e " este script intentara detener"
-echo -e " cualquier proseso que este"
-echo -e " usando estos puertos\033[0m"
+echo -e "\033[1m ESTE SCRIPT INTENTARA PARAR\033[0m"
+echo -e "\033[1m QUALQUER PROSESO QUE ESTE\033[0m"
+echo -e "\033[1m USANDO ESTAS PORTAS\033[0m"
 msg -bar3
-echo -e " \033[1;49;37mdesea continuar?"
+echo -e " \033[1;49;37mDESEJA CONTINUAR?\033[0m"
 echo -ne " [S/N]:\033[0m "
 read opcion
 case $opcion in
@@ -488,27 +488,27 @@ case $opcion in
 ports=('80' '443')
 clear
 msg -bar3
-echo -e "      \033[1;49;37mcomprovando puertos...\033[0m"
+echo -e "      \033[1;49;37mVERIFICANDO PORTAS...\033[0m"
 msg -bar3
 sleep 0.2
 for i in ${ports[@]}; do
 [[ 0 -eq $(lsof -i:$i | grep -i -c "listen") ]] && {
-echo -e "    \033[3;49;32m$i [OK]\033[0m"
+echo -e "\033[1m    \033[3;49;32m$i [OK]\033[0m"
 } || {
-echo -e "    \033[3;49;31m$i [fail]\033[0m"
+echo -e "\033[1m    \033[3;49;31m$i [FALHA]\033[0m"
 }
 done
 msg -bar3
 for i in ${ports[@]}; do
 [[ 0 -ne $(lsof -i:$i | grep -i -c "listen") ]] && {
-echo -ne "       \033[1;49;37mliberando puerto $i...\033[1;49;37m "
+echo -ne "       \033[1;49;37mLIBERANDO PORTA $i...\033[1;49;37m \033[0m"
 lsof -i:$i | awk '{print $2}' | grep -v "PID" | xargs kill -9
 echo -e "\033[1;49;32m[OK]\033[0m"
 }
 done
 ;;
 [Nn]) cancelar && sleep 0.2 && break;;
-*) echo -e "\n \033[1;49;37mselecione (S) para si o (N) para no!\033[0m" && sleep 0.2;;
+*) echo -e "\033[1m\n \033[1;49;37mSELECIONE (S) PARA SIM OU (N) PARA NÃO!\033[0m" && sleep 0.2;;
 esac
 continuar
 read foo
@@ -522,18 +522,18 @@ do
 if [[ -f "/data/v2ray.key" || -f "/data/v2ray.crt" ]]; then
 clear
 msg -bar3
-echo -e " \033[1;49;37mya existen archivos de certificados"
-echo -e " en el directorio asignado.\033[0m"
+echo -e " \033[1;49;37mJÁ EXISTEM ARQUIVOS DE CERTIFICADOS\033[0m"
+echo -e "\033[1m NO DIRETÓRIO ATRIBUÍDO.\033[0m"
 msg -bar3
-echo -e " \033[1;49;37mENTER para canselar la instacion."
-echo -e " 'S' para eliminar y continuar\033[0m"
+echo -e " \033[1;49;37mENTER PARA CANCELAR A INSTALAÇÃO.\033[0m"
+echo -e "\033[1m 'S' PARA EXCLUIR E CONTINUAR\033[0m"
 msg -bar3
-echo -ne " opcion: "
+echo -ne "\033[1m OPÇÃO: \033[0m"
 read ssl_delete
 case $ssl_delete in
 [Ss]|[Yy])
 rm -rf /data/*
-echo -e " \033[3;49;32marchivos removidos..!\033[0m"
+echo -e "\033[1m \033[3;49;32mARQUIVOS REMOVIDOS..!\033[0m"
 sleep 0.2
 ;;
 *) cancelar && sleep 0.2 && break;;
@@ -541,28 +541,28 @@ esac
 fi
 if [[ -f "$HOME/.acme.sh/${domain}_ecc/${domain}.key" || -f "$HOME/.acme.sh/${domain}_ecc/${domain}.cer" ]]; then
 msg -bar3
-echo -e " \033[1;49;37mya existe un almacer de certificado"
-echo -e " bajo este nombre de dominio\033[0m"
+echo -e " \033[1;49;37mJÁ EXISTE UM ARMAZENAR DE CERTIFICADO\033[0m"
+echo -e "\033[1m BAIXO ESTE NOME DE DOMÍNIO\033[0m"
 msg -bar3
-echo -e " \033[1;49;37m'ENTER' cansela la instalacion"
-echo -e " 'D' para eliminar y continuar"
-echo -e " 'R' para restaurar el almacen crt\033[0m"
+echo -e " \033[1;49;37m'ENTER' CANSELA A INSTALAÇÃO\033[0m"
+echo -e "\033[1m 'D' PARA EXCLUIR E CONTINUAR\033[0m"
+echo -e "\033[1m 'R' PARA RESTAURAR O ARMAZENAMENTO CRT\033[0m"
 msg -bar3
-echo -ne " opcion: "
+echo -ne "\033[1m OPÇÃO: \033[0m"
 read opcion
 case $opcion in
 [Dd])
-echo -e " \033[1;49;92meliminando almacen cert...\033[0m"
+echo -e " \033[1;49;92mEXCLUINDO ARMAZENAMENTO CERT...\033[0m"
 sleep 0.2
 rm -rf $HOME/.acme.sh/${domain}_ecc
 ;;
 [Rr])
-echo -e " \033[1;49;92mrestaurando certificados...\033[0m"
+echo -e " \033[1;49;92mRESTAURANDO CERTIFICADOS...\033[0m"
 sleep 0.2
 "$HOME"/.acme.sh/acme.sh --installcert -d "${domain}" --fullchainpath /data/v2ray.crt --keypath /data/v2ray.key --ecc
 echo "cat $temp | jq '.inbounds[].streamSettings.tlsSettings += {certificates:[{certificateFile:\"/data/v2ray.crt\",keyFile:\"/data/v2ray.key\"}]}' | jq '.inbounds[] += {domain:\"$domi\"}' | jq '.inbounds[].streamSettings += {security:\"tls\"}' >> $config" | bash
 restart_v2r
-echo -e " \033[1;49;37mrestauracion completa...\033[0m\033[1;49;92m[ok]\033[0m"
+echo -e " \033[1;49;37mRESTAURACION COMPLETA...\033[0m\033[1;49;92m[OK]\033[0m"
 break
 ;;
 *) cancelar && sleep 0.2 && break;;
@@ -579,23 +579,23 @@ curl https://get.acme.sh | sh
 acme() {
 clear
 msg -bar3
-echo -e " \033[1;49;37mcreando nuevos certificado ssl/tls\033[0m"
+echo -e " \033[1;49;37mCRIANDO NUEVOS CERTIFICADO SSL/TLS\033[0m"
 msg -bar3
 wget -O -  https://get.acme.sh | sh -s email=$corrio
 msg -bar3
 if "$HOME"/.acme.sh/acme.sh --issue -d "${domain}" --standalone -k ec-256 --force --test; then
-echo -e "\n           \033[1;49;37mSSL La prueba del certificado\n se emite con éxito y comienza la emision oficial\033[0m\n"
+echo -e "\033[1m\n           \033[1;49;37mSSL A TESTE DO CERTIFICADO\n SE EMITE COM SUCESSO E COMEÇA A EMISION OFICIAL\033[0m\n\033[0m"
 rm -rf "$HOME/.acme.sh/${domain}_ecc"
 sleep 0.2
 else
-echo -e "\n \033[4;49;31mError en la emision de la prueba del certificado SSL\033[0m"
+echo -e "\033[1m\n \033[4;49;31mERRO NA EMISION DA TESTE DO CERTIFICADO SSL\033[0m"
 msg -bar3
 rm -rf "$HOME/.acme.sh/${domain}_ecc"
 stop=1
 fi
 if [[ 0 -eq $stop ]]; then
 if "$HOME"/.acme.sh/acme.sh --issue -d "${domain}" --standalone -k ec-256 --force; then
-echo -e "\n \033[1;49;37mSSL El certificado se genero con éxito\033[0m"
+echo -e "\033[1m\n \033[1;49;37mSSL O CERTIFICADO SE GENERO COM SUCESSO\033[0m"
 msg -bar3
 sleep 0.2
 [[ ! -d /data ]] && mkdir /data
@@ -606,7 +606,7 @@ echo "cat $temp | jq '.inbounds[].streamSettings.tlsSettings += {certificates:[{
 chmod 777 $config
 rm $temp
 restart_v2r
-echo -e "\n \033[1;49;37mLa configuracion del certificado es exitosa\033[0m"
+echo -e "\033[1m\n \033[1;49;37mA CONFIGURAÇÃO DO CERTIFICADO É BEM-SUCEDIDA\033[0m"
 msg -bar3
 echo -e "      /data/v2ray.crt"
 echo -e "      /data/v2ray.key"
@@ -614,7 +614,7 @@ msg -bar3
 sleep 0.2
 fi
 else
-echo -e "\n \033[4;49;31mError al generar el certificado SSL\033[0m"
+echo -e "\033[1m\n \033[4;49;31mERRO AO GERAR O CERTIFICADO SSL\033[0m"
 msg -bar3
 rm -rf "$HOME/.acme.sh/${domain}_ecc"
 fi
@@ -625,10 +625,10 @@ read foo
 restart_v2r(){
 print_center -ama "REINICIANDO V2RAY"
 if [[ "$(v2ray restart|awk '{printf $3}')" = "success" ]]; then
-print_center -verd "v2ray restart success !"
+print_center -verd "v2ray REINICIAR SUCCESS !"
 msg -bar3
 else
-print_center -verm2 "v2ray restart fail !"
+print_center -verm2 "v2ray REINICIAR FALHA !"
 msg -bar3
 return
 fi
@@ -640,7 +640,7 @@ while :
 do
 clear
 users="$(cat $config | jq -r .inbounds[].settings.clients[].email)"
-title "		CREAR USUARIO V2RAY"
+title "		CRIAR USUÁRIO V2RAY"
 userDat
 n=0
 for i in $users
@@ -664,12 +664,12 @@ done
 msg -bar3
 col "0)" "VOLVER"
 msg -bar3
-echo -e "\033[1;37mSeleccione el modo de creacion:\033[0m"
+echo -e "\033[1;37mSELECIONE O MODO DE CRIAÇÃO:\033[0m"
 msg -bar3
 col "1)" "Por Nombre (UUID automático)"
 col "2)" "Por Codigo/Token (UUID manual)"
 msg -bar3
-read -p "Opcion: " modo
+read -p $'\033[1m'"OPÇÃO: "$'\033[0m' modo
 [[ -z $modo ]] && vacio && sleep 0.3 && continue
 [[ $modo = 0 ]] && break
 if [[ $modo = 1 ]]; then
@@ -693,7 +693,7 @@ espacios=$(echo "$dias" | tr -d '[[:space:]]')
 dias=$(date '+%y-%m-%d' -d " +$espacios days")
 intentos=0
 while [[ $intentos -lt 3 ]]; do
-read -p "Ingrese UUID (dejar vacío para reintentar): " new_id
+read -p $'\033[1m'"DIGITE UUID (DEIXAR VAZIO PARA TENTAR NOVAMENTE): "$'\033[0m' new_id
 if [[ -n $new_id ]]; then
 break
 fi
@@ -701,7 +701,7 @@ fi
 done
 [[ -z $new_id ]] && new_id=$(uuidgen)
 else
-echo "Opcion inválida"
+echo $'\033[1m'"OPÇÃO INVÁLIDA"$'\033[0m'
 sleep 1
 continue
 fi
@@ -724,7 +724,7 @@ sleep 0.2
 next_num=$((num + 1))
 vmess ${num}
 msg -bar3
-echo -e "  ESTA CONFIG SOLO SE MUESTRA UNA VEZ AQUI \n SI QUIERES VOLVER A VERLA VE A LA OPCION 4"
+echo -e "\033[1m  ESTA CONFIG APENAS SE MOSTRA UMA VEZ AQUI \n SIM DESEJA VOLTAR A VERLA VE À OPÇÃO 4\033[0m"
 msg -bar3
 continuar
 read foo
@@ -735,7 +735,7 @@ while :
 do
 unset user
 clear
-title "		RENOVAR USUARIOS"
+title "		RENOVAR USUÁRIOS"
 userDat
 userEpx=$(cut -d " " -f1 $user_conf)
 n=1
@@ -820,7 +820,7 @@ while :
 do
 clear
 users=$(cat $config | jq .inbounds[].settings.clients[] | jq -r .email)
-title "	ELIMINAR USUARIO V2RAY"
+title "	EXCLUIR USUÁRIO V2RAY"
 userDat
 n=0
 for i in $users
@@ -896,7 +896,7 @@ while :
 do
 clear
 users=$(cat $config | jq .inbounds[].settings.clients[] | jq -r .email)
-title "	VER USUARIO V2RAY"
+title "	VER USUÁRIO V2RAY"
 userDat
 n=1
 for i in $users
@@ -951,7 +951,7 @@ local path=$(jq -r '.inbounds[].streamSettings.wsSettings.path' $config)
 local hType='none'
 _nameP='path'
 fi
-title "DATOS DE USUARIO: $ps"
+title "DADOS DE USUÁRIO: $ps"
 col2 "Remarks:" "$ps"
 col2 "Domain:" "$add"
 col2 "Address:" "$IP"
@@ -996,7 +996,7 @@ else
 local path=$(jq -r '.inbounds[].streamSettings.wsSettings.path' $config)
 local hType='none'
 fi
-title "DATOS DE USUARIO: $ps"
+title "DADOS DE USUÁRIO: $ps"
 col2 "Remarks:" "$ps"
 col2 "Address:" "$add"
 col2 "Port:" "$port"
@@ -1171,7 +1171,7 @@ chek=$(jq '.inbounds[].streamSettings.tlsSettings' $config)
 crt=$(jq '.inbounds[].streamSettings.tlsSettings.certificates[].certificateFile' $config)
 key=$(jq '.inbounds[].streamSettings.tlsSettings.certificates[].keyFile' $config)
 dom=$(jq '.inbounds[].domain' $config)
-echo -e "		\033[4;49minstalado\033[0m"
+echo -e "\033[1m		\033[4;49mINSTALADO\033[0m"
 col2 "crt:" "$crt"
 col2 "key:" "$key"
 col2 "dominio:" "$dom"
@@ -1262,9 +1262,9 @@ systemctl enable v2ray &>/dev/null
 systemctl restart v2ray &>/dev/null
 sleep 2
 if systemctl is-active --quiet v2ray; then
-    echo -e "\033[1;32m Servicio v2ray ACTIVO\033[0m"
+    echo -e "\033[1;32m SERVIÇO v2ray ATIVO\033[0m"
 else
-    echo -e "\033[1;31m El servicio v2ray no arranco. Revise: journalctl -u v2ray -n 20\033[0m"
+    echo -e "\033[1;31m O SERVIÇO v2ray NÃO INICIOU. REVISE: journalctl -u v2ray -n 20\033[0m"
 fi
 }
 install(){
@@ -1272,7 +1272,7 @@ clear
 install_ini
 msg -bar3
 blanco "	Esta por intalar v2ray!"
-wget --no-check-certificate -t3 -T3 -O /bin/v2r.sh https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/v2r.sh
+wget --no-check-certificate -t3 -T3 -O /bin/v2r.sh https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/v2r.sh
 chmod +x /bin/v2r.sh
 msg -bar3
 blanco " La instalacion puede tener\n alguna fallas!\n por favor observe atentamente\n el log de intalacion,\n este podria contener informacion\n sobre algunos errores!\n estos deveras ser corregidos de\n forma manual antes de continual\n usando el script"
@@ -1283,7 +1283,7 @@ read foo
 config='/etc/v2ray/config.json'
 tmp='/etc/v2ray/temp.json'
 fix_v2ray_util
-( source <(curl -sSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/v2ray.sh) )
+( source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/v2ray.sh) )
 fix_v2ray_util
 echo '[Unit]
 Description=V2Ray Service
@@ -1308,7 +1308,7 @@ v2ray_tls(){
 clear
 msg -bar3
 blanco "		certificado tls v2ray"
-echo -e "Ingrese Correo Temporal o Fijo \n  Para Validar su Cerficicado SSL "
+echo -e "\033[1mDIGITE CORREO TEMPORÁRIO OU FIXO \n  PARA VALIDAR SEU CERFICICADO SSL \033[0m"
 read -p " Ejemplo > email=my@example.com : " -e -i $(date | md5sum | head -c15)@gmail.com crreo
 msg -bar3
 wget -O -  https://get.acme.sh | sh -s email=$crreo
@@ -1345,7 +1345,7 @@ else
 PID="\033[1;92m[online]"
 fi
 clear
-title "	Config de Respaldos"
+title "	CONFIG DE BACKUPS"
 col "1)" "Respaldar Ahora"
 col "2)" "\033[1;92mRestaurar Respaldo"
 col "3)" "\033[0;31mEliminiar Respaldos"
@@ -1361,12 +1361,12 @@ read opcion
 case $opcion in
 1)	autBackup
 clear
-title "	Nuevo Respaldo Creado..."
+title "	NOVO BACKUP CRIADO..."
 sleep 0.2;;
 2)	restore;;
 3)	rm -rf $backdir/*.tar
 clear
-title "	Almacer de Respaldo limpia..."
+title "	ARMAZENAR DE BACKUP LIMPIA..."
 sleep 0.2;;
 4)	server;;
 5)	if [[ $(cat $v2rdir/conf | grep "autBackup" | cut -d " " -f2) = "0" ]]; then
@@ -1376,16 +1376,16 @@ sed -i 's/autBackup 1/autBackup 0/' $v2rdir/conf
 fi;;
 6)
 clear
-echo -e "\033[0;33m
+echo -e "\033[1;33m
 ESTA FUNCION EXPERIMENTAL
 Una vez que se descarge tu Fichero, Escoje el BackOnline
 + OJO +
 Luego de Restaurarlo, Vuelve Activar el TLS
 Para Validar la Configuracion de tu certificao"
 msg -bar3
-echo -n "INGRESE LINK Que Mantienes Online en GitHub, o VPS \n"
-read -p "Pega tu Link : " url1
-wget -q -O $backdir/BakcOnline.tar $url1 && echo -e "\033[1;31m- \033[1;32mFile Exito!"  && restore || echo -e "\033[1;31m- \033[1;31mFile Fallo" && sleep 0.2
+echo -n "DIGITE LINK QUE MANTIENES ONLINE EM GITHUB, OU VPS \n"
+read -p $'\033[1m'"COLE SEU LINK : "$'\033[0m' url1
+wget -q -O $backdir/BakcOnline.tar $url1 && echo -e "\033[1;31m- \033[1;32mARQUIVO SUCESSO!\033[0m"  && restore || echo -e "\033[1;31m- \033[1;31mARQUIVO FALHA\033[0m" && sleep 0.2
 ;;
 0)	break;;
 *)	blanco "opcion incorrecta..." && sleep 0.2;;
@@ -1394,10 +1394,10 @@ done
 }
 restablecer_v2r(){
 clear
-title "   restablecer ajustes v2ray"
-echo -e " \033[0;31mEsto va a restablecer los\n ajustes predeterminados de v2ray"
-echo -e " Se perdera ajuste previos,\n incluido los Usuarios\033[0m"
-echo -e "  LUEGO DE ESTO, DEBERAS RECONFIGURAR TU METODO\n\033[0m"
+title "   REDEFINIR AJUSTES v2ray"
+echo -e " \033[1;31mISSO VAI A REDEFINIR OS\n AJUSTES PADRÃO DE v2ray\033[0m"
+echo -e "\033[1m SE PERDERA AJUSTE ANTERIORES,\n INCLUIDO OS USUÁRIOS\033[0m"
+echo -e "\033[1m  DEPOIS DE ISSO, DEVERÁ RECONFIGURAR SEU MÉTODO\n\033[0m"
 msg -bar3
 blanco "quiere continuar? [S/N]" 0
 read opcion
@@ -1444,14 +1444,14 @@ sed -i '/net.core.netdev_max_backlog/d' /etc/sysctl.conf
 sed -i '/net.ipv4.tcp_timestamps/d' /etc/sysctl.conf
 sed -i '/net.ipv4.tcp_max_orphans/d' /etc/sysctl.conf
 clear
-echo -e "  \033[0;92mLa aceleracion está Desinstalada."
+echo -e "  \033[1;92mA ACELERAÇÃO ESTA DESINSTALADA.\033[0m"
 sleep 0.1
 }
 bbr(){
 while :
 do
 clear
-title "		ACELERACION BBR"
+title "		ACELERAÇÃO BBR"
 blanco "	Esto activara la aceleracion\n	por defecto de su kernel.\n	no se modoficar nada del sistema."
 msg -bar3
 col "1)" "Acivar aceleracion"
@@ -1467,7 +1467,7 @@ remove_all
 echo "net.core.default_qdisc=fq" >> /etc/sysctl.conf
 echo "net.ipv4.tcp_congestion_control=bbr" >> /etc/sysctl.conf
 sysctl -p
-echo -e "  \033[0;92m¡BBR comenzo con éxito!";;
+echo -e "  \033[1;92mBBR COMEÇOU COM SUCESSO!\033[0m";;
 2)remove_all;;
 0)break;;
 *)blanco " seleccione una opcion" && sleep 0.2;;
@@ -1482,7 +1482,7 @@ msg -bar3
 blanco "	  Ajustes e instalacion v2ray"
 msg -bar3
 col "1)" "address "
-col "2)" "CAMBIAR PUERTO "
+col "2)" "ALTERAR PORTA "
 col "3)" "CAMBIAR AlterId"
 col "4)" "CAMBIAR HOST"
 col "5)" "CAMBIAR PACH"
@@ -1530,7 +1530,7 @@ done
 }
 _xray() {
 [[ -e /bin/xr.sh ]] && xr.sh || xray
-echo "source <(curl -sSL  https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/xr.sh)" > /bin/xr.sh
+echo "source <(curl -sSL  https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/xr.sh)" > /bin/xr.sh
 chmod +x /bin/xr.sh
 clear
 msg -bar3
@@ -1538,12 +1538,12 @@ blanco " Se ha agregado un autoejecutor en el Sector de Inicios Rapidos"
 msg -bar3
 blanco "	  Para Acceder al menu Rapido \n	     Utilize * xr.sh * !!!"
 msg -bar3
-echo -e "		\033[4;31mNOTA importante\033[0m"
-echo -e " \033[0;31mSi deseas desabilitar esta opcion, apagala"
-echo -e " Y te recomiendo, no alterar nada en este menu, para"
-echo -e "             Evitar Errores Futuros"
-echo -e "     ESTE ES UN DUPLICADO V2RAY CON MODULO XRAY"
-echo -e " y causar problemas en futuras instalaciones.\033[0m"
+echo -e "\033[1m		\033[4;31mNOTA IMPORTANTE\033[0m"
+echo -e " \033[1;31mSE DESEJAR DESATIVAR ESTA OPÇÃO, DESATIVE-A\033[0m"
+echo -e "\033[1m E TE RECOMENDO, NÃO ALTERAR NADA EM ESTE menu, PARA\033[0m"
+echo -e "\033[1m             EVITAR ERROS FUTUROS\033[0m"
+echo -e "\033[1m     ESTE É UM DUPLICADO V2RAY COM MÓDULO XRAY\033[0m"
+echo -e "\033[1m E CAUSAR PROBLEMAS EM FUTURAS INSTALAÇÕES.\033[0m"
 msg -bar3
 continuar
 read foo
@@ -1555,7 +1555,7 @@ while :
 do
 clear
 users=$(cat $config | jq .inbounds[].settings.clients[] | jq -r .email)
-title " BLOQUEAR USUARIO Y MANDARLO AL LIMBOOOOO"
+title " BLOQUEAR USUÁRIO E ENVIÁ-LO AO LIMBOOOOO"
 userDat
 local n=1
 for i in $users
@@ -1627,7 +1627,7 @@ while :
 do
 unset user n
 clear
-title " DESBOQUEAR USUARIOS DEL LIMBOOOOO!!!"
+title " DESBLOQUEAR USUÁRIOS DO LIMBOOOOO!!!"
 userDat
 userEpx=$(cut -d " " -f1 $configLOCK)
 n=1
@@ -1682,10 +1682,10 @@ done
 _lo_un(){
 clear
 msg -bar3
-echo -e "\033[0;35m [${cor[2]}1\033[0;35m]\033[0;33m ${flech}\033[0;33m [!] BLOQUEAR USUARIO V2RAY "
-echo -e "\033[0;35m [${cor[2]}2\033[0;35m]\033[0;33m ${flech}\033[0;33m [!] DESBLOQUEAR USUARIO V2RAY "
+echo -e "\033[1;35m [${cor[2]}1\033[1;35m]\033[1;33m ${flech}\033[1;33m [!] BLOQUEAR USUÁRIO V2RAY \033[0m"
+echo -e "\033[1;35m [${cor[2]}2\033[1;35m]\033[1;33m ${flech}\033[1;33m [!] DESBLOQUEAR USUÁRIO V2RAY \033[0m"
 msg -bar3
-echo -e " \033[0;35m[${cor[2]}0\033[0;35m]\033[0;33m ${flech} $(msg -bra "\033[1;43m[ Salir ]\e[0m")"
+echo -e " \033[1;35m[${cor[2]}0\033[1;35m]\033[1;33m ${flech} $(msg -bra "\033[1;43m[ SAIR ]\e[0m")"
 msg -bar3
 selection=$(selection_fun 2)
 case ${selection} in
@@ -1699,7 +1699,7 @@ esac
 }
 enon(){
 blanco "	Esta por intalar v2ray!"
-wget --no-check-certificate -t3 -T3 -O /bin/v2r.sh https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/v2r.sh
+wget --no-check-certificate -t3 -T3 -O /bin/v2r.sh https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/v2r.sh
 chmod +x /bin/v2r.sh
 clear
 msg -bar3
@@ -1707,11 +1707,11 @@ blanco " Se ha agregado un autoejecutor en el Sector de Inicios Rapidos"
 msg -bar3
 blanco "	  Para Acceder al menu Rapido \n	     Utilize * v2r.sh * !!!"
 msg -bar3
-echo -e "		\033[4;31mNOTA importante\033[0m"
-echo -e " \033[0;31mSi deseas desabilitar esta opcion, apagala"
-echo -e " Y te recomiendo, no alterar nada en este menu, para"
-echo -e "             Evitar Errores Futuros"
-echo -e " y causar problemas en futuras instalaciones.\033[0m"
+echo -e "\033[1m		\033[4;31mNOTA IMPORTANTE\033[0m"
+echo -e " \033[1;31mSE DESEJAR DESATIVAR ESTA OPÇÃO, DESATIVE-A\033[0m"
+echo -e "\033[1m E TE RECOMENDO, NÃO ALTERAR NADA EM ESTE menu, PARA\033[0m"
+echo -e "\033[1m             EVITAR ERROS FUTUROS\033[0m"
+echo -e "\033[1m E CAUSAR PROBLEMAS EM FUTURAS INSTALAÇÕES.\033[0m"
 msg -bar3
 continuar
 read foo
@@ -1719,11 +1719,11 @@ read foo
 enoff(){
 rm -f /bin/v2r.sh
 msg -bar3
-echo -e "		\033[4;31mNOTA importante\033[0m"
-echo -e " \033[0;31mSe ha Desabilitado el menu Rapido de v2r.sh"
-echo -e " Y te recomiendo, no alterar nada en este menu, para"
-echo -e "             Evitar Errores Futuros"
-echo -e " y causar problemas en futuras instalaciones.\033[0m"
+echo -e "\033[1m		\033[4;31mNOTA IMPORTANTE\033[0m"
+echo -e " \033[1;31mFOI DESATIVADO O menu RÁPIDO DE v2r.sh\033[0m"
+echo -e "\033[1m E TE RECOMENDO, NÃO ALTERAR NADA EM ESTE menu, PARA\033[0m"
+echo -e "\033[1m             EVITAR ERROS FUTUROS\033[0m"
+echo -e "\033[1m E CAUSAR PROBLEMAS EM FUTURAS INSTALAÇÕES.\033[0m"
 msg -bar3
 continuar
 read foo
@@ -1759,11 +1759,11 @@ blanco " No se encontro ningun archovo de configracion v2ray"
 msg -bar3
 blanco "	  No instalo v2ray o esta usando\n	     una vercion diferente!!!"
 msg -bar3
-echo -e "		\033[4;31mNOTA importante\033[0m"
-echo -e " \033[0;31mSi esta usando una vercion v2ray diferente"
-echo -e " y opta por cuntinuar usando este script."
-echo -e " Este puede; no funcionar correctamente"
-echo -e " y causar problemas en futuras instalaciones.\033[0m"
+echo -e "\033[1m		\033[4;31mNOTA IMPORTANTE\033[0m"
+echo -e " \033[1;31mSE ESTIVER USANDO UMA VERSÃO v2ray DIFERENTE\033[0m"
+echo -e "\033[1m E OPTA POR CONTINUAR USANDO ESTE SCRIPT.\033[0m"
+echo -e "\033[1m ESTE RECURSO PODE FALHAR\033[0m"
+echo -e "\033[1m E CAUSAR PROBLEMAS EM FUTURAS INSTALAÇÕES.\033[0m"
 msg -bar3
 continuar
 read foo
@@ -1777,7 +1777,7 @@ _usop=$(printf '%-1s' "$(top -bn1 | awk '/Cpu/ { cpu = "" 100 - $8 "%" }; END { 
 [[ -e /etc/v2ray/config.json.lock ]] && _v2LOCK="$(cat /etc/v2ray/config.json.lock|wc -l)" || _v2LOCK=0
 clear
 title2
-title "   Ram: \033[1;32m$_usor  \033[0;31m<<< \033[1;37mMENU V2RAY \033[0;31m>>>  \033[1;37mCPU: \033[1;32m$_usop"
+title "   RAM: \033[1;32m$_usor  \033[1;31m<<< \033[1;37mMENU V2RAY \033[1;31m>>>  \033[1;37mCPU: \033[1;32m$_usop"
 col "1)" "CREAR USUARIO"
 col "2)" "\033[0;92mRENOVAR USUARIO"
 col "3)" "\033[0;31mREMOVER USUARIO"

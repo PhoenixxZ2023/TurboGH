@@ -6,10 +6,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCPdir="/etc/adm-lite"
 _check2="OK"
 [[ -e /bin/ejecutar/IPcgh ]] && _IP=$(cat < /bin/ejecutar/IPcgh) || _IP=$(curl -fsSL ifconfig.me)
-_msg() { echo -e "${CYAN}[INFO]${NC} $*"; }
-_warn() { echo -e "${YELLOW}[WARN]${NC} $*"; }
-_err() { echo -e "${RED}[ERROR]${NC} $*"; }
-_ok() { echo -e "${GREEN}[OK]${NC} $*"; }
+_msg() { echo -e "\033[1m${CYAN}[INFO]${NC} $*\033[0m"; }
+_warn() { echo -e "\033[1m${YELLOW}[WARN]${NC} $*\033[0m"; }
+_err() { echo -e "\033[1m${RED}[ERRO]${NC} $*\033[0m"; }
+_ok() { echo -e "\033[1m${GREEN}[OK]${NC} $*\033[0m"; }
 front_file_local='/bin/ejecutar/msg'
 source ${front_file_local}
 command_exists() { command -v "$1" >/dev/null 2>&1; }
@@ -18,24 +18,24 @@ actualizar_startup_bashrc(){
     [[ ! -d /etc/ADMcgh ]] && mkdir -p /etc/ADMcgh
     local inst_fecha
     inst_fecha="$(cat /etc/adm-lite/fecha 2>/dev/null)"
-    [[ -z "$inst_fecha" ]] && inst_fecha="$(grep "SERVIDOR INSTALADO EL" /etc/ADMcgh/bashrc 2>/dev/null | awk -F "'" '{print $2}')"
+    [[ -z "$inst_fecha" ]] && inst_fecha="$(grep "SERVIDOR INSTALADO EM" /etc/ADMcgh/bashrc 2>/dev/null | awk -F "'" '{print $2}')"
     [[ -z "$inst_fecha" ]] && inst_fecha="$(date +"%d-%m-%Y")"
     [[ ! -s /etc/adm-lite/fecha ]] && echo "$inst_fecha" > /etc/adm-lite/fecha
 
     cat << 'BASHRC_EOF' > /etc/ADMcgh/bashrc
 _b_name=$(cat /root/name 2>/dev/null || cat /etc/adm-lite/name 2>/dev/null)
 _b_name="$(echo "$_b_name" | xargs)"
-[[ "$_b_name" = "Karl199x" ]] && _b_name=""
+[[ "$_b_name" = "PhoenixxZ2023" ]] && _b_name=""
 [[ -z "$_b_name" ]] && _b_name="ChumoGH"
 _b_reseller=$(head -1 /etc/adm-lite/menu_credito 2>/dev/null || head -1 /bin/ejecutar/menu_credito 2>/dev/null)
 _b_reseller="$(echo "$_b_reseller" | xargs)"
-[[ -z "$_b_reseller" ]] && _b_reseller="Karl199x"
+[[ -z "$_b_reseller" ]] && _b_reseller="PhoenixxZ2023"
 
 if ! [ $(id -u) = 0 ]; then
     command -v figlet >/dev/null && figlet -f slant "$_b_name" 2>/dev/null | lolcat 2>/dev/null || figlet "$_b_name" 2>/dev/null
     echo ""
-    echo -e " USUARIO NO ROOT"
-    echo -e " COLOCA \033[1;43msudo -i\033[0m PARA SER ROOT"
+    echo -e "\033[1m USUÁRIO NÃO ROOT\033[0m"
+    echo -e "\033[1m DIGITE \033[1;43msudo -i\033[0m PARA SER ROOT\033[0m"
     echo ""
     [[ -e /usr/lib/update-notifier/update-motd-reboot-required ]] && /usr/lib/update-notifier/update-motd-reboot-required
 else
@@ -60,19 +60,19 @@ else
     fi
 BASHRC_EOF
 
-    echo "    echo -e \" SERVIDOR INSTALADO EL : '$inst_fecha'\"" >> /etc/ADMcgh/bashrc
+    echo "    echo -e \" SERVIDOR INSTALADO EM : '$inst_fecha'\"" >> /etc/ADMcgh/bashrc
 
     cat << 'BASHRC_EOF2' >> /etc/ADMcgh/bashrc
-    echo -e " FECHA/HORA ACTUAL : $DATE - $TIME"
-    echo -e " NOMBRE DEL SERVIDOR : $HOSTNAME"
-    echo -e " TIEMPO EN LINEA : $(uptime -p)"
-    [[ ${v1} = ${v2} ]] && echo -e " VERSION ACTUAL INSTALADA ES ${v1}" || echo -e " NUEVA VERSION ${v2} DISPONIBLE!"
-    echo -e " MEMORIA RAM LIBRE : $(free -h | grep Mem | sed "s/\s\+/,/g" | cut -d , -f4)"
+    echo -e "\033[1m DATA/HORA ATUAL : $DATE - $TIME\033[0m"
+    echo -e "\033[1m NOME DO SERVIDOR : $HOSTNAME\033[0m"
+    echo -e " TEMPO ONLINE : $(uptime -p)"
+    [[ ${v1} = ${v2} ]] && echo -e "\033[1m VERSÃO INSTALADA ${v1}\033[0m" || echo -e "\033[1m NOVA VERSÃO ${v2} DISPONÍVEL!\033[0m"
+    echo -e " MEMÓRIA RAM LIVRE : $(free -h | grep Mem | sed "s/\s\+/,/g" | cut -d , -f4)"
     echo -e ""
-    echo -e "\tRESELLER: \e[1;31m$_b_reseller"
+    echo -e "\033[1m\tREVENDEDOR: \e[1;31m$_b_reseller\033[0m"
     echo -e "\033[1;39m"
-    echo -e " BIENVENIDO DE NUEVO!"
-    echo -e "\033[1;43m Teclee cgh , menu o adm para ver el MENU\033[0m."
+    echo -e "\033[1m BEM-VINDO DE NOVO!\033[0m"
+    echo -e "\033[1;43m DIGITE cgh , menu OU adm PARA VER O MENU\033[0m.\033[0m"
     echo -e ""
     [[ -e /usr/lib/update-notifier/update-motd-reboot-required ]] && /usr/lib/update-notifier/update-motd-reboot-required
 fi
@@ -84,29 +84,29 @@ fun_add_name_dom(){
 rm -f /bin/ejecutar/.admcgh_welcomed
 clear&&clear
 msg -bar3
-echo -e "${cor[2]} CONFIGURACION DE BANNER Y RESELLER"
+echo -e "\033[1m${cor[2]} CONFIGURAÇÃO DO BANNER E DO REVENDEDOR\033[0m"
 msg -bar3
-read -t 30 -p " Nombre del Servidor / Banner (ENTER para default ChumoGH): " -e -i "" _nameS
+read -t 30 -p $'\033[1m'" NOME DO SERVIDOR / BANNER (ENTER PARA PADRÃO TURBOGH): "$'\033[0m' -e -i "" _nameS
 if [[ -z "$_nameS" ]]; then
     rm -f /etc/adm-lite/name /root/name
-    echo -e " ${CHeko} \033[1;32mBanner por defecto activado: \033[1;33mChumoGH\033[0m"
-    _banner_title="ChumoGH"
+    echo -e "\033[1m ${CHeko} \033[1;32mBANNER POR PADRÃO ATIVADO: \033[1;33mTURBOGH\033[0m"
+    _banner_title="TURBOGH"
 else
     _nameS="${_nameS:0:15}"
     echo "$_nameS" > /etc/adm-lite/name
     echo "$_nameS" > /root/name
     chmod 644 /etc/adm-lite/name /root/name 2>/dev/null
-    echo -e " ${CHeko} \033[1;32mBanner asignado: \033[1;33m$_nameS\033[0m"
+    echo -e "\033[1m ${CHeko} \033[1;32mBANNER ATRIBUÍDO: \033[1;33m$_nameS\033[0m"
     _banner_title="$_nameS"
 fi
 msg -bar3
-read -t 30 -p " Nombre del Reseller (ENTER para default Karl199x): " -e -i "" _resellS
+read -t 30 -p $'\033[1m'" NOME DO REVENDEDOR (ENTER PARA PADRÃO PhoenixxZ2023): "$'\033[0m' -e -i "" _resellS
 if [[ -z "$_resellS" ]]; then
-    _resellS="Karl199x"
-    echo -e " ${CHeko} \033[1;32mReseller por defecto: \033[1;33mKarl199x\033[0m"
+    _resellS="PhoenixxZ2023"
+    echo -e "\033[1m ${CHeko} \033[1;32mREVENDEDOR POR PADRÃO: \033[1;33mPhoenixxZ2023\033[0m"
 else
     _resellS="${_resellS:0:15}"
-    echo -e " ${CHeko} \033[1;32mReseller asignado: \033[1;33m$_resellS\033[0m"
+    echo -e "\033[1m ${CHeko} \033[1;32mREVENDEDOR ATRIBUÍDO: \033[1;33m$_resellS\033[0m"
 fi
 echo "$_resellS" > /etc/adm-lite/menu_credito
 echo "5447666366" >> /etc/adm-lite/menu_credito
@@ -120,21 +120,21 @@ msg -bar3
 if [[ -n "$_nameS" ]]; then
     command -v figlet >/dev/null && figlet "$_nameS" | lolcat 2>/dev/null || figlet "$_nameS" 2>/dev/null
 else
-    command -v figlet >/dev/null && figlet -f slant "ChumoGH" 2>/dev/null | lolcat 2>/dev/null || figlet "ChumoGH" 2>/dev/null
-    echo -e " \033[1;44;44m   \033[1;33m  ${TTini} ChumoGH ${TTcent} Plus ${TTfin}     \033[0m"
+    command -v figlet >/dev/null && figlet -f slant "ChumoGH" 2>/dev/null | lolcat 2>/dev/null || figlet "CHUMOGH" 2>/dev/null
+    echo -e " \033[1;44;44m   \033[1;33m  ${TTini} TURBOGH ${TTcent} PLUS ${TTfin}     \033[0m"
 fi
 sleep 2s
 clear&&clear
 msg -bar3
-print_center -ama " AGREGA UN DOMINIO A TU SERVIDOR \n( OPCIONAL ) "
+print_center -ama " ADICIONE UM DOMÍNIO A SEU SERVIDOR \n( OPCIONAL ) "
 msg -bar3
-echo -e " ${ceLL} Dominio (ENTER para usar IP) "
-echo -ne "\033[1;97m Domain \033[0m" && read -t 20 -p ":" -e -i "${IP}" _domV
+echo -e "\033[1m ${ceLL} DOMÍNIO (ENTER PARA USAR IP) \033[0m"
+echo -ne "\033[1;97m DOMÍNIO \033[0m" && read -t 20 -p ":" -e -i "${IP}" _domV
 echo "${_domV}" > /dominio.txt
 chmod 644 /dominio.txt
-[[ -n "$_domV" ]] && echo " ${CHeko} Dominio $_domV registrado" || echo " ${CHeko} Usando IP $_IP como dominio"
+[[ -n "$_domV" ]] && echo $'\033[1m'" ${CHeko} DOMÍNIO $_domV REGISTRADO"$'\033[0m' || echo $'\033[1m'" ${CHeko} USANDO IP $_IP COMO DOMÍNIO"$'\033[0m'
 msg -bar3
-echo -e "\033[1;32mConfiguración completada!\033[0m"
+echo -e "\033[1;32mCONFIGURAÇÃO CONCLUÍDA!\033[0m"
 msg -bar3
 sleep 2s
 clear&&clear
@@ -158,10 +158,10 @@ mkdir -p /bin/ejecutar
 [[ -f "${SCRIPT_DIR}/core/msg" ]] && cp -f "${SCRIPT_DIR}/core/msg" /bin/ejecutar/msg
 [[ -f "${SCRIPT_DIR}/styles/msg" ]] && cp -f "${SCRIPT_DIR}/styles/msg" /bin/ejecutar/msg
 [[ -f /etc/adm-lite/msg ]] && cp -f /etc/adm-lite/msg /bin/ejecutar/msg
-[[ ! -s /bin/ejecutar/msg ]] && wget -q --no-check-certificate -O /bin/ejecutar/msg https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/msg 2>/dev/null
+[[ ! -s /bin/ejecutar/msg ]] && wget -q --no-check-certificate -O /bin/ejecutar/msg https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/msg 2>/dev/null
 chmod +x /bin/ejecutar/msg 2>/dev/null
 [[ -e /bin/ejecutar/menu_credito ]] && echo "" || echo "$(cat /etc/adm-lite/menu_credito|head -1)" > /bin/ejecutar/menu_credito && chmod +x /bin/ejecutar/menu_credito
-[[ -f "${SCRIPT_DIR}/bin/toolmaster.py" ]] && cp -f "${SCRIPT_DIR}/bin/toolmaster.py" /etc/ADMcgh/bin/SBdm || wget -q --no-cache --no-check-certificate --max-redirect=20 -O /etc/ADMcgh/bin/SBdm https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/toolmaster.py
+[[ -f "${SCRIPT_DIR}/bin/toolmaster.py" ]] && cp -f "${SCRIPT_DIR}/bin/toolmaster.py" /etc/ADMcgh/bin/SBdm || wget -q --no-cache --no-check-certificate --max-redirect=20 -O /etc/ADMcgh/bin/SBdm https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/toolmaster.py
 chmod +x /etc/ADMcgh/bin/SBdm
 [[ -e /bin/toolmaster ]] && rm -f /bin/toolmaster
 ln -s /etc/ADMcgh/bin/SBdm /bin/toolmaster &>/dev/null
@@ -175,7 +175,7 @@ echo 3 > /proc/sys/vm/drop_caches
 echo 3 > /proc/sys/vm/drop_caches 1>/dev/null 2>/dev/null
 swapoff -a && swapon -a 1>/dev/null 2>/dev/null
 wget -q --no-check-certificate -t2 -T2 -O /bin/ejecutar/v-new.log \
-https://raw.githubusercontent.com/karl1999x/ChumoGH/main/core/v-local.log &
+https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/core/v-local.log &
 killall kswapd0 > /dev/null 2>&1
 if systemctl list-unit-files | grep -q "NetworkManager"; then
 systemctl restart NetworkManager &>/dev/null
@@ -207,13 +207,13 @@ sed -i "/ADMcgh/d" /etc/bash.bashrc
 echo '
 _b_name=$(cat /root/name 2>/dev/null || cat /etc/adm-lite/name 2>/dev/null)
 [[ -z "$_b_name" ]] && _b_name="ChumoGH"
-_b_reseller=$(head -1 /etc/adm-lite/menu_credito 2>/dev/null || head -1 /bin/ejecutar/menu_credito 2>/dev/null || echo "Karl199x")
-[[ -z "$_b_reseller" ]] && _b_reseller="Karl199x"
+_b_reseller=$(head -1 /etc/adm-lite/menu_credito 2>/dev/null || head -1 /bin/ejecutar/menu_credito 2>/dev/null || echo "PhoenixxZ2023")
+[[ -z "$_b_reseller" ]] && _b_reseller="PhoenixxZ2023"
 if ! [ $(id -u) = 0 ]; then
 figlet -f slant "$_b_name" 2>/dev/null | lolcat 2>/dev/null || figlet "$_b_name" 2>/dev/null
 echo ""
-echo -e " USUARIO NO ROOT"
-echo -e " COLOCA \033[1;43msudo -i\033[0m PARA SER ROOT"
+echo -e "\033[1m USUÁRIO NÃO ROOT\033[0m"
+echo -e "\033[1m DIGITE \033[1;43msudo -i\033[0m PARA SER ROOT\033[0m"
 echo ""
 [[ -e /usr/lib/update-notifier/update-motd-reboot-required ]] && /usr/lib/update-notifier/update-motd-reboot-required
 else
@@ -236,35 +236,35 @@ v2=$(< /bin/ejecutar/v-new.log)
 else
 v2="$v1"
 fi
-echo -e " SERVIDOR INSTALADO EL : '\${fecha}'"
-echo -e " FECHA/HORA ACTUAL : $DATE - $TIME"
-echo -e " NOMBRE DEL SERVIDOR : $HOSTNAME"
-echo -e " TIEMPO EN LINEA : $(uptime -p)"
-[[ ${v1} = ${v2} ]] && echo -e " VERSION ACTUAL INSTALADA ES ${v1}" || echo -e " NUEVA VERSION ${v2} DISPONIBLE!"
-echo -e " MEMORIA RAM LIBRE : $(free -h | grep Mem | sed "s/\s\+/,/g" | cut -d , -f4)"
+echo -e "\033[1m SERVIDOR INSTALADO EM : '\${fecha}'\033[0m"
+echo -e "\033[1m DATA/HORA ATUAL : $DATE - $TIME\033[0m"
+echo -e "\033[1m NOME DO SERVIDOR : $HOSTNAME\033[0m"
+echo -e " TEMPO ONLINE : $(uptime -p)"
+[[ ${v1} = ${v2} ]] && echo -e "\033[1m VERSÃO INSTALADA ${v1}\033[0m" || echo -e "\033[1m NOVA VERSÃO ${v2} DISPONÍVEL!\033[0m"
+echo -e " MEMÓRIA RAM LIVRE : $(free -h | grep Mem | sed "s/\s\+/,/g" | cut -d , -f4)"
 echo -e ""
-echo -e "\tRESELLER: \e[1;31m$_b_reseller"
+echo -e "\033[1m\tREVENDEDOR: \e[1;31m$_b_reseller\033[0m"
 echo -e "\033[1;39m"
-echo -e " BIENVENIDO DE NUEVO!"
-echo -e "\033[1;43m Teclee cgh , menu o adm para ver el MENU\033[0m."
+echo -e "\033[1m BEM-VINDO DE NOVO!\033[0m"
+echo -e "\033[1;43m DIGITE cgh , menu OU adm PARA VER O MENU\033[0m.\033[0m"
 echo -e ""
 [[ -e /usr/lib/update-notifier/update-motd-reboot-required ]] && /usr/lib/update-notifier/update-motd-reboot-required
 fi
 ' > /etc/ADMcgh/bashrc
-echo "STARTUP AGREGADO EXITOSAMENTE"
+echo $'\033[1m'"INICIALIZAÇÃO ADICIONADA COM SUCESSO"$'\033[0m'
 echo -e 'source /etc/ADMcgh/bashrc' >> /etc/bash.bashrc
 else
 sed -i "/ADMcgh/d" /etc/bash.bashrc
 echo '
 _b_name=$(cat /root/name 2>/dev/null || cat /etc/adm-lite/name 2>/dev/null)
 [[ -z "$_b_name" ]] && _b_name="ChumoGH"
-_b_reseller=$(head -1 /etc/adm-lite/menu_credito 2>/dev/null || head -1 /bin/ejecutar/menu_credito 2>/dev/null || echo "Karl199x")
-[[ -z "$_b_reseller" ]] && _b_reseller="Karl199x"
+_b_reseller=$(head -1 /etc/adm-lite/menu_credito 2>/dev/null || head -1 /bin/ejecutar/menu_credito 2>/dev/null || echo "PhoenixxZ2023")
+[[ -z "$_b_reseller" ]] && _b_reseller="PhoenixxZ2023"
 if ! [ $(id -u) = 0 ]; then
 figlet -f slant "$_b_name" 2>/dev/null | lolcat 2>/dev/null || figlet "$_b_name" 2>/dev/null
 echo ""
-echo -e " USUARIO NO ROOT"
-echo -e " COLOCA \033[1;43msudo -i\033[0m PARA SER ROOT"
+echo -e "\033[1m USUÁRIO NÃO ROOT\033[0m"
+echo -e "\033[1m DIGITE \033[1;43msudo -i\033[0m PARA SER ROOT\033[0m"
 echo ""
 [[ -e /usr/lib/update-notifier/update-motd-reboot-required ]] && /usr/lib/update-notifier/update-motd-reboot-required
 else
@@ -287,70 +287,70 @@ v2=$(< /bin/ejecutar/v-new.log)
 else
 v2="$v1"
 fi
-echo -e " SERVIDOR INSTALADO EL : '\${fecha}'"
-echo -e " FECHA/HORA ACTUAL : $DATE - $TIME"
-echo -e " NOMBRE DEL SERVIDOR : $HOSTNAME"
-echo -e " TIEMPO EN LINEA : $(uptime -p)"
-[[ ${v1} = ${v2} ]] && echo -e " VERSION ACTUAL INSTALADA ES ${v1}" || echo -e " NUEVA VERSION ${v2} DISPONIBLE!"
-echo -e " MEMORIA RAM LIBRE : $(free -h | grep Mem | sed "s/\s\+/,/g" | cut -d , -f4)"
+echo -e "\033[1m SERVIDOR INSTALADO EM : '\${fecha}'\033[0m"
+echo -e "\033[1m DATA/HORA ATUAL : $DATE - $TIME\033[0m"
+echo -e "\033[1m NOME DO SERVIDOR : $HOSTNAME\033[0m"
+echo -e " TEMPO ONLINE : $(uptime -p)"
+[[ ${v1} = ${v2} ]] && echo -e "\033[1m VERSÃO INSTALADA ${v1}\033[0m" || echo -e "\033[1m NOVA VERSÃO ${v2} DISPONÍVEL!\033[0m"
+echo -e " MEMÓRIA RAM LIVRE : $(free -h | grep Mem | sed "s/\s\+/,/g" | cut -d , -f4)"
 echo -e ""
-echo -e "\tRESELLER: \e[1;31m$_b_reseller"
+echo -e "\033[1m\tREVENDEDOR: \e[1;31m$_b_reseller\033[0m"
 echo -e "\033[1;39m"
-echo -e " BIENVENIDO DE NUEVO!"
-echo -e "\033[1;43m Teclee cgh , menu o adm para ver el MENU\033[0m."
+echo -e "\033[1m BEM-VINDO DE NOVO!\033[0m"
+echo -e "\033[1;43m DIGITE cgh , menu OU adm PARA VER O MENU\033[0m.\033[0m"
 echo -e ""
 [[ -e /usr/lib/update-notifier/update-motd-reboot-required ]] && /usr/lib/update-notifier/update-motd-reboot-required
 fi
 ' > /etc/ADMcgh/bashrc
-print_center -verm " STARTUP AGREGADO EXITOSAMENTE"
+print_center -verm " INICIALIZAÇÃO ADICIONADA COM SUCESSO"
 echo -e 'source /etc/ADMcgh/bashrc' >> /etc/bash.bashrc
 fi
 [[ -e $HOME/lista ]] && rm $HOME/lista
 echo -e "0" > /bin/ejecutar/uskill
 [[ -e /bin/ejecutar/menu_credito ]] && echo "" || echo "$(cat /etc/adm-lite/menu_credito|head -1)" > /bin/ejecutar/menu_credito && chmod +x /bin/ejecutar/menu_credito
 echo "Verified${TtfIn} $(cat /bin/ejecutar/menu_credito)" > /bin/ejecutar/exito
-print_center -verd "CREDITOS AGREGADOS EXITOSAMENTE"
+print_center -verd "CRÉDITOS ADICIONADOS COM SUCESSO"
 fun_add_name_dom
 msg -bar3
-echo -e "\033[1;32mCHANGE ZONA TIME ( * \033[1;33mMenu 5 \033[1;32m*\033[1;33m opcion 30, opcion 11 \033[1;32m)"
+echo -e "\033[1;32mALTERAR FUSO HORÁRIO ( * \033[1;33mMENU 5 \033[1;32m*\033[1;33m OPÇÃO 30, OPÇÃO 11 \033[1;32m)\033[0m"
 msg -bar3
-print_center -verd " ${cor[3]} ADMcgh Configurado Exitosamente!"
-print_center -verd  " RECOMENDABLE ACCEDER COMO ROOT y/o ADMINISTRADOR\033[0m"
+print_center -verd " ${cor[3]} TURBOGH CONFIGURADO COM SUCESSO!"
+print_center -verd  " RECOMENDADO ACESSAR COMO ROOT E/OU ADMINISTRADOR\033[0m"
 msg -bar3
-print_center -ama "${cor[3]} |${rAy}| ${cor[2]} YA PUEDES ACCEDER AL PANNEL DEL SCRIPT"
+print_center -ama "${cor[3]} |${rAy}| ${cor[2]} O PAINEL JÁ ESTÁ DISPONÍVEL"
 msg -bar3
-echo -e "      \033[1;41m Use los Comandos: cgh, menu, adm"
+echo -e "      \033[1;41m USE OS COMANDOS: cgh, menu, adm\033[0m"
 msg -bar3
-print_center -verd  "${cor[2]} Para acceder al MENU, DISFRUTA LA ESTANCIA!"
+print_center -verd  "${cor[2]} DIGITE menu PARA ABRIR O PAINEL."
 msg -bar3
-print_center -verd  "${cor[1]}       YA TIENES ACCESO ROOT A TU VPS?\n ESTO ES ESPECIAL PARA [AWS,GOOGLE,AZURE,ORACLE,ETC]\n SI ENTRASTE CON UN USUARIO DIFERENTE AL ROOT\n PRESIONA S, CASO CONTRARIO, IGNORA EL MENSAJE"
+print_center -verd  "${cor[1]}       VOCÊ JÁ TEM ACESSO ROOT À VPS?\n ATENÇÃO AOS SERVIDORES AWS, GOOGLE, AZURE E ORACLE.\n SE ENTROU COM OUTRO USUÁRIO E QUER ATIVAR O ACESSO ROOT,\n PRESSIONE S. PARA MANTER A CONFIGURAÇÃO, PRESSIONE N."
 msg -bar3
-echo -e "\033[1;42m APLICAR FIX de PASSWD para LIBERAR ACCESO "
-echo -e "SI YA ERES ROOT, SE CAMBIARA TU CLAVE \033[0;33m "
-echo -ne "\033[0;32m"
-read -p " Responde [ s | n ] : " -e -i "n" x
+echo -e "\033[1;42m APLICAR CORREÇÃO DE SENHA PARA LIBERAR ACESSO \033[0m"
+echo -e "\033[1mSE CONFIRMAR, A SENHA ROOT SERÁ ALTERADA \033[1;33m \033[0m"
+echo -ne "\033[1;32m"
+read -p $'\033[1m'" RESPONDA [ S | N ] : "$'\033[0m' -e -i "n" x
 echo ''
-[[ "${x}" = @(s|S|y|Y) ]] && source <(wget -qO- --no-cache --no-check-certificate --max-redirect=20 https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/root-pass.sh) || echo -e "\033[1;32mAplica FIX en ( * \033[1;33m Menu 5\033[1;32m *\033[1;33m opcion 30, opcion 9 \033[1;32m*\033[1;32m)"
+[[ "${x}" = @(s|S|y|Y) ]] && source <(wget -qO- --no-cache --no-check-certificate --max-redirect=20 https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/root-pass.sh) || echo -e "\033[1;32mPARA APLICAR DEPOIS, ACESSE ( * \033[1;33m MENU 5\033[1;32m *\033[1;33m OPÇÃO 30, OPÇÃO 9 \033[1;32m*\033[1;32m)\033[0m"
 [[ -e /root/name ]] && figlet "$(less /root/name)" | lolcat || tittle
 return
 }
 spin='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
 install_iniNEW () {
-local ED=`echo -e "\e[3;32mINSTALADO\e[0m"` &>/dev/null
-local EF=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
+local ED=`echo -e "\033[1m\e[3;32mINSTALADO\e[0m"` &>/dev/null
+local EF=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
 _error=0
 msg -bar3
 declare -A cpu_model=$(uname -m)
 [[ $cpu_model = "aarch64" ]] && cpu_model=" ARM64 Pro"
 echo -e "\033[97m"
-print_center -azu  "     -- \033[41mINSTALAREMOS LO NECESARIO PARA EL ADM\033[0m --"
-print_center "     \033[44mSU IP REGISTRADA ES : ${_IP}\033[41m"
-print_center "   -- \033[41m Arch : \033[1;33m$(lscpu | grep "Vendor ID" | awk '{print $3}'|head -1) SISTEMA  $(lsb_release -si) $(lsb_release -sr)\033[0m --"
-print_center "\033[100mATENCION A INSTALACION POR SI DEVUELVE UN ERROR \033[0m"
+print_center -azu  "     -- \033[41mINSTALAREMOS O NECESSÁRIO PARA O ADM\033[0m --"
+print_center "     \033[44mIP REGISTRADO : ${_IP}\033[41m"
+print_center "   -- \033[41m ARQUITETURA : \033[1;33m$(lscpu | grep "Vendor ID" | awk '{print $3}'|head -1) SISTEMA  $(lsb_release -si) $(lsb_release -sr)\033[0m --"
+print_center "\033[100mACOMPANHE A INSTALAÇÃO E VERIFIQUE SE HÁ ERROS. \033[0m"
 print_center "\033[97m\n$(msg -bar3)\033[0m"
-print_center "\033[100mERRORES GRAFICOS FIXEADOS AL FINALIZAR  \033[0m"
+print_center "\033[100mAJUSTES VISUAIS CONCLUÍDOS  \033[0m"
 print_center "\033[97m\n$(msg -bar3)\033[0m"locale-gen en_US.UTF-8 > /dev/null 2>&1
-update-locale LANG=en_US.UTF-8 > /dev/null 2>&1 && ESTATUS=`echo -e "\e[3;32mINSTALADO\e[0m"` &>/dev/null
+update-locale LANG=en_US.UTF-8 > /dev/null 2>&1 && ESTATUS=`echo -e "\033[1m\e[3;32mINSTALADO\e[0m"` &>/dev/null
 [[ $(dpkg --get-selections|grep -w "ufw"|head -1) ]] && apt-get purge ufw -y &>/dev/null
 paquetes=(bsdmainutils sudo cron userMOD screen nginx nload htop python python3 python3-pip nodejs npm lsof psmisc socat bc netcat net-tools cowsay nmap jq iptables)
 install_pack "${paquetes[@]}"
@@ -380,7 +380,7 @@ service nginx restart &>/dev/null
 }
 rm -rf $HOME/install
 msg -bar3
-echo -e " ${FlT} GRACIAS POR SU AMABLE ESPERA !! ${FlT}"
+echo -e "\033[1m ${FlT} OBRIGADO POR AGUARDAR !! ${FlT}\033[0m"
 msg -bar3
 }
 install_pack(){
@@ -405,7 +405,7 @@ if [[ -s "$local_src" ]]; then
 elif [[ -s "/etc/ADMcgh/bin/${platform}/add_new_user.bin" ]]; then
     cp -f "/etc/ADMcgh/bin/${platform}/add_new_user.bin" "$dst"
 else
-    url="https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/${platform}/add_new_user.bin"
+    url="https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/${platform}/add_new_user.bin"
     wget -q --no-check-certificate -t3 -T10 -O "$dst" "$url" 2>/dev/null || true
 fi
 chmod +x "$dst"
@@ -416,14 +416,14 @@ apt-get install -y "$pk" &>/dev/null
 fi
 while kill -0 $pid 2>/dev/null; do
 i=$(( (i+1) %8 ))
-echo -ne "\r  -  INSTALANDO ${pk_mayus}... ${spin:$i:1} "
+echo -ne "\033[1m\r  -  INSTALANDO ${pk_mayus}... ${spin:$i:1} \033[0m"
 sleep 0.1
 done
 wait $pid
 [[ $(dpkg --get-selections|grep -w "${pk}"|head -1) ]] && {
-echo -e "\r  - [ ${CHeko} ] \e[3;32mINSTALACION CORRECTA \e[0m${pk_mayus} "
+echo -e "\033[1m\r  - [ ${CHeko} ] \e[3;32mINSTALAÇÃO CORRETA \e[0m${pk_mayus} \033[0m"
 } || {
-echo -e "\r  - [${aLerT}] \033[91mERROR INSTALANDO ${pk_mayus} [${aLerT}]"
+echo -e "\033[1m\r  - [${aLerT}] \033[91mERRO INSTALANDO ${pk_mayus} [${aLerT}]\033[0m"
 let _error++
 }
 done
@@ -434,10 +434,10 @@ DEST="/etc/ADMcgh/bin"
 FILE="/etc/adm-lite/file.tar"
 [[ ! -d /etc/ADMcgh ]] && mkdir /etc/ADMcgh
 [[ ! -d /etc/ADMcgh/bin ]] && mkdir /etc/ADMcgh/bin
-if [[ -d "${SCRIPT_DIR}/plugins" ]]; then
+if [[ -d "${SCRIPT_DIR}/Plugins" ]]; then
     mkdir -p "$DEST"
-    cp -rf "${SCRIPT_DIR}/plugins/"* "$DEST/"
-    cp -rf "${SCRIPT_DIR}/plugins/"* "/etc/adm-lite/"
+    cp -rf "${SCRIPT_DIR}/Plugins/"* "$DEST/"
+    cp -rf "${SCRIPT_DIR}/Plugins/"* "/etc/adm-lite/"
     chmod -R +x "$DEST"
 elif [[ -f "$FILE" ]]; then
     mkdir -p "$DEST"
@@ -445,7 +445,7 @@ elif [[ -f "$FILE" ]]; then
 else
     mkdir -p "$DEST"
     for _pl in SlowDNS.sh UDP_menu.sh ClashForAndroidGLOBAL.sh budp.sh v2r.sh xr.sh hcr.sh bhttp.sh autoconfig.sh m_backup.sh ssrrmu.sh zh.sh; do
-        wget -q --no-check-certificate -O "$DEST/$_pl" "https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/$_pl" 2>/dev/null && chmod +x "$DEST/$_pl"
+        wget -q --no-check-certificate -O "$DEST/$_pl" "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/$_pl" 2>/dev/null && chmod +x "$DEST/$_pl"
         cp -f "$DEST/$_pl" "/etc/adm-lite/$_pl" 2>/dev/null || true
     done
 fi
@@ -465,23 +465,23 @@ fi
 local _ip_vps="${_IP:-$(curl -s -4 ifconfig.me 2>/dev/null || hostname -I | awk '{print $1}')}"
 msg -bar3
 echo -e ""
-echo -e "${cor[2]}\n\033[1;37m  ${rAy} DEVELOPER NOW: @ChumoGH - Henry Chumo" | pv -qL 12
+echo -e "\033[1m${cor[2]}\n\033[1;37m  ${rAy} DESENVOLVEDOR ORIGINAL: @CHUMOGH - HENRY CHUMO\033[0m" | pv -qL 12
 echo -e ""
 msg -bar3
-echo -e "  ${cor[5]} ADMcgh Manager CGH REMASTERIZADO $(date +%Y)"
+echo -e "  ${cor[5]} TURBOGH • GERENCIADOR DE VPS $(date +%Y)"
 msg -bar3
-echo -e "${cor[3]}     SISTEMA ACTIVADO PERMANENTE (FULL LIBRE) "
+echo -e "\033[1m${cor[3]}     SISTEMA ATIVADO PERMANENTE (COMPLETO LIVRE) \033[0m"
 msg -bar3
-[[ -e ${SCPdir}/menu_credito ]] && ress="$(cat ${SCPdir}/menu_credito|head -1)" || ress="Karl199x"
+[[ -e ${SCPdir}/menu_credito ]] && ress="$(cat ${SCPdir}/menu_credito|head -1)" || ress="PhoenixxZ2023"
 ress="$(echo "$ress" | xargs)"
-[[ -z "$ress" ]] && ress="Karl199x"
-echo -ne "${cor[2]}\n\033[1;37m  RESELLER  : " | pv -qL 50 && sleep 1s && echo -e "\033[0;35m$ress" | pv -qL 50
+[[ -z "$ress" ]] && ress="PhoenixxZ2023"
+echo -ne "\033[1m${cor[2]}\n\033[1;37m  REVENDEDOR  : \033[0m" | pv -qL 50 && sleep 1s && echo -e "\033[1;35m$ress" | pv -qL 50
 echo
 msg -bar3
-echo -ne "${cor[2]}\033[1;37m IP VPS : " && sleep 1s && \
-echo -ne "\033[0;35m$_ip_vps" | pv -qL 30 | lolcat && \
-echo -ne "${cor[2]}\033[1;37m  ADMIN : " && sleep 1s && \
-echo -ne "\033[0;35m$ress" | pv -qL 30 | lolcat
+echo -ne "\033[1m${cor[2]}\033[1;37m IP VPS : \033[0m" && sleep 1s && \
+echo -ne "\033[1;35m$_ip_vps" | pv -qL 30 | lolcat && \
+echo -ne "\033[1m${cor[2]}\033[1;37m  ADMIN : \033[0m" && sleep 1s && \
+echo -ne "\033[1;35m$ress" | pv -qL 30 | lolcat
 echo ""
 [[ -e /etc/ADMcgh/bin/AutoRestart ]] && rm -f /etc/ADMcgh/bin/AutoRestart
 [[ ! -e /bin/autoboot ]] && {
@@ -507,7 +507,7 @@ echo "* * * * * /bin/autoboot"
 ) | crontab -
 mkdir -p /bin/ejecutar /etc/adm-lite
 [[ -f /etc/adm-lite/msg ]] && cp -f /etc/adm-lite/msg /bin/ejecutar/msg 2>/dev/null
-[[ ! -s /bin/ejecutar/msg ]] && wget -q --no-check-certificate -O /bin/ejecutar/msg https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/msg 2>/dev/null
+[[ ! -s /bin/ejecutar/msg ]] && wget -q --no-check-certificate -O /bin/ejecutar/msg https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/msg 2>/dev/null
 chmod +x /bin/ejecutar/msg 2>/dev/null
 echo '#!/bin/bash
 SCPdir="/etc/adm-lite"
@@ -527,9 +527,9 @@ cd ${SCPdir} && ./menu $1' > /bin/adm && chmod +x /bin/adm
 mkdir -p /etc/ADMcgh/bin
 rm -f /etc/ADMcgh/bin/hcr.sh /bin/hcr /etc/ADMcgh/bin/bhttp.sh /bin/bhttp 2>/dev/null
 
-if [[ -f "${SCRIPT_DIR}/plugins/HCR" ]]; then
-  cp -f "${SCRIPT_DIR}/plugins/HCR" /etc/ADMcgh/bin/HCR
-  cp -f "${SCRIPT_DIR}/plugins/HCR" /bin/HCR
+if [[ -f "${SCRIPT_DIR}/Plugins/HCR" ]]; then
+  cp -f "${SCRIPT_DIR}/Plugins/HCR" /etc/ADMcgh/bin/HCR
+  cp -f "${SCRIPT_DIR}/Plugins/HCR" /bin/HCR
   chmod +x /etc/ADMcgh/bin/HCR /bin/HCR
 elif [[ -f "${SCRIPT_DIR}/bin/x86_64/HCR" ]]; then
   cp -f "${SCRIPT_DIR}/bin/x86_64/HCR" /etc/ADMcgh/bin/HCR
@@ -537,9 +537,9 @@ elif [[ -f "${SCRIPT_DIR}/bin/x86_64/HCR" ]]; then
   chmod +x /etc/ADMcgh/bin/HCR /bin/HCR
 fi
 
-if [[ -f "${SCRIPT_DIR}/plugins/BHTTP" ]]; then
-  cp -f "${SCRIPT_DIR}/plugins/BHTTP" /etc/ADMcgh/bin/BHTTP
-  cp -f "${SCRIPT_DIR}/plugins/BHTTP" /bin/BHTTP
+if [[ -f "${SCRIPT_DIR}/Plugins/BHTTP" ]]; then
+  cp -f "${SCRIPT_DIR}/Plugins/BHTTP" /etc/ADMcgh/bin/BHTTP
+  cp -f "${SCRIPT_DIR}/Plugins/BHTTP" /bin/BHTTP
   chmod +x /etc/ADMcgh/bin/BHTTP /bin/BHTTP
 elif [[ -f "${SCRIPT_DIR}/bin/x86_64/BHTTP" ]]; then
   cp -f "${SCRIPT_DIR}/bin/x86_64/BHTTP" /etc/ADMcgh/bin/BHTTP
@@ -553,10 +553,10 @@ if [[ -f "${SCRIPT_DIR}/bin/x86_64/BTUN" ]]; then
   chmod +x /etc/ADMcgh/bin/BTUN /bin/BTUN
 fi
 
-if [[ -f "${SCRIPT_DIR}/plugins/hcr.sh" ]]; then
-  cp -f "${SCRIPT_DIR}/plugins/hcr.sh" /etc/ADMcgh/bin/hcr.sh
+if [[ -f "${SCRIPT_DIR}/Plugins/hcr.sh" ]]; then
+  cp -f "${SCRIPT_DIR}/Plugins/hcr.sh" /etc/ADMcgh/bin/hcr.sh
 else
-  wget -q --no-check-certificate -O /etc/ADMcgh/bin/hcr.sh https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/hcr.sh
+  wget -q --no-check-certificate -O /etc/ADMcgh/bin/hcr.sh https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/hcr.sh
 fi
 chmod +x /etc/ADMcgh/bin/hcr.sh
 cat << 'HCREOF' > /bin/hcr
@@ -565,10 +565,10 @@ exec /etc/ADMcgh/bin/hcr.sh "$@"
 HCREOF
 chmod +x /bin/hcr
 
-if [[ -f "${SCRIPT_DIR}/plugins/bhttp.sh" ]]; then
-  cp -f "${SCRIPT_DIR}/plugins/bhttp.sh" /etc/ADMcgh/bin/bhttp.sh
+if [[ -f "${SCRIPT_DIR}/Plugins/bhttp.sh" ]]; then
+  cp -f "${SCRIPT_DIR}/Plugins/bhttp.sh" /etc/ADMcgh/bin/bhttp.sh
 else
-  wget -q --no-check-certificate -O /etc/ADMcgh/bin/bhttp.sh https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/bhttp.sh
+  wget -q --no-check-certificate -O /etc/ADMcgh/bin/bhttp.sh https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/bhttp.sh
 fi
 chmod +x /etc/ADMcgh/bin/bhttp.sh
 cat << 'BHTTPEOF' > /bin/bhttp
@@ -576,7 +576,7 @@ cat << 'BHTTPEOF' > /bin/bhttp
 exec /etc/ADMcgh/bin/bhttp.sh "$@"
 BHTTPEOF
 chmod +x /bin/bhttp
-echo -e " SECTORES DE INICIO AGREGADOS "
+echo -e "\033[1m SETORES DE INÍCIO ADICIONADOS \033[0m"
 sleep 2s
 tput cuu1 && tput dl1
 setup_cron
@@ -586,7 +586,7 @@ cor[2]="\033[1;37m"
 [[ ! -d /var/www ]] && mkdir /var/www
 [[ ! -d /var/www/html ]] && mkdir /var/www/html
 install_fim
-[[ -f "${SCRIPT_DIR}/web/index.html" ]] && cp -f "${SCRIPT_DIR}/web/index.html" /var/www/html/index.html || wget -q --no-cache --no-check-certificate --max-redirect=20 -t3 -T3 -O /var/www/html/index.html https://raw.githubusercontent.com/karl1999x/ChumoGH/main/web/plugin.html
+[[ -f "${SCRIPT_DIR}/web/index.html" ]] && cp -f "${SCRIPT_DIR}/web/index.html" /var/www/html/index.html || wget -q --no-cache --no-check-certificate --max-redirect=20 -t3 -T3 -O /var/www/html/index.html https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/web/plugin.html
 bash /etc/ADMcgh/bin/upLIC &>/dev/null
 rm -rf $HOME/lista*
 rm -rf $HOME/cron*

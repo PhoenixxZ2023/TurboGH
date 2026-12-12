@@ -34,7 +34,7 @@ fun_bar 'yum install openssh-client -y' 'apt-get install stunnel4 -y'
 fun_bar 'yum install stunnel4 -y'
 fun_bar 'apt-get install stunnel -y'  'yum install stunnel -y'
 ip=$(curl https://api.ipify.org/)
-echo -e "Paquetes Instalados"
+echo -e "\033[1mPACOTES INSTALADOS\033[0m"
 sleep 1
 openssl genrsa 2048 > stunnel.key
 openssl req -new -key stunnel.key -x509 -days 1000 -out stunnel.crt
@@ -49,9 +49,9 @@ clear
 sslports=`netstat -tunlp | grep stunnel4 | grep 0.0.0.0: | awk '{print substr($4,9); }' > /tmp/ssl.txt && echo | cat /tmp/ssl.txt | tr '\n' ' ' > /etc/adm-lite/sslports.txt && cat /etc/adm-lite/sslports.txt`;
 cowsay -f stegosaurus "BIENVENIDO Y GRACIAS POR UTILIZAR  ⌐╦╦═─ ☆ CHUMOGH ☆ ADM SCRIPT "| lolcat
 echo -e "${cor[1]}=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠" | lolcat
-echo -e "${cor[2]}STUNNEL ACTIVO en Puertos: $sslports " | lolcat
+echo -e "\033[1m${cor[2]}STUNNEL ATIVO EM PORTAS: $sslports \033[0m" | lolcat
 echo -e "${cor[1]}=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠" | lolcat
-echo -e "\033[1;31mESCRIBA EL PUERTO SSL A UTILIZAR"
+echo -e "\033[1;31mDIGITE A PORTA SSL A UTILIZAR\033[0m"
 read -p ": " port
 clear
 echo "client = no " >> /etc/stunnel/stunnel.conf
@@ -68,20 +68,20 @@ service stunnel4 restart
 sslports=`netstat -tunlp | grep stunnel4 | grep 0.0.0.0: | awk '{print substr($4,9); }' > /tmp/ssl.txt && echo | cat /tmp/ssl.txt | tr '\n' ' ' > /etc/adm-lite/sslports.txt && cat /etc/adm-lite/sslports.txt`;
 cowsay -f stegosaurus "GRACIAS POR UTILIZAR  ⌐╦╦═─ ☆ CHUMOGH ☆ ADM SCRIPT "| lolcat
 echo -e "${cor[1]}=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠" | lolcat
-echo -e "${cor[2]}STUNNEL ACTIVO en Puertos:" $sslports " Escojido "  $port | lolcat
+echo -e "\033[1m${cor[2]}STUNNEL ATIVO EM PORTAS:\033[0m" $sslports " Escojido "  $port | lolcat
 echo -e "${cor[1]}=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠=≠" | lolcat
 echo -e "\033[1;34m #####################################################"
-echo -e "\033[1;37m I N I C I A N D O  -  STUNNEL4 - SSL/TLS Custom Cert"
+echo -e "\033[1;37m I N I C I A N D OU  -  STUNNEL4 - SSL/TLS PERSONALIZADO CERT\033[0m"
 echo -e "\033[1;34m #####################################################"
 sleep 1
 service ssh restart 1>/dev/null 2 /dev/null
 service stunnel4 start 1>/dev/null 2 /dev/null
 service stunnel4 restart 1>/dev/null 2 /dev/null
-echo -e "\033[1;31m ***********REINICIADO...*************"
+echo -e "\033[1;31m ***********REINICIADO...*************\033[0m"
 echo -e "\033[1;34m ###################################"
-echo -e "\033[1;31mCONFIGURACION SSL ACEPTADA CON EXITO"
+echo -e "\033[1;31mCONFIGURAÇÃO SSL ACEPTADA COM SUCESSO\033[0m"
 echo -e "\033[1;34m ###################################"
-echo -e "SU IP HOST DEL SERVIDOR:\033[1;30m $ip"
-echo -e "Reinicie su VPS (Opcional) - sudo reboot"
-read -p " Presiona ENTER para continuar"
+echo -e "\033[1mSEU IP HOST DO SERVIDOR:\033[1;30m $ip\033[0m"
+echo -e "\033[1mREINICIE SUA VPS (OPCIONAL) - sudo reboot\033[0m"
+read -p $'\033[1m'" PRESSIONE ENTER PARA CONTINUAR"$'\033[0m'
 source menu

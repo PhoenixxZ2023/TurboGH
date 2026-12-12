@@ -13,7 +13,7 @@
  Mapeo de URL -> ruta local:
    https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/A/B  -> mirror/github/main/A/B
    https://plus.ltmcgh.site/A/B                              -> mirror/plus.ltmcgh.site/A/B
-   https://www.dropbox.com/scl/fi/xxx/msg?rlkey=y            -> mirror/dropbox/msg
+   https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/msg            -> mirror/dropbox/msg
    http://<IP_GENERADOR>:81/key/arch                         -> mirror/keygen81/<arch>
 
  Uso:
@@ -43,17 +43,17 @@ RAW = "https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/"
 # --- Repos adicionales del ecosistema ChumoGH (raw de ramas master/main) ---
 EXTRA_RAW = [
     # ChumoGH-Script (rama master)
-    "https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/msg",
-    "https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/ssl",
-    "https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/shadowsocks.sh",
+    "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/msg",
+    "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/ssl",
+    "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/shadowsocks.sh",
     "https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/manager",
     "https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/lista-arq",
-    "https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/back/sourcesfix.sh",
-    "https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/back/swap.sh",
+    "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/sourcesfix.sh",
+    "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/swap.sh",
     # ScriptCGH
-    "https://raw.githubusercontent.com/ChumoGH/ScriptCGH/main/setup",
+    "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/setup",
     "https://raw.githubusercontent.com/ChumoGH/ScriptCGH/main/IMG/icon.ico",
-    "https://raw.githubusercontent.com/karl1999x/ChumoGH/main/plugins/ClashForAndroidGLOBAL.sh",
+    "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/ClashForAndroidGLOBAL.sh",
 ]
 
 GITHUB_FILES = [
@@ -138,14 +138,14 @@ GITHUB_FILES = [
 # Rutas exactas tal como las escribe el instalador en runtime
 RUNTIME_OTHERS = [
     ("https://plus.ltmcgh.site/setup",            "plus.ltmcgh.site/setup"),
-    ("https://raw.githubusercontent.com/karl1999x/ChumoGH/main/pack_new",         "plus.ltmcgh.site/pack_new"),
-    ("https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/msg",      "plus.ltmcgh.site/ChumoGH/msg"),
+    ("https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/pack_new",         "plus.ltmcgh.site/pack_new"),
+    ("https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/msg",      "plus.ltmcgh.site/ChumoGH/msg"),
     ("https://plus.ltmcgh.site/main/control",     "plus.ltmcgh.site/main/control"),
     ("https://www.dropbox.com/scls/hl9vyo8mf94z0h5/root-pass.sh",
      "dropbox/root-pass.sh"),
-    ("https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/root-pass.sh",
+    ("https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/root-pass.sh",
      "dropbox/root-pass.sh"),
-    ("https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/msg",
+    ("https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/msg",
      "dropbox/msg"),
 ]
 
