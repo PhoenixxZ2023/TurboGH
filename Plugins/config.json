@@ -9,7 +9,6 @@
 	"down_mbps": 100,
 	"disable_udp": false,
 	"obfs": "setobfs",
-	//"alpn": "h3",
 	"auth": {
 		"mode": "external",
 		"config": {

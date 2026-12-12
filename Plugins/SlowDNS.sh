@@ -1,14 +1,12 @@
-clear  
-rm -rf /tmp/* &>/dev/null
-#script_name=$(basename "$0")
-#rm -f $(pwd)/${script_name} &>/dev/null
+#!/bin/bash
+umask 077
 [[ ! -d /etc/adm-lite/slow/ ]] && mkdir /etc/adm-lite/slow
 ADM_slow="/etc/adm-lite/slow/dnsi" && [[ ! -d ${ADM_slow} ]] && mkdir ${ADM_slow}
 ADM_inst='/bin'
 # Key="$(cat < /etc/cghkey)" && _Key='/etc/cghkey'
 [[ -d /etc/ADMcgh ]] || mkdir /etc/ADMcgh
 [[ -d /etc/ADMcgh/bin ]] || mkdir /etc/ADMcgh/bin 
-[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp)
+source /bin/ejecutar/msg || exit 1
 #FELICIDADES, NUNCA DEJES DE APRENDER
 # _Key='/etc/cghkey'
 
@@ -18,121 +16,26 @@ rule2="-t nat -I PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 5300"
 rule1SEC="-I INPUT -p udp --dport 5400 -j ACCEPT"
 rule2SEC="-t nat -I PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 5400"
 
-call_key_fija () {
-
-echo -ne "\033[1m VERIFICAR SERVIDOR 1 \033[0m"
-
-  if wget --no-check-certificate -t3 -T3 -O ${ADM_slow}/server.key https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/server.key &>/dev/null ; then
-  chmod +x ${ADM_slow}/server.key
-  msg -verd "[OK]"    
-  else    
-  msg -verm "[FALHA]"
-  msg -bar3
-  msg -ama "NÃO FOI POSSÍVEL BAIXAR O CHAVE"
-  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
-  rm -f ${ADM_slow}/pidfile
-  exit 0
-  fi
-
-echo -ne "\033[1m VERIFICAR SERVIDOR 2 \033[0m"
-
-if wget --no-check-certificate -t3 -T3 -O ${ADM_slow}/server.pub https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/server.pub &>/dev/null ; then
-  chmod +x ${ADM_slow}/server.pub
-  msg -verd "[OK]"    
-  else    
-  msg -verm "[FALHA]"
-  msg -bar3
-  msg -ama "NÃO FOI POSSÍVEL BAIXAR O CHAVE"
-  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
-  rm -f ${ADM_slow}/pidfile
-  exit 0
-  fi
-
-}
-
-create_random_text_file () {
-msg -bar3
-print_center -verd "  NOTA IMPORTANTE !!! \n LEMBRE-SE DIGITAR \n CHAVE PUBLICA (.PUB )\n CHAVE PRIVADA ( .CHAVE ) \n AMBAS COMPATIBLES "
-msg -bar3
-while true; do
-    echo -e "\033[1mDIGITE SUA CHAVE .PUB EM FORMATO BASE64\033[0m"
-    read -p $'\033[1m'" CODE PUB :"$'\033[0m' _pub
-
-    # Comprobar si la entrada no está vacía
-    if [ -n "$_pub" ]; then
-        echo $_pub > ${ADM_slow}/server.pub
-        echo "CHAVE PÚBLICA SALVA EM ${ADM_slow}/server.pub"
-        break
-    else
-        echo $'\033[1m'"A ENTRADA NÃO PODE ESTAR VAZIA. POR FAVOR, TENTE DE NOVO."$'\033[0m'
+chaves_locais() (
+    set -eu
+    cd "$ADM_slow"
+    [[ -x "$ADM_inst/dns-server" ]] || exit 1
+    if [[ ! -f .gerada-local ]]; then
+        if [[ -e server.key || -e server.pub ]]; then
+            echo 'CHAVES ANTIGAS. FAÇA A ROTAÇÃO ANTES DE CONTINUAR.' >&2
+            exit 1
+        fi
+        tmp=$(mktemp -d)
+        trap 'rm -rf -- "$tmp"' EXIT
+        "$ADM_inst/dns-server" -gen-key -privkey-file "$tmp/server.key" -pubkey-file "$tmp/server.pub" >/dev/null
+        [[ -s "$tmp/server.key" && -s "$tmp/server.pub" ]]
+        chmod 600 "$tmp/server.key"
+        mv "$tmp/server.key" "$tmp/server.pub" .
+        touch .gerada-local
     fi
-done
-
-
-
-while true; do
-    echo -e "\033[1mDIGITE SUA CHAVE .CHAVE EM FORMATO .CHAVE\033[0m"
-    read -p $'\033[1m'" CODE CHAVE :"$'\033[0m' _key
-
-    # Comprobar si la entrada no está vacía
-    if [ -n "$_key" ]; then
-        echo $_key > ${ADM_slow}/server.key
-        echo "CHAVE PRIVADA SALVA EM ${ADM_slow}/server.key"
-        break
-    else
-        echo $'\033[1m'"A ENTRADA NÃO PODE ESTAR VAZIA. POR FAVOR, TENTE DE NOVO."$'\033[0m'
-    fi
-done
-}
-
-# Mostrar el menú
-show_menu() {
-while true; do
-clear&&clear
-tittle
-print_center -verd "  NOTA IMPORTANTE !!! \n A CHAVE FIXA PERMANECE A MESMA \n EXCETO O SERVIDOR DE NOMES\n A CHAVE PÚBLICA É MANTIDA MESMO APÓS A REINSTALAÇÃO "
-msg -bar3
-print_center -verm2 "  ESTA OPÇÃO NÃO SALDRA MAIS \n LEE DETENIDAMENTE ANTES DE SAIR!! "
-msg -bar3
-menu_func "USAR KEY FIJA ( ADMcgh )" "$(msg -ama "CARREGAR SEU PUB/CHAVE")" "$(msg -verd "GERAR CHAVE RAMDOM")" "$(msg -ama "USAR EXISTENTE")" "$(msg -verm "CANCELAR")"
-msg -bar3
-read -p $'\033[1m'"DIGITE SUA OPÇÃO: "$'\033[0m' OPTION
-
-        case $OPTION in
-            1)
-                call_key_fija
-				touch ${ADM_slow}/pidfile
-				ex_key='y'
-                break
-                ;;
-            2)
-                create_random_text_file
-				touch ${ADM_slow}/pidfile
-				ex_key='y'
-                break
-                ;;
-            3)
-                ${ADM_inst}/dns-server -gen-key -privkey-file ${ADM_slow}/server.key -pubkey-file ${ADM_slow}/server.pub &>/dev/null
-				touch ${ADM_slow}/pidfile
-				unset ex_key
-                break
-                ;;
-			4) 
-				[[ -e ${ADM_slow}/server.pub ]] && break || echo -e "\033[1m NÃO EXISTE CHAVE PUB \033[0m"
-				touch ${ADM_slow}/pidfile
-			;;
-			5) 
-				rm -f ${ADM_slow}/pidfile
-				exit 0
-				break
-			;;
-            *)
-                echo $'\033[1m'"OPÇÃO NÃO VÁLIDA. TENTE DE NOVO."$'\033[0m'
-                ;;
-        esac
-    done
-echo -e " $(msg -ama "KEY.PUB:") $(msg -verd "$(cat ${ADM_slow}/server.pub)")"
-}
+    [[ -s server.key && -s server.pub ]]
+    printf 'CHAVE PÚBLICA • %s\n' "$(cat server.pub)"
+)
 
 clear
 function chekKEY {
@@ -191,8 +94,7 @@ info(){
   fi  
   
   if [[ -e ${ADM_slow}/server.key ]]; then
-  local _key=$(cat ${ADM_slow}/server.key)
-  if [[ -z "$_key" ]]; then
+  if [[ ! -s "$ADM_slow/server.key" ]]; then
   nodata
   fi
   else
@@ -214,7 +116,7 @@ info(){
   print_center -verm2 "   AVISO !!!"
   print_center -ama " ESTE CHAVE APENAS É PARA CONEXÃO BACK \n GUARDELA POR SIM CREO UMA LLAVE RAMDOM "
   msg -bar3
-  print_center "${_key}"
+  print_center "CHAVE PRIVADA PROTEGIDA"
   msg -bar3
   read -p $'\033[1m'" ENTER PARA CONTINUAR"$'\033[0m'
   }    
@@ -286,61 +188,7 @@ info(){
   echo "$NS" > ${ADM_slow}/domain_ns
   echo -e " $(msg -ama "NAME SERVIDOR:") $(msg -verd "$NS")"
   msg -bar3
-  if [[ ! -e ${ADM_inst}/dns-server ]]; then    
-  msg -ama " BAIXANDO BINÁRIO...."
-  [[ $(uname -m 2> /dev/null) != x86_64 ]] && {
-  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/SlowDNS https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/aarch64/SlowDNS.bin &>/dev/null ; then
-  chmod +x /etc/ADMcgh/bin/SlowDNS
-  [[ -e ${ADM_inst}/dns-server ]] && rm -f ${ADM_inst}/dns-server
-  ln -s /etc/ADMcgh/bin/SlowDNS ${ADM_inst}/dns-server
-  msg -verd "[OK]"    
-  else    
-  msg -verm "[FALHA]"
-  msg -bar3
-  msg -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO"
-  msg -verm "INSTALAÇÃO CANCELADA"
-  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
-  exit 0    
-  fi
-  } || {   
-  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/SlowDNS https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/x86_64/SlowDNS.bin &>/dev/null ; then
-  chmod +x /etc/ADMcgh/bin/SlowDNS
-  [[ -e ${ADM_inst}/dns-server ]] && rm -f ${ADM_inst}/dns-server
-  ln -s /etc/ADMcgh/bin/SlowDNS ${ADM_inst}/dns-server 
-  msg -verd "[OK]"    
-  else    
-  msg -verm "[FALHA]"
-  msg -bar3    
-  msg -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO"
-  msg -verm "INSTALAÇÃO CANCELADA"
-  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
-  exit 0    
-  fi
-  }
-  msg -bar3      
-  fi
-  [[ -e ${ADM_slow}/pidfile ]] && {
-  [[ -e "${ADM_slow}/server.pub" ]] && pub=$(cat ${ADM_slow}/server.pub)
-  if [[ ! -z "$pub" ]]; then    
-  echo -ne "$(msg -ama " Usar clave existente [S/N]: ")"
-  read ex_key      
-  case $ex_key in    
-  s|S|y|Y) tput cuu1 && tput dl1    
-  echo -e " $(msg -ama "KEY.PUB:") $(msg -verd "$(cat ${ADM_slow}/server.pub)")";;
-  n|N) tput cuu1 && tput dl1
-  rm -rf ${ADM_slow}/server.key
-  rm -rf ${ADM_slow}/server.pub
-  ${ADM_inst}/dns-server -gen-key -privkey-file ${ADM_slow}/server.key -pubkey-file ${ADM_slow}/server.pub &>/dev/null    
-  echo -e " $(msg -ama "KEY.PUB:") $(msg -verd "$(cat ${ADM_slow}/server.pub)")";;    
-  *);;    
-  esac
-  else    
-  rm -rf ${ADM_slow}/server.key    
-  rm -rf ${ADM_slow}/server.pub    
-  ${ADM_inst}/dns-server -gen-key -privkey-file ${ADM_slow}/server.key -pubkey-file ${ADM_slow}/server.pub &>/dev/null
-  echo -e " $(msg -ama "KEY.PUB:") $(msg -verd "$(cat ${ADM_slow}/server.pub)")"
-  fi
-  } || show_menu
+  chaves_locais || return 1
   msg -bar3      
   if ! rule_exists filter "$rule1"; then
     iptables $rule1
@@ -431,59 +279,7 @@ ini_slow_new(){
   echo "$NS" > ${ADM_slow}/domain_ns
   echo -e " $(msg -ama "NAME SERVIDOR:") $(msg -verd "$NS")"
   msg -bar3
-  if [[ ! -e ${ADM_inst}/dns-server ]]; then    
-  msg -ama " BAIXANDO BINÁRIO...."
-  [[ $(uname -m 2> /dev/null) != x86_64 ]] && {
-  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/SlowDNS https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/aarch64/SlowDNS.bin &>/dev/null ; then
-  chmod +x /etc/ADMcgh/bin/SlowDNS
-  [[ -e ${ADM_inst}/dns-server ]] && rm -f ${ADM_inst}/dns-server
-  ln -s /etc/ADMcgh/bin/SlowDNS ${ADM_inst}/dns-server
-  msg -verd "[OK]"    
-  else    
-  msg -verm "[FALHA]"
-  msg -bar3
-  msg -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO"
-  msg -verm "INSTALAÇÃO CANCELADA"
-  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
-  exit 0    
-  fi
-  } || {   
-  if wget --no-check-certificate -t3 -T3 -O /etc/ADMcgh/bin/SlowDNS https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/x86_64/SlowDNS.bin &>/dev/null ; then
-  chmod +x /etc/ADMcgh/bin/SlowDNS
-  [[ -e ${ADM_inst}/dns-server ]] && rm -f ${ADM_inst}/dns-server
-  ln -s /etc/ADMcgh/bin/SlowDNS ${ADM_inst}/dns-server 
-  msg -verd "[OK]"    
-  else    
-  msg -verm "[FALHA]"
-  msg -bar3    
-  msg -ama "NÃO FOI POSSÍVEL BAIXAR O BINÁRIO"
-  msg -verm "INSTALAÇÃO CANCELADA"
-  read -p $'\033[1m'"ENTER PARA CONTINUAR"$'\033[0m'
-  exit 0    
-  fi
-  }
-  msg -bar3      
-  fi        
-  [[ -e "${ADM_slow}/server.pub" ]] && pub=$(cat ${ADM_slow}/server.pub)        
-  if [[ ! -z "$pub" ]]; then    
-  echo -ne "$(msg -ama " Usar clave existente [S/N]: ")"
-  read ex_key      
-  case $ex_key in    
-  s|S|y|Y) tput cuu1 && tput dl1    
-  echo -e " $(msg -ama "KEY.PUB:") $(msg -verd "$(cat ${ADM_slow}/server.pub)")";;    
-  n|N) tput cuu1 && tput dl1    
-  rm -rf ${ADM_slow}/server.key    
-  rm -rf ${ADM_slow}/server.pub    
-  ${ADM_inst}/dns-server -gen-key -privkey-file ${ADM_slow}/server.key -pubkey-file ${ADM_slow}/server.pub &>/dev/null    
-  echo -e " $(msg -ama "KE:") $(msg -verd "$(cat ${ADM_slow}/server.pub)")";;    
-  *);;    
-  esac
-  else    
-  rm -rf ${ADM_slow}/server.key    
-  rm -rf ${ADM_slow}/server.pub    
-  ${ADM_inst}/dns-server -gen-key -privkey-file ${ADM_slow}/server.key -pubkey-file ${ADM_slow}/server.pub &>/dev/null
-  echo -e " $(msg -ama "KEY.PUB:") $(msg -verd "$(cat ${ADM_slow}/server.pub)")"
-  fi      
+  chaves_locais || return 1
   msg -bar3      
   if ! rule_exists filter "$rule1SEC"; then
     iptables $rule1SEC
@@ -557,7 +353,8 @@ ini_slow_new(){
   print_center -verd "  REINICIANDO SLOWDNS "
   systemctl restart networking.service &>/dev/null
   systemctl restart network-online.service &>/dev/null
-  if screen -dmS slowdns ${ADM_inst}/dns-server -udp :5300 -privkey-file /root/server.key $NS 127.0.0.1:$PORT ;then
+  chaves_locais || return 1
+  if screen -dmS slowdns "$ADM_inst/dns-server" -udp :5300 -privkey-file "$ADM_slow/server.key" "$NS" "127.0.0.1:$PORT"; then
   msg -verd "        COM SUCESSO!!!"
   msg -bar3
   else    

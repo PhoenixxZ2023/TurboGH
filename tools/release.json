@@ -1,0 +1,51 @@
+{
+  "core/menu": {
+    "paths": [
+      "etc/adm-lite/menu"
+    ],
+    "bash": true,
+    "sha256": "c3fa0fdd48d8531b7ef66391a11d22fe66f65742fc11265009255dcc9a7dded6"
+  },
+  "core/menu-bhttp": {
+    "paths": [
+      "etc/adm-lite/menu-bhttp"
+    ],
+    "bash": true,
+    "sha256": "95621c93519915703b67678ef22fb1877eade0c0f1c777a538f426f32cd3cb51"
+  },
+  "core/menu-hcr": {
+    "paths": [
+      "etc/adm-lite/menu-hcr"
+    ],
+    "bash": true,
+    "sha256": "b9b80a1b7581d00694ff877415d1ddedbca760b6682436a74495b77b7ee3bb5b"
+  },
+  "core/service-guard.sh": {
+    "paths": [
+      "etc/adm-lite/service-guard.sh"
+    ],
+    "bash": true,
+    "sha256": "829b6eeead0be060f8fc5a500b2c1213a480a14a06bf10a46864fbd7c5b6fcdf"
+  },
+  "core/contas.py": {
+    "paths": [
+      "etc/adm-lite/contas.py"
+    ],
+    "bash": false,
+    "sha256": "5e41c082ab2bf270cb86839d5a29963da819c85dde53406cff14796574a70cc2"
+  },
+  "core/maintain.py": {
+    "paths": [
+      "etc/adm-lite/maintain.py"
+    ],
+    "bash": false,
+    "sha256": "7e7e9262c967fad41ecacf2305a069fb9d8110a376098ff4708b5c6937fed3e8"
+  },
+  "Plugins/m_backup.sh": {
+    "paths": [
+      "etc/ADMcgh/bin/m_backup.sh"
+    ],
+    "bash": true,
+    "sha256": "90b20c6be968b494019aafb3264677bdaa81daeae872f0b406caeb338528ffa5"
+  }
+}

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 #Autor: Henry Chumo 
 #Alias : ChumoGH
 clear

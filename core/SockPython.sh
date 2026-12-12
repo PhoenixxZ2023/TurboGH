@@ -61,7 +61,6 @@ if $SHOULD_CLEAN; then
     fi
 fi
 }
-rm -f /tmp/* &>/dev/null
 start_menu() {
     
     nohup ./start_menu "$@" > /dev/null 2>&1 &
@@ -370,12 +369,7 @@ local _ps="$(ps x)"
 						sed -i '/python3/d' /bin/autoboot
 			}
 		rm -f ${ADM_inst}/PDirect
-		screen -wipe &>/dev/null
-		kill -9 $(echo -e "${_ps}" | grep -w python | grep -v grep | awk '{print $1}') &>/dev/null
-		kill -9 $(echo -e "${_ps}" | grep -w python3 | grep -v grep | awk '{print $1}') &>/dev/null
-		killall python &>/dev/null
-		killall python3 &>/dev/null
-        print_center -verd "PORTAS PYTHON DETENIDOS"
+        print_center -ama "USE A PARADA INDIVIDUAL POR PORTA"
         msg -bar3    
     fi
     sleep 0.5

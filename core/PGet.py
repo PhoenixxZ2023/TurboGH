@@ -32,9 +32,9 @@ class Logger:
 
     def log(self, log):
         with Logger.logLock:
-            print log
+            print(log)
 
-		
+
 
 class PasswordSet:
     FILE_EXEMPLE = 'master=passwd123\n127.0.0.1:22=pwd321;321pawd\n1.23.45.67:443=pass123'
@@ -73,7 +73,7 @@ class PasswordSet:
 
         if not self.masterKey == key:
             if hasattr(self, 'map'):
-                if self.map.has_key(target):
+                if target in self.map:
                     valid = key in self.map[target]
         else:
             valid = True
@@ -141,7 +141,7 @@ class ClientRequest:
         count = 0
         socket = self.socket
 
-        b = socket.recv(1)
+        b = socket.recv(1).decode('latin-1')
 
         if not b:
             return None
@@ -151,7 +151,7 @@ class ClientRequest:
             line += b
 
             if b == '\r':
-                b = socket.recv(1)
+                b = socket.recv(1).decode('latin-1')
                 count += 1
 
                 if not b:
@@ -162,7 +162,7 @@ class ClientRequest:
                 if b == '\n':
                     break
 
-            b = socket.recv(1)
+            b = socket.recv(1).decode('latin-1')
 
             if not b:
                 break
@@ -189,7 +189,7 @@ class ClientRequest:
 
     def readFully(self, n):
         count = 0
-        data = ''
+        data = b''
 
         while count < n:
             packet = self.socket.recv(n - count)
@@ -199,6 +199,7 @@ class ClientRequest:
 
             count += len(packet)
             data += packet
+        return data
 
 
 
@@ -355,7 +356,7 @@ class AcceptClient(threading.Thread):
 
             if action is None:
                 self.log('client sends no action header', Logger.LOG_WARN)
-                self.socket.sendall('HTTP/1.1 400 NoActionHeader!\r\nServer: GetTunnelServer\r\n\r\n')
+                self.socket.sendall(('HTTP/1.1 400 NoActionHeader!\r\nServer: GetTunnelServer\r\n\r\n').encode('latin-1'))
                 return
 
             if action == AcceptClient.ACTION_CREATE:
@@ -365,14 +366,14 @@ class AcceptClient(threading.Thread):
                     passwd = self.getHeaderVal(head, AcceptClient.HEADER_PASS)
 
                     try:
-                        passwd = base64.b64decode(passwd)
+                        passwd = base64.b64decode(passwd).decode('utf-8')
                     except:
                         passwd = None
                         pass
 
                     if passwd is None or not self.passwdSet.isValidKey(passwd, target):
                         self.log('client sends wrong key', Logger.LOG_WARN)
-                        self.socket.sendall('HTTP/1.1 403 Forbidden\r\nServer: GetTunnelServer\r\n\r\n')
+                        self.socket.sendall(('HTTP/1.1 403 Forbidden\r\nServer: GetTunnelServer\r\n\r\n').encode('latin-1'))
                         return
 
                 if target is not None and self.isValidHostPort(target):
@@ -381,12 +382,12 @@ class AcceptClient(threading.Thread):
                     client = Client(id, self.socket, target)
                     client.onCloseFunction = self.server.removeClient
                     self.server.addClient(client)
-                    self.socket.sendall('HTTP/1.1 200 '+ AcceptClient.MSG_CONNECTION_CREATED + '\r\nServer: GetTunnelServer\r\nX-Id: ' + str(id) + '\r\nContent-Type: text/plain\r\nContent-Length: 0\r\nConnection: Keep-Alive\r\n\r\n')
+                    self.socket.sendall(('HTTP/1.1 200 '+ AcceptClient.MSG_CONNECTION_CREATED + '\r\nServer: GetTunnelServer\r\nX-Id: ' + str(id) + '\r\nContent-Type: text/plain\r\nContent-Length: 0\r\nConnection: Keep-Alive\r\n\r\n').encode('latin-1'))
                     self.log('connection created - ' + str(id), Logger.LOG_INFO)
                     needClose = False
                 else:
                     self.log('client sends no valid target', Logger.LOG_WARN)
-                    self.socket.sendall('HTTP/1.1 400 Target!\r\nServer: GetTunnelServer\r\n\r\n')
+                    self.socket.sendall(('HTTP/1.1 400 Target!\r\nServer: GetTunnelServer\r\n\r\n').encode('latin-1'))
 
             elif action == AcceptClient.ACTION_COMPLETE:
                 id = self.getHeaderVal(head, AcceptClient.HEADER_ID)
@@ -398,19 +399,19 @@ class AcceptClient(threading.Thread):
                         client.writeSocket = self.socket
 
                         self.log('connection completed - ' + str(id), Logger.LOG_INFO)
-                        self.socket.sendall('HTTP/1.1 200 ' + AcceptClient.MSG_CONNECTION_COMPLETED + '\r\nServer: GetTunnelServer\r\nConnection: Keep-Alive\r\n\r\n')
+                        self.socket.sendall(('HTTP/1.1 200 ' + AcceptClient.MSG_CONNECTION_COMPLETED + '\r\nServer: GetTunnelServer\r\nConnection: Keep-Alive\r\n\r\n').encode('latin-1'))
 
                         client.start()
                         needClose = False
                     else:
                         self.log('client try to complete non existing connection', Logger.LOG_WARN)
-                        self.socket.sendall('HTTP/1.1 400 CreateFirst!\r\nServer: GetTunnelServer\r\n\r\n')
+                        self.socket.sendall(('HTTP/1.1 400 CreateFirst!\r\nServer: GetTunnelServer\r\n\r\n').encode('latin-1'))
                 else:
                     self.log('client sends no id header', Logger.LOG_WARN)
-                    self.socket.sendall('HTTP/1.1 400 NoID!\r\nServer: GetTunnelServer\r\n\r\n')
+                    self.socket.sendall(('HTTP/1.1 400 NoID!\r\nServer: GetTunnelServer\r\n\r\n').encode('latin-1'))
             else:
                 self.log('client sends invalid action', Logger.LOG_WARN)
-                self.socket.sendall('HTTP/1.1 400 InvalidAction!\r\nServer: GetTunnelServer\r\n\r\n')
+                self.socket.sendall(('HTTP/1.1 400 InvalidAction!\r\nServer: GetTunnelServer\r\n\r\n').encode('latin-1'))
 
         except Exception as e:
             self.log('connection error - ' + str(type(e)) + ' - ' + str(e), Logger.LOG_ERROR)
@@ -445,7 +446,7 @@ class AcceptClient(threading.Thread):
         count = 0
         socket = self.socket
 
-        b = socket.recv(1)
+        b = socket.recv(1).decode('latin-1')
 
         if not b:
             return None
@@ -455,7 +456,7 @@ class AcceptClient(threading.Thread):
             line += b
 
             if b == '\r':
-                b = socket.recv(1)
+                b = socket.recv(1).decode('latin-1')
                 count += 1
 
                 if not b:
@@ -466,7 +467,7 @@ class AcceptClient(threading.Thread):
                 if b == '\n':
                     break
 
-            b = socket.recv(1)
+            b = socket.recv(1).decode('latin-1')
 
             if not b:
                 break
@@ -612,11 +613,11 @@ class Server(threading.Thread):
 
 
 def print_usage():
-    print '\nUsage  : python get.py -b listening -p pass'
-    print 'Ex.    : python get.py -b 0.0.0.0:80 -p pass123'
-    print '       : python get.py -b 0.0.0.0:80 -p passFile.pwd\n'
-    print '___Password file ex.:___'
-    print PasswordSet.FILE_EXEMPLE
+    print('\nUsage  : python get.py -b listening -p pass')
+    print('Ex.    : python get.py -b 0.0.0.0:80 -p pass123')
+    print('       : python get.py -b 0.0.0.0:80 -p passFile.pwd\n')
+    print('___Password file ex.:___')
+    print(PasswordSet.FILE_EXEMPLE)
 
 def parse_args(argv):
     global CONFIG_LISTENING
@@ -637,8 +638,8 @@ def parse_args(argv):
             CONFIG_PASS = arg
 
 def main():
-    print '\n-->GetTunnelPy - Server v.' + '25/06/2017' + '\n'
-    print '-->Listening: ' + CONFIG_LISTENING
+    print('\n-->GetTunnelPy - Server v.' + '25/06/2017' + '\n')
+    print('-->Listening: ' + CONFIG_LISTENING)
 
     pwdSet = None
 
@@ -649,21 +650,21 @@ def main():
             try:
                 isValidFile = pwdSet.parseFile(CONFIG_PASS)
             except IOError as e:
-                print '--#Error reading file: ' + str(type(e)) + ' - ' + str(e)
+                print('--#Error reading file: ' + str(type(e)) + ' - ' + str(e))
                 sys.exit()
 
             if not isValidFile:
-                print '--#Error on parsing file!\n'
+                print('--#Error on parsing file!\n')
                 print_usage()
                 return
 
-            print '-->Pass file: ' + CONFIG_PASS + '\n'
+            print('-->Pass file: ' + CONFIG_PASS + '\n')
         else:
             if (len(CONFIG_PASS) > 0):
-                print '-->Pass     : yes\n'
+                print('-->Pass     : yes\n')
                 pwdSet = PasswordSet(CONFIG_PASS)
             else:
-                print '-->Pass     : no\n'
+                print('-->Pass     : no\n')
 
     server = Server(CONFIG_LISTENING)
     server.passwdSet = pwdSet
@@ -673,7 +674,7 @@ def main():
         try:
             time.sleep(2)
         except KeyboardInterrupt:
-            print '<-> Stopping server...'
+            print('<-> Stopping server...')
             server.running = False
             break
 

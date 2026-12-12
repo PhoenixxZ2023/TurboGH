@@ -1,12 +1,12 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import sys
-import httplib
-from SocketServer import ThreadingMixIn
-from BaseHTTPServer import HTTPServer, BaseHTTPRequestHandler
+import http.client
+from socketserver import ThreadingMixIn
+from http.server import HTTPServer, BaseHTTPRequestHandler
 from threading import Lock, Timer
-from cStringIO import StringIO
-from urlparse import urlsplit
+from io import BytesIO
+from urllib.parse import urlsplit
 import socket
 import select
 import gzip
@@ -26,10 +26,10 @@ class ThreadingHTTPServer(ThreadingMixIn, HTTPServer):
 
     def handle_error(self, request, client_address):
         
-        print >>sys.stderr, '-'*40
-        print >>sys.stderr, 'Exception happened during processing of request from', client_address
+        print('-'*40, file=sys.stderr)
+        print('Exception happened during processing of request from', client_address, file=sys.stderr)
         traceback.print_exc()
-        print >>sys.stderr, '-'*40
+        print('-'*40, file=sys.stderr)
         
      
 class ThreadingHTTPServer6(ThreadingHTTPServer):
@@ -145,7 +145,7 @@ class SimpleHTTPProxyHandler(BaseHTTPRequestHandler):
             self.modify_via_header(res.headers)
 
         self.send_response(res.status, res.reason)
-        for k, v in res.headers.items():
+        for k, v in list(res.headers.items()):
             if k == 'set-cookie':
                 
                 for value in self.split_set_cookie_header(v):
@@ -178,7 +178,7 @@ class SimpleHTTPProxyHandler(BaseHTTPRequestHandler):
                     raise
                 try:
                     res = conn.getresponse(buffering=True)
-                except httplib.BadStatusLine as e:
+                except http.client.BadStatusLine as e:
                     if e.line == "''":
                         
                         self.close_origin(origin)
@@ -204,9 +204,9 @@ class SimpleHTTPProxyHandler(BaseHTTPRequestHandler):
         if not conn:
             scheme, netloc = origin
             if scheme == 'https':
-                conn = httplib.HTTPSConnection(netloc)
+                conn = http.client.HTTPSConnection(netloc)
             else:
-                conn = httplib.HTTPConnection(netloc)
+                conn = http.client.HTTPConnection(netloc)
             self.reset_timer(origin)
             self.conn_table[origin]['connection'] = conn
         return conn
@@ -254,7 +254,7 @@ class SimpleHTTPProxyHandler(BaseHTTPRequestHandler):
 
     def decode_content_body(self, data, content_encoding):
         if content_encoding in ('gzip', 'x-gzip'):
-            io = StringIO(data)
+            io = BytesIO(data)
             with gzip.GzipFile(fileobj=io) as f:
                 body = f.read()
         elif content_encoding == 'deflate':
@@ -267,7 +267,7 @@ class SimpleHTTPProxyHandler(BaseHTTPRequestHandler):
 
     def encode_content_body(self, body, content_encoding):
         if content_encoding in ('gzip', 'x-gzip'):
-            io = StringIO()
+            io = BytesIO()
             with gzip.GzipFile(fileobj=io, mode='wb') as f:
                 f.write(body)
             data = io.getvalue()
@@ -309,7 +309,7 @@ def test(HandlerClass=SimpleHTTPProxyHandler, ServerClass=ThreadingHTTPServer, p
     httpd = ServerClass(server_address, HandlerClass)
 
     sa = httpd.socket.getsockname()
-    print "Serving HTTP on", sa[0], "port", sa[1], "..."
+    print("Serving HTTP on", sa[0], "port", sa[1], "...")
     httpd.serve_forever()
 
 

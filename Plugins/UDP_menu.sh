@@ -1,5 +1,15 @@
+#!/bin/bash
+json_hysteria() (
+    set -eu
+    umask 077
+    out=/etc/adm-lite/HYSTERIA/config.json
+    tmp=$(mktemp "$out.XXXXXXXX")
+    trap 'rm -f -- "$tmp"' EXIT
+    jq -e --arg valor "$3" "$2" "$1" > "$tmp"
+    jq -e 'type=="object" and (.listen|type=="string") and (.obfs|type=="string")' "$tmp" >/dev/null
+    mv -f -- "$tmp" "$out"
+)
 #By @ChumoGH|Plus
-rm -rf /tmp/* &>/dev/null
 #script_name=$(basename "$0")
 #rm -f $(pwd)/${script_name}
 clear&&clear
@@ -563,15 +573,7 @@ if wget -O /bin/hysteria https://github.com/apernet/hysteria/releases/download/v
 		rm -f /bin/hysteria
 fi
 sleep 4s && del 1
-msg -nama '     BAIXANDO MOTOR JSON . . . . '
-if wget -O /etc/adm-lite/HYSTERIA/config.json https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/config.json &>/dev/null ; then
-		chmod +x /etc/adm-lite/HYSTERIA/config.json
-		sed -i "s/setobfs/${OBFS}/" /etc/adm-lite/HYSTERIA/config.json
-		msg -verd ' OK'
-	else
-		msg -verm2 ' FALHA '
-		rm -rf /etc/adm-lite/HYSTERIA/config.json
-fi
+json_hysteria /etc/ADMcgh/bin/config.json '.obfs=$valor' "$OBFS" || return 1
 sleep 4s && del 1
 msg -nama '     COMPILANDO GOLANG AUTHSSH '
 #if wget -O /bin/authSSH https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/Plugins/authSSH &>/dev/null ; then
@@ -633,7 +635,7 @@ msg -bar3
 cat /etc/adm-lite/HYSTERIA/data
 msg -bar3
 unset op
-[[ $(cat /etc/adm-lite/HYSTERIA/config.json | grep -w '//"alpn"') ]] && _ap='\033[0;31mOFF' || _ap='\033[0;32mON'
+jq -e 'has("alpn")' /etc/adm-lite/HYSTERIA/config.json >/dev/null && _ap=ON || _ap=OFF
 menu_func "ALTERAR PORTA" "CAMBIAR OBFS" "ALPN (http injector)  \033[0;32m[ ${_ap}\033[0;32m ]" "REINICIAR SERVICIO" "\033[0;31mREMOVER SERVICIO"
 msg -bar3
   selecy=$(selection_fun 5)  
@@ -648,7 +650,8 @@ read -p $'\033[1m'" PORTA : "$'\033[0m' _col
 _PA=$(cat /etc/adm-lite/HYSTERIA/config.json |jq -r .listen |sed -e 's/[^0-9]//ig')
   #sed -i "s%/bin/false%filemancgh%g" /etc/adm-lite/HYSTERIA/config.json
 [[ ${_col} ]] && { 
-sed -i "s/${_PA}/${_col}/" /etc/adm-lite/HYSTERIA/config.json 
+[[ $_col =~ ^[1-9][0-9]{0,4}$ && $_col -le 65535 ]] || return 1
+json_hysteria /etc/adm-lite/HYSTERIA/config.json '.listen=$valor' ":$_col" || return 1
 sed -i "s/${_PA}/${_col}/" /etc/adm-lite/HYSTERIA/data
 systemctl restart hysteria &>/dev/null
 }
@@ -662,20 +665,14 @@ read -p $'\033[1m'" OBFS : "$'\033[0m' _col
 _obfs=$(cat /etc/adm-lite/HYSTERIA/config.json |jq -r .obfs)
   #sed -i "s%/bin/false%filemancgh%g" /etc/adm-lite/HYSTERIA/config.json
 [[ ${_col} ]] && { 
-sed -i "s/${_obfs}/${_col}/" /etc/adm-lite/HYSTERIA/config.json 
+json_hysteria /etc/adm-lite/HYSTERIA/config.json '.obfs=$valor' "$_col" || return 1
 sed -i "s/${_obfs}/${_col}/" /etc/adm-lite/HYSTERIA/data
 systemctl restart hysteria &>/dev/null
 }
 ;;
 3)
 clear&&clear
-[[ $(cat /etc/adm-lite/HYSTERIA/config.json | grep -w '//"alpn"') ]] && { 
-sed -i '12d' /etc/adm-lite/HYSTERIA/config.json 
-sed -i '12i\        "alpn": "h3",' /etc/adm-lite/HYSTERIA/config.json 
-} || {
-sed -i '12d' /etc/adm-lite/HYSTERIA/config.json 
-sed -i '12i\        //"alpn": "h3",' /etc/adm-lite/HYSTERIA/config.json 
-}
+json_hysteria /etc/adm-lite/HYSTERIA/config.json 'if has("alpn") then del(.alpn) else .alpn="h3" end' "" || return 1
 systemctl restart hysteria &>/dev/null
 ;;
 4)
