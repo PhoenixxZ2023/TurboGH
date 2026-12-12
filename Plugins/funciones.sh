@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/msg-bar/msg)
+[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/msg)
 
 cd $HOME
 selection_fun () {
@@ -8,7 +8,7 @@ local selection="null"
 local range
 for((i=0; i<=$1; i++)); do range[$i]="$i "; done
 while [[ ! $(echo ${range[*]}|grep -w "$selection") ]]; do
-echo -ne "\033[1;37m Opcion: " >&2
+echo -ne "\033[1;37m OPÇÃO: \033[0m" >&2
 read selection
 tput cuu1 >&2 && tput dl1 >&2
 done
@@ -83,7 +83,7 @@ pid=$!
 while [[ -d /proc/$pid ]]; do
 	for i in "${bar[@]}"; do
 		echo -ne "\r $in"
-		echo -ne "ESPERE $en $in \033[1;31m$i"
+		echo -ne "\033[1mESPERE $en $in \033[1;31m$i\033[0m"
 		echo -ne " $en"
 		sleep 0.2
 	done
@@ -200,9 +200,9 @@ function aguarde() {
 		done
 		tput cnorm
 	}
-	echo -ne "  \033[1;37mINSTALANDO \033[1;32mNAMI \033[1;37m& \033[1;32mBROOK JOKER\033[1;32m.\033[1;33m.\033[1;31m. \033[1;33m"
+	echo -ne "  \033[1;37mINSTALANDO \033[1;32mNAMI \033[1;37m& \033[1;32mBROOK JOKER\033[1;32m.\033[1;33m.\033[1;31m. \033[1;33m\033[0m"
 	helice
-	echo -e "\e[1DDONE"
+	echo -e "\033[1m\e[1DCONCLUÍDO\033[0m"
 }
 
 brook_fun () {
@@ -213,9 +213,9 @@ install
 [[ -e /data/cert.key && -e /data/cert.crt ]] || {
 unset x
 [[ -d /data ]] && rm -rf /data
-echo -e " CREAREMOS EL CERTIFICADO BETA EN /data" 
-read -p " PRESIONA ENTER PARA CONTINUAR O Cntrol + X para salir" 
-source <(curl -sSL https://www.dropbox.com/s/839d3q8kh72ujr0/certificadossl.sh)
+echo -e " O CERTIFICADO BETA SERÁ CRIADO EM /data"
+read -p $'\033[1m'" PRESSIONE ENTER PARA CONTINUAR OU CNTROL + X PARA SAIR"$'\033[0m'
+source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/certificadossl.sh)
 }
 msg -bar
 ip4=`curl -s -4 ipip.ooo`
@@ -225,29 +225,29 @@ NC='\033[0m'
 lang=""
 restartsh=""
 echo 
-read -p "$(echo -e "\033[1;34m INGRESA TU DOMINIO ( ejemplo.com ) :")" domain
+read -p "$(echo -e "\033[1;34m DIGITE SEU DOMÍNIO ( ejemplo.com ) :")" domain
 tput cuu1 >&2 && tput dl1 >&2
 [[ -z $domain ]] && domain=$(wget -qO- ifconfig.me)
-read -p "$(echo -e "\033[1;34m INGRESA PUERTO DEL SERVICIO ( 9999 ) :")" puerto
+read -p "$(echo -e "\033[1;34m DIGITE PORTA DO SERVIÇO ( 9999 ) :")" puerto
 tput cuu1 >&2 && tput dl1 >&2
-read -p "$(echo -e "\033[1;34m INGRESA CLAVE O PASSWD ( tuclave ) :")" password
+read -p "$(echo -e "\033[1;34m DIGITE CHAVE OU SENHA ( TUCLAVE ) :")" password
 tput cuu1 >&2 && tput dl1 >&2
-read -p "$(echo -e "\033[1;34m INGRESA TU HOST SNI ( whatsapp.net ) :")" sni
+read -p "$(echo -e "\033[1;34m DIGITE SEU HOST SNI ( whatsapp.net ) :")" sni
 tput cuu1 >&2 && tput dl1 >&2
 fun_hb () {
-echo -e " -> INICIANDO CONFIGURACION " | pv -qL 40
+echo -e "\033[1m -> INICIANDO CONFIGURAÇÃO \033[0m" | pv -qL 40
 msg -bar
-echo -e " -> DOMINIO : $domain" 
-echo -e " -> PUERTO : $puerto" 
-echo -e " -> CONTRASEÃA : $password" 
-echo -e " -> HOST/SNI : $sni" 
-echo -ne " HABILITANDO CONFIGURACION DEL WSS BROOK" 
+echo -e "\033[1m -> DOMÍNIO : $domain\033[0m"
+echo -e "\033[1m -> PORTA : $puerto\033[0m"
+echo -e "\033[1m -> SENHAA : $password\033[0m"
+echo -e "\033[1m -> HOST/SNI : $sni\033[0m"
+echo -ne "\033[1m HABILITANDO CONFIGURAÇÃO DO WSS BROOK\033[0m"
 }
 
-echo -e "\033[0;35m [\033[0;36m1\033[0;35m]\033[0;31mâ® ${cor[3]} I want to run brook server   "
-echo -e "\033[0;35m [\033[0;36m2\033[0;35m]\033[0;31mâ® ${cor[3]} I want to run brook wsserver "
-echo -e "\033[0;35m [\033[0;36m3\033[0;35m]\033[0;31mâ® ${cor[3]} I want to run brook wssserver"
-echo -e "\033[0;35m [\033[0;36m4\033[0;35m]\033[0;31mâ® ${cor[3]} I want to run brook socks5 "
+echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;31mÂ® ${cor[3]} EXECUTAR SERVIDOR BROOK   \033[0m"
+echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;31mÂ® ${cor[3]} EXECUTAR BROOK WSSERVER \033[0m"
+echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;31mÂ® ${cor[3]} EXECUTAR BROOK WSSSERVER\033[0m"
+echo -e "\033[1;35m [\033[1;36m4\033[1;35m]\033[1;31mÂ® ${cor[3]} EXECUTAR BROOK socks5 \033[0m"
 msg -bar #echo -e "$barra"
 selection=$(selection_fun 4)
 case ${selection} in
@@ -278,7 +278,7 @@ echo -e "$PC"">>> brook link -s [$ip6]:$puerto -p '$password'""$NC"
 brook link -s [$ip6]:$puerto -p "$password"
 fi
 
-read -p " Enter";;
+read -p $'\033[1m'" ENTER"$'\033[0m';;
 2)
 fun_hb
 echo
@@ -303,7 +303,7 @@ echo -e "$PC"">>> brook link -s [$ip6]:$puerto -p '$password'""$NC"
 brook link -s ws://[$ip6]:$puerto -p "$password" --cert /data/cert.crt --certkey /data/cert.key && loll="ok" || loll=''
 fi
 echo;
-read -p " Enter";;
+read -p $'\033[1m'" ENTER"$'\033[0m';;
 3)
 fun_hb
 [[ `brook -v | awk '{print $3}'` -le 20210701 ]] && {
@@ -314,7 +314,7 @@ joker brook wssserver --domain $domain --password "$password" --cert /data/cert.
 echo -e "$PC"">>> joker brook wssserver --domainaddress $domain:${puerto} --password '$password'""$NC"
 joker brook wssserver --domainaddress $domain:${puerto} --password "$password" --cert /data/cert.crt --certkey /data/cert.key && loll="ok" || loll=''
 } 
-[[ $loll = "ok" ]] && echo -e "DONE" || echo -e "FAIL"
+[[ $loll = "ok" ]] && echo -e "\033[1mCONCLUÍDO\033[0m" || echo -e "\033[1mFALHA\033[0m"
 
 echo
 echo -e "$PC"">>> joker list""$NC"
@@ -332,13 +332,13 @@ brook link --server wss://$sni:${puerto} -p "$password" -u "@ChumoGH" --address 
 echo
 msg -bar
 
-read -p " Enter";;
+read -p $'\033[1m'" ENTER"$'\033[0m';;
 4)
 fun_hb
-read -p " Enter";;
+read -p $'\033[1m'" ENTER"$'\033[0m';;
 esac
 
-read -p "  COPIA TU CONFIG WSS"
+read -p $'\033[1m'"  CÓPIA SEU CONFIG WSS"$'\033[0m'
 }
 
 
@@ -478,17 +478,17 @@ menu () {
 [[ -e /etc/bash.bashrc-bakup ]] && _autorun="\033[0;31m [\033[0;32mON\033[0;31m] " || _autorun="\033[0;31m [OFF]"
 _ports
 msg -bar2
-echo -e "\033[0;35m [\033[0;36m1\033[0;35m]\033[0;31m â®${cor[3]} ADMINISTRAR USUARIOS                  "
-echo -e "\033[0;35m [\033[0;36m2\033[0;35m]\033[0;31m â®${cor[3]} HERRAMIENTAS (\033[0;34mBad/VPN$_badvpn${cor[3]}) (\033[0;34mTCP-SPEED$_tcpspeed${cor[3]})    "
-echo -e "\033[0;35m [\033[0;36m3\033[0;35m]\033[0;31m â®\033[0;33m [!]${cor[3]} OPTIMIZAR VPS                     "
-echo -e "\033[0;35m [\033[0;36m4\033[0;35m]\033[0;31m â®\033[0;33m [!]\033[0;31m DESINSTALAR SCRIPT                "
-echo -e "\033[0;35m [\033[0;36m6\033[0;35m]\033[0;31m â®${cor[3]} Cont/Limit DE USUARIOS $VERIFICAR_PID              \033[1;31m â"
-echo -e "\033[0;35m [\033[0;36m7\033[0;35m]\033[0;31m â® \e[3;32mHERRAMIENTAS BETA\e[0m \033[0;33m (#EXPERIMENTAL)    "
-echo -e "\033[0;35m [\033[0;36m8\033[0;35m]\033[0;31m â®${cor[3]} AUTOINICIAR SCRIPT $_autorun             "
-echo -e "\033[0;35m [\033[0;36m9\033[0;35m]\033[0;31m â®${cor[3]} INSTALADOR DE PROTOCOLOS              "
+echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;31m Â®${cor[3]} ADMINISTRAR USUÁRIOS                  \033[0m"
+echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;31m Â®${cor[3]} FERRAMENTAS (\033[1;34mBAD/VPN$_badvpn${cor[3]}) (\033[1;34mTCP-VELOCIDADE$_tcpspeed${cor[3]})    \033[0m"
+echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;31m Â®\033[1;33m [!]${cor[3]} OTIMIZAR VPS                     \033[0m"
+echo -e "\033[1;35m [\033[1;36m4\033[1;35m]\033[1;31m Â®\033[1;33m [!]\033[1;31m DESINSTALAR SCRIPT                \033[0m"
+echo -e "\033[1;35m [\033[1;36m6\033[1;35m]\033[1;31m Â®${cor[3]} CONT/LIMIT DE USUÁRIOS $VERIFICAR_PID              \033[1;31m Â\033[0m"
+echo -e "\033[1;35m [\033[1;36m7\033[1;35m]\033[1;31m Â® \e[3;32mFERRAMENTAS BETA\e[0m \033[1;33m (#EXPERIMENTAL)    \033[0m"
+echo -e "\033[1;35m [\033[1;36m8\033[1;35m]\033[1;31m Â®${cor[3]} INICIAR SCRIPT AUTOMATICAMENTE $_autorun             \033[0m"
+echo -e "\033[1;35m [\033[1;36m9\033[1;35m]\033[1;31m Â®${cor[3]} INSTALADOR DE PROTOCOLOS              \033[0m"
 msg -bar2
-echo -e "\033[0;35m [\033[0;36m10\033[0;35m]\033[0;31m â®\033[0;33m [!] \033[1;32mACTUALIZAR${cor[3]} |\033[0;35m [\033[0;36m0\033[0;35m]\033[0;31m â® $(msg -bra "\033[1;41m[ Salir ]\e[0m")"
-echo -ne "\033[1;31m â°âââââââ£ OPCION :" && read -p "" opt
+echo -e "\033[1;35m [\033[1;36m10\033[1;35m]\033[1;31m â®\033[1;33m [!] \033[1;32mACTUALIZAR${cor[3]} |\033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m â® $(msg -bra "\033[1;41m[ SAIR ]\e[0m")"
+echo -ne "\033[1;31m Â°ÂÂÂÂÂÂÂ£ OPÇÃO :\033[0m" && read -p "" opt
 
 }
 

@@ -12,7 +12,7 @@ USE_REQUESTS = False
 try:
     import requests
     USE_REQUESTS = True
-except ImportError:
+except ImportERRO:
     import urllib.request as urllib
 
 try:
@@ -21,7 +21,7 @@ try:
     from rich.prompt import Prompt
     USE_RICH = True
     console = Console()
-except ImportError:
+except ImportERRO:
     # Colores básicos con ANSI
     class FakeConsole:
         def print(self, text, style=None):
@@ -54,24 +54,24 @@ banner = """
    ██║   ╚██████╔╝╚██████╔╝███████╗██║ ╚═╝ ██║██║  ██║███████║   ██║   ███████╗██║     
    ╚═╝    ╚═════╝  ╚═════╝ ╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝   ╚═╝   ╚══════╝╚═╝     
 \033[0m
-=============== ToolMaster Modernizado ===============
-============== by @ChumoGH | chumogh.xyz ==============
+=============== TOOLMASTER ===============
+============== POR @CHUMOGH | https://github.com/PhoenixxZ2023/TurboGH ==============
 """
 
 # ================= Opciones =================
 tools = {
-    "1": ("DNS Lookup", "dnslookup"),
-    "2": ("Whois Lookup", "whois"),
-    "3": ("Reverse IP Lookup", "reverseiplookup"),
-    "4": ("GeoIP Lookup", "geoip"),
-    "5": ("Subnet Lookup", "subnetcalc"),
-    "6": ("Port Scanner", "nmap"),
-    "7": ("Extract Links", "pagelinks"),
-    "8": ("Zone Transfer", "zonetransfer"),
-    "9": ("HTTP Header", "httpheaders"),
-    "10": ("Host Finder", "hostsearch"),
-    "11": ("Info", None),
-    "0": ("Salir", None),
+    "1": ("CONSULTA DNS", "dnslookup"),
+    "2": ("CONSULTA WHOIS", "whois"),
+    "3": ("CONSULTA REVERSA DE IP", "reverseiplookup"),
+    "4": ("LOCALIZAÇÃO DO IP", "geoip"),
+    "5": ("SUB-REDE", "subnetcalc"),
+    "6": ("VERIFICAÇÃO DE PORTAS", "nmap"),
+    "7": ("EXTRAIR LINKS", "pagelinks"),
+    "8": ("TRANSFERÊNCIA DE ZONA", "zonetransfer"),
+    "9": ("CABEÇALHOS HTTP", "httpheaders"),
+    "10": ("BUSCAR HOST", "hostsearch"),
+    "11": ("INFORMAÇÕES", None),
+    "0": ("SAIR", None),
 }
 
 API_URL = "http://api.hackertarget.com/"
@@ -79,16 +79,16 @@ API_URL = "http://api.hackertarget.com/"
 # ================= Menú =================
 def menu():
     if USE_RICH:
-        table = Table(title="Menú de Opciones", show_header=True, header_style="bold cyan")
+        table = Table(title="MENU DE OPÇÕES", show_header=True, header_style="bold cyan")
         table.add_column("Nº", justify="center", style="bold yellow")
-        table.add_column("Herramienta", justify="left", style="bold green")
+        table.add_column("FERRAMENTA", justify="left", style="bold green")
         for k, v in tools.items():
             table.add_row(k, v[0])
         console.print(table)
     else:
-        print("\n===== Menú de Opciones =====")
+        print("\n\033[1m===== MENU DE OPÇÕES =====\033[0m")
         for k, v in tools.items():
-            print(f" {k}) {v[0]}")
+            print(f"\033[1m {k}) {v[0]}\033[0m")
 
 # ================= API Query =================
 def consulta_api(endpoint, target):
@@ -99,19 +99,19 @@ def consulta_api(endpoint, target):
         if USE_REQUESTS:
             r = requests.get(url, timeout=10)
             if r.status_code == 200:
-                console.rule(" Resultado ")
+                console.rule(" RESULTADO ")
                 console.print(r.text)
-                console.rule(" Fin del resultado ")
+                console.rule(" FIM DO RESULTADO ")
             else:
-                console.print(f"[ERROR {r.status_code}] No se pudo completar la consulta")
+                console.print(f"[ERROR {r.status_code}] NÃO FOI POSSÍVEL CONCLUIR A CONSULTA")
         else:
             with urllib.urlopen(url) as response:
                 data = response.read().decode()
-                console.rule(" Resultado ")
+                console.rule(" RESULTADO ")
                 console.print(data)
-                console.rule(" Fin del resultado ")
+                console.rule(" FIM DO RESULTADO ")
     except Exception as e:
-        console.print(f"[x] Error: {e}")
+        console.print(f"[x] ERRO: {e}")
 
 # ================= Lógica principal =================
 def main():
@@ -120,21 +120,21 @@ def main():
     while True:
         menu()
         if USE_RICH:
-            choice = Prompt.ask("[cyan]Elige una opción[/cyan]", choices=list(tools.keys()))
+            choice = Prompt.ask("[bold cyan]ESCOLHA UMA OPÇÃO[/bold cyan]", choices=list(tools.keys()))
         else:
-            choice = input("Elige una opción: ").strip()
+            choice = input("ESCOLHA UMA OPÇÃO: ").strip()
             if choice not in tools:
-                print("Opción inválida")
+                print("OPÇÃO INVÁLIDA")
                 continue
 
         if choice == "0":
-            console.print("Saliendo... ¡Hasta pronto!")
+            console.print("SAINDO... ATÉ LOGO!")
             sys.exit(0)
         elif choice == "11":
-            slowprint("ToolMaster Modernizado por @ChumoGH", 0.05)
-            slowprint("Website: chumogh.xyz", 0.05)
+            slowprint("TOOLMASTER POR @CHUMOGH", 0.05)
+            slowprint("PROJETO: https://github.com/PhoenixxZ2023/TurboGH", 0.05)
         else:
-            target = input(f"Ingrese dominio/IP para {tools[choice][0]}: ").strip()
+            target = input(f"DIGITE O DOMÍNIO/IP PARA {tools[choice][0]}: ").strip()
             consulta_api(tools[choice][1], target)
         print("\n------------------------------------------\n")
 

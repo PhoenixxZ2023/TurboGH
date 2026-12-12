@@ -9,7 +9,7 @@ elif [[ -s /etc/ADMcgh/bin/styles.cpp ]]; then
 elif [[ -s /etc/adm-lite/styles.cpp ]]; then
     source /etc/adm-lite/styles.cpp
 else
-    source <(curl -sSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp 2>/dev/null) 2>/dev/null || true
+    source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp 2>/dev/null) 2>/dev/null || true
 fi
 
 # Fallback definitions
@@ -34,7 +34,7 @@ tittle() {
     local vl=""
     [[ -f /etc/adm-lite/v-local.log ]] && vl="$(cat /etc/adm-lite/v-local.log 2>/dev/null)"
     [[ -z "$vl" && -f /etc/ADMcgh/v-local.log ]] && vl="$(cat /etc/ADMcgh/v-local.log 2>/dev/null)"
-    echo -e "\033[1;44;44m   \033[1;33m=====>>►► 🐲 ChumoGH 💥 Plus 🐲 ◄◄<<=====\033[0m \033[0;33m[${vl:-V4}]"
+    echo -e "\033[1;44;44m   \033[1;33m=====>>►► 🐲 TURBOGH 💥 VPS 🐲 ◄◄<<=====\033[0m \033[1;33m[${vl:-V4}]"
     msg -bar3
 }
 
@@ -66,9 +66,9 @@ removeonline(){
 i=1
     [[ -d /var/www/html ]] && [[ -e /var/www/html/$arquivo_move ]] && rm -rf /var/www/html/$arquivo_move > /dev/null 2>&1
     [[ -e /var/www/$arquivo_move ]] && rm -rf /var/www/$arquivo_move > /dev/null 2>&1
-    print_center -verd "${cor[5]}Extraxion Exitosa Exitosa"
+    print_center -verd "${cor[5]}EXTRAXION BEM-SUCEDIDA BEM-SUCEDIDA"
     msg -bar3
-	print_center -verd "SUBIENDO"
+	print_center -verd "ENVIANDO"
 	subironline
 }   
 subironline(){
@@ -88,44 +88,44 @@ fun_ip
 msg -bar3
 print_center -verd "PARA RESTAURAR USA \n\n http://$IP:${portFTP}/$arquivo_move\n\n"
 msg -bar3
-print_center -verm2 "PARA VISUALIZAR EN LA WEB \n\n http://$IP:${portFTP}/$arquivo_move.html\n\n"
+print_center -verm2 "PARA VISUALIZAR NA WEB \n\n http://$IP:${portFTP}/$arquivo_move.html\n\n"
 msg -bar3
-print_center -verd "${cor[5]}Carga Exitosa!"
+print_center -verd "${cor[5]}CARREGAMENTO BEM-SUCEDIDA!"
 msg -bar3
-read -p "PRESIONE ENTER PARA RETORNAR"
+read -p $'\033[1m'"PRESSIONE ENTER PARA RETORNAR"$'\033[0m'
 }
 tittle
-print_center -verm2 'ADVERTENCIA!!!\n RECUERDA QUE EL BACKUP DEBE SER ALMACENADO \n FUERA DEL VPS PARA EVITAR PERDIDAS \n UNA VEZ RESTAURADO EL SERVIDOR RECUPERA EL \n FICHERO, SEA ONLINE O LOCAL !'
+print_center -verm2 'AVISO!!!\n LEMBRE-SE QUE O BACKUP DEVE SER ALMACENADO \n FORA DO VPS PARA EVITAR PERDIDAS \n UMA VEZ RESTAURADO O SERVIDOR RECUPERA O \n ARQUIVO, SEJA ONLINE OU LOCAL !'
 msg -bar3
-echo -e "\033[0;35m [${cor[2]:-\033[0;32m}01\033[0;35m]\033[0;33m ${flech:-➮}${cor[3]:-\033[0;33m} RESPALDAR USUARIOS   \033[0;31m[ $(msg -verm2 ' ONLINE') \033[0;31m]" 
-echo -e "\033[0;35m [${cor[2]:-\033[0;32m}02\033[0;35m]\033[0;33m ${flech:-➮}${cor[3]:-\033[0;33m} RESTAURAR USUARIOS   \033[0;31m[ $(msg -verd ' ONLINE') \033[0;31m]" 
-echo -e "\033[0;35m [${cor[2]:-\033[0;32m}03\033[0;35m]\033[0;33m ${flech:-➮}${cor[3]:-\033[0;33m} RESTAURAR USUARIOS   \033[0;31m[ $(msg -verd ' LOCAL') \033[0;31m]" 
+echo -e "\033[1;35m [${cor[2]:-\033[1;32m}01\033[1;35m]\033[1;33m ${flech:-➮}${cor[3]:-\033[1;33m} SALVAR BACKUP DE USUÁRIOS   \033[1;31m[ $(msg -verm2 ' ONLINE') \033[1;31m]"
+echo -e "\033[1;35m [${cor[2]:-\033[1;32m}02\033[1;35m]\033[1;33m ${flech:-➮}${cor[3]:-\033[1;33m} RESTAURAR USUÁRIOS   \033[1;31m[ $(msg -verd ' ONLINE') \033[1;31m]"
+echo -e "\033[1;35m [${cor[2]:-\033[1;32m}03\033[1;35m]\033[1;33m ${flech:-➮}${cor[3]:-\033[1;33m} RESTAURAR USUÁRIOS   \033[1;31m[ $(msg -verd ' LOCAL') \033[1;31m]"
 msg -bar3
-echo -e " \033[0;35m [${cor[2]:-\033[0;32m}0\033[0;35m]\033[0;33m ${flech:-➮} $(msg -bra "\033[1;41m[ REGRESAR ]\e[0m")"
+echo -e " \033[1;35m [${cor[2]:-\033[1;32m}0\033[1;35m]\033[1;33m ${flech:-➮} $(msg -bra "\033[1;41m[ VOLTAR ]\e[0m")"
 msg -bar3
-read -p "ESCOJE: " option
+read -p $'\033[1m'"ESCOLHA: "$'\033[0m' option
 
 function backup_de_usuarios(){
 fun_ip
 clear&&clear
 msg -bar3
-print_center -verd '  \e[97m\033[1;41m NOMBRE DE FICHERO WEB FILE\033[0m' 
+print_center -verd '  \e[97m\033[1;41m NOME DE ARQUIVO WEB ARQUIVO\033[0m'
 msg -bar3
-print_center -verm2 ' Este nombre sera el ARCHIVO FINAL \n PARA PODER SER RESTAURDO EN OTRO SERVIDOR \n Recuerda no colocar Espacios, ya que \n tambien sera el nombre del fichero WEB'
+print_center -verm2 ' ESTE NOME SERÁ O ARQUIVO FINAL \n PARA PODER SER RESTAURDO EM OUTRO SERVIDOR \n LEMBRE-SE NÃO INSERIR ESPAÇOS, JÁ QUE \n TAMBÉM SERÁ O NOME DO ARQUIVO WEB'
 msg -bar3
-print_center -verd ' NO SE RESPALDAN ** OPENVPN FILES **'
+print_center -verd ' NÃO SE RESPALDAN ** OPENVPN FILES **'
 msg -bar3
 echo -ne "[\033[1;31m${TTcent}\033[1;33m]\033[1;31m \033[1;33m"
-echo -e "\033[1;33mINGRESA NOMBRE DEL FICHERO ( UsuarioXYZ ) "
+echo -e "\033[1;33mDIGITE NOME DO ARQUIVO ( USUARIOXYZ ) \033[0m"
 msg -bar3
-read -p " Ejemplo: ChumoGH : " name
+read -p $'\033[1m'" EXEMPLO: CHUMOGH : "$'\033[0m' name
 [[ -z ${name} ]] && name='UsuarioXYZ'
 bc="$HOME/$name"
 arquivo_move="$name"
 clear
 i=1
 [[ -e $bc ]] && rm $bc
-echo -e "\033[1;37mHaciendo Backup de Usuarios...\033[0m"
+echo -e "\033[1;37mHACIENDO BACKUP DE USUÁRIOS...\033[0m"
 msg -bar3
 [[ -e /bin/ejecutar/token ]] && passTK=$(cat < /bin/ejecutar/token)
 #for user in `awk -F : '$3 > 900 { print $1 }' /etc/passwd |grep -v "nobody" |grep -vi polkitd |grep -vi systemd-[a-z] |grep -vi systemd-[0-9] |sort`
@@ -149,7 +149,7 @@ fi
 sl=$((dias_use + 1))
 i=$((i + 1))
 [[ -z "$limite" ]] && limite="5"
-echo -e "\033[1;31m [ SCRIPT ] \033[1;37m "
+echo -e "\033[1;31m [ SCRIPT ] \033[1;37m \033[0m"
 ####################VALIDACION DE SCRIPT#####################
 } || {
 ####################VALIDACION DE PASSWD#####################
@@ -167,20 +167,20 @@ dias_use=$(($variavel_soma / 86400))
 [[ "$dias_use" -le 0 ]] && dias_use=0
 sl=$((dias_use + 1))
 i=$((i + 1))
-echo -e "\033[1;31m [ SYSTEM ] \033[1;37m"
+echo -e "\033[1;31m [ SISTEMA ] \033[1;37m\033[0m"
 #read -p "Introduzca la contraseña manualmente o pulse ENTER: " pass
 #[[ -z "$pass" ]] && pass="$user"
 ####################VALIDACION DE PASSWD#####################
 }
-[[ $(echo $limite) = "HWID" ]] && echo "$user:$user:HWID:$sl:$NameTKID" >> $bc && echo -e "\033[1;37mUser $NameTKID \033[0;35m [\033[0;36m$limite\033[0;35m]\033[0;31m Backup [\033[1;31mOK\033[1;37m] con $sl DIAS\033[0m"
-[[ $(echo $limite) = "TOKEN" ]] && echo "$user:$passTK:TOKEN:$sl:$NameTKID" >> $bc && echo -e "\033[1;37mUser $NameTKID \033[0;35m [\033[0;36m$limite\033[0;35m]\033[0;31m Backup [\033[1;31mOK\033[1;37m] con $sl DIAS\033[0m"
-[[ "$limite" =~ ^[0-9]+$ ]] && echo "$user:$NameTKID:$limite:$sl:$NameTKID" >> $bc && echo -e "\033[1;37mUser $user \033[0;35m [\033[0;36mSSH\033[0;35m]\033[0;31m Backup [\033[1;31mOK\033[1;37m] con $sl DIAS\033[0m"
+[[ $(echo $limite) = "HWID" ]] && echo "$user:$user:HWID:$sl:$NameTKID" >> $bc && echo -e "\033[1;37mUSUÁRIO $NameTKID \033[1;35m [\033[1;36m$limite\033[1;35m]\033[1;31m BACKUP [\033[1;31mOK\033[1;37m] COM $sl DIAS\033[0m"
+[[ $(echo $limite) = "TOKEN" ]] && echo "$user:$passTK:TOKEN:$sl:$NameTKID" >> $bc && echo -e "\033[1;37mUSUÁRIO $NameTKID \033[1;35m [\033[1;36m$limite\033[1;35m]\033[1;31m BACKUP [\033[1;31mOK\033[1;37m] COM $sl DIAS\033[0m"
+[[ "$limite" =~ ^[0-9]+$ ]] && echo "$user:$NameTKID:$limite:$sl:$NameTKID" >> $bc && echo -e "\033[1;37mUSUÁRIO $user \033[1;35m [\033[1;36mSSH\033[1;35m]\033[1;31m BACKUP [\033[1;31mOK\033[1;37m] COM $sl DIAS\033[0m"
 #sleep .2s
 done
 msg -bar3
-echo -e "\033[1;31mBackup Completado !!!\033[0m"
+echo -e "\033[1;31mBACKUP CONCLUÍDO !!!\033[0m"
 echo " "
-echo -e "\033[1;37mLos usuarios $i se encuentra en el archivo \033[1;31m $bc \033[1;37m"
+echo -e "\033[1;37mOS USUÁRIOS $i ESTÁ NO ARQUIVO \033[1;31m $bc \033[1;37m\033[0m"
 }
 
 extractor(){
@@ -194,18 +194,18 @@ function restaurar_usuarios(){
 cd $HOME
 clear&&clear
 msg -bar3
-print_center -verd '  \e[97m\033[1;41m LINK DE FICHERO WEB FILE\033[0m' 
+print_center -verd '  \e[97m\033[1;41m LINK DE ARQUIVO WEB ARQUIVO\033[0m'
 msg -bar3
-print_center -verm2 ' AQUI VA EL ENLACE DEL FICHERO \n PARA PODER SER RESTAURDO PEGALO AQUI \n RECUERDA NO COLOCAR CARACTERES ESPECIALES'
+print_center -verm2 ' AQUI VAI O LINK DO ARQUIVO \n PARA PODER SER RESTAURDO PEGALO AQUI \n LEMBRE-SE NÃO INSERIR CARACTERES ESPECIAIS'
 msg -bar3
-print_center -verd ' NO SE RESTAURAN ** OPENVPN FILES **'
+print_center -verd ' NÃO SE RESTAURAM ** OPENVPN FILES **'
 msg -bar3
 echo -ne "[\033[1;31m${TTcent}\033[1;33m]\033[1;31m \033[1;33m"
-echo -ne "\033[1;33mINGRESA ENLACE DEL FICHERO "
+echo -ne "\033[1;33mDIGITE LINK DO ARQUIVO \033[0m"
 read -p " : " url1
-wget -q -O recovery $url1 && echo -e "\033[1;31m- \033[1;32mFile Exito!" || echo -e "\033[1;31m- \033[1;31mFile Fallo"
+wget -q -O recovery $url1 && echo -e "\033[1;31m- \033[1;32mARQUIVO SUCESSO!\033[0m" || echo -e "\033[1;31m- \033[1;31mARQUIVO FALHA\033[0m"
 #echo -n "Escriba el directorio del archivo Backup: "
-echo -e "\033[1;37mRestaurando Usuarios...\033[0m"
+echo -e "\033[1;37mRESTAURANDO USUÁRIOS...\033[0m"
 [[ -e $HOME/recovery ]] && arq="$HOME/recovery" || return 	
 for user in `cat $arq`
 do
@@ -224,15 +224,15 @@ add_new_user "${USER}" "${CLAVE}" "${DIAS}" "${LIMITE}" n n "${NameTKID}"
 	if [ $? = 1 ]; then
 	  [[ ${LIMITE} = "HWID" ]] && {
 	  echo "senha: $NameTKID" > /etc/adm-lite/userDIR/$USER
-	  echo -e "\033[1;31m$NameTKID \033[1;37mRESTORE: \033[1;31m$LIMITE - \033[1;37m[\033[1;31mOk\033[1;37m] \033[1;37mcon\033[1;31m ${DIAS} \033[1;37m Dias\033[0m"
+	  echo -e "\033[1;31m$NameTKID \033[1;37mRESTAURAR: \033[1;31m$LIMITE - \033[1;37m[\033[1;31mOK\033[1;37m] \033[1;37mCOM\033[1;31m ${DIAS} \033[1;37m DIAS\033[0m"
 	  }
 	  [[ ${LIMITE} = "TOKEN" ]] && {
 	  echo "senha: $NameTKID" > /etc/adm-lite/userDIR/$USER
-	  echo -e "\033[1;31m$NameTKID \033[1;37mRESTORE: \033[1;31m$LIMITE - \033[1;37m[\033[1;31mOk\033[1;37m] \033[1;37mcon\033[1;31m ${DIAS} \033[1;37m Dias\033[0m"
+	  echo -e "\033[1;31m$NameTKID \033[1;37mRESTAURAR: \033[1;31m$LIMITE - \033[1;37m[\033[1;31mOK\033[1;37m] \033[1;37mCOM\033[1;31m ${DIAS} \033[1;37m DIAS\033[0m"
 	  }
 	  [[ ${LIMITE} =~ ^[0-9]+$ ]] && {
 	  echo "senha: ${CLAVE}" > /etc/adm-lite/userDIR/$USER
-	  echo -e "\033[1;31m$USER \033[1;37mRESTORE: \033[1;31m${CLAVE} - \033[1;37m[\033[1;31mOk\033[1;37m] \033[1;37mcon\033[1;31m ${DIAS} \033[1;37m Dias\033[0m"
+	  echo -e "\033[1;31m$USER \033[1;37mRESTAURAR: \033[1;31m${CLAVE} - \033[1;37m[\033[1;31mOK\033[1;37m] \033[1;37mCOM\033[1;31m ${DIAS} \033[1;37m DIAS\033[0m"
 	  }
 	  echo "limite: $LIMITE" >> /etc/adm-lite/userDIR/$USER
 	  echo "data: $valid" >> /etc/adm-lite/userDIR/$USER
@@ -246,18 +246,18 @@ done
 _resLOC () {
 
 cd $HOME
-echo "INGRESE LA RUTA LOCAL DONDE TIENES ALOJADO EL FICHERO " 
+echo $'\033[1m'"DIGITE A CAMINHO LOCAL DONDE VOCÊ TEM HOSPEDADO O ARQUIVO "$'\033[0m'
 echo -e "  EJEMPLO : /root/file.txt "
-read -p "Pega TU RUTA : " url1
+read -p $'\033[1m'"COLE SEU CAMINHO : "$'\033[0m' url1
 [[ -e $url1 ]] && {
-echo -e " FILE ENCONTRADO \n" 
+echo -e "\033[1m ARQUIVO ENCONTRADO \n\033[0m"
 arq="$url1"
 } || {
-echo -e " FILE NO FOUND \n"
+echo -e "\033[1m ARQUIVO NÃO ENCONTRADO \n\033[0m"
 return
 }
 #echo -n "Escriba el directorio del archivo Backup: "
-echo -e "\033[1;37mRestaurando Usuarios de ... $arq\033[0m \n"
+echo -e "\033[1;37mRESTAURANDO USUÁRIOS DE ... $arq\033[0m \n\033[0m"
 msg -bar3
 i=1;
 for user in `cat $arq`
@@ -279,15 +279,15 @@ add_new_user "${USER}" "${CLAVE}" "${DIAS}" "${LIMITE}" n n "${NameTKID}"
 	if [ $? = 1 ]; then
 	  [[ ${LIMITE} = "HWID" ]] && {
 	  echo "senha: $NameTKID" > /etc/adm-lite/userDIR/$USER
-	  echo -e "\033[1;31m$NameTKID \033[1;37mRESTORE: \033[1;31m$LIMITE - \033[1;37m[\033[1;31mOk\033[1;37m] \033[1;37mcon\033[1;31m ${DIAS} \033[1;37m Dias\033[0m"
+	  echo -e "\033[1;31m$NameTKID \033[1;37mRESTAURAR: \033[1;31m$LIMITE - \033[1;37m[\033[1;31mOK\033[1;37m] \033[1;37mCOM\033[1;31m ${DIAS} \033[1;37m DIAS\033[0m"
 	  }
 	  [[ ${LIMITE} = "TOKEN" ]] && {
 	  echo "senha: $NameTKID" > /etc/adm-lite/userDIR/$USER
-	  echo -e "\033[1;31m$NameTKID \033[1;37mRESTORE: \033[1;31m$LIMITE - \033[1;37m[\033[1;31mOk\033[1;37m] \033[1;37mcon\033[1;31m ${DIAS} \033[1;37m Dias\033[0m"
+	  echo -e "\033[1;31m$NameTKID \033[1;37mRESTAURAR: \033[1;31m$LIMITE - \033[1;37m[\033[1;31mOK\033[1;37m] \033[1;37mCOM\033[1;31m ${DIAS} \033[1;37m DIAS\033[0m"
 	  }
 	  [[ ${LIMITE} =~ ^[0-9]+$ ]] && {
 	  echo "senha: ${CLAVE}" > /etc/adm-lite/userDIR/$USER
-	  echo -e "\033[1;31m$USER \033[1;37mRESTORE: \033[1;31m${CLAVE} - \033[1;37m[\033[1;31mOk\033[1;37m] \033[1;37mcon\033[1;31m ${DIAS} \033[1;37m Dias\033[0m"
+	  echo -e "\033[1;31m$USER \033[1;37mRESTAURAR: \033[1;31m${CLAVE} - \033[1;37m[\033[1;31mOK\033[1;37m] \033[1;37mCOM\033[1;31m ${DIAS} \033[1;37m DIAS\033[0m"
 	  }
 	  echo "limite: $LIMITE" >> /etc/adm-lite/userDIR/$USER
 	  echo "data: $valid" >> /etc/adm-lite/userDIR/$USER
@@ -304,12 +304,12 @@ case "$option" in
     1|01)
         backup_de_usuarios
         msg -bar3
-        print_center -verm2 ' NOTA IMPORTANTE !!!\n RECUERDA RESPALDAR ESTE FICHERO!'
+        print_center -verm2 ' NOTA IMPORTANTE !!!\n LEMBRE-SE RESPALDAR ESTE ARQUIVO!'
         msg -bar3
         print_center -verd ' Si esta usando maquina, Montalo Online\n Para luego usar el Link del Fichero, y puedas .\nDescargarlo desde cualquier sitio con acceso WEB\n  Ejemplo : http://ip-del-vps:portFTP/tu-fichero '
         msg -bar3
-        read -p " PRESIONA ENTER PARA CARGAR ONLINE"
-        [[ -z $portFTP ]] && echo -e "SERVICIO FTP NO ACTIVO " || removeonline
+        read -p $'\033[1m'" PRESSIONE ENTER PARA CARREGAR ONLINE"$'\033[0m'
+        [[ -z $portFTP ]] && echo -e "\033[1mSERVIÇO FTP NÃO ATIVO \033[0m" || removeonline
         ;;
     2|02)
         restaurar_usuarios

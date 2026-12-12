@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || [[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -fsSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp 2>/dev/null)
+[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || [[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp 2>/dev/null)
 
 clear&&clear
 SCPinst="/etc/adm-lite"&& [[ ! -d ${SCPinst} ]] && exit 
@@ -41,27 +41,27 @@ sleep 1s
 }  
 ssl_stunel () { 
 [[ $(mportas|grep stunnel4|head -1) ]] && { 
-echo -e "\033[1;33m Deteniendo Stunnel"
+echo -e "\033[1;33m PARANDO STUNNEL\033[0m"
 msg -bar3
 service stunnel4 stop > /dev/null 2>&1 
 rm -rf /etc/stunnel/stunnel.conf 
-apt-get purge stunnel4 -y &>/dev/null && echo -e "\e[31m DETENIENDO SERVICIO SSL" | pv -qL 10 
+apt-get purge stunnel4 -y &>/dev/null && echo -e "\033[1m\e[31m PARANDO SERVIÇO SSL\033[0m" | pv -qL 10
 apt-get purge stunnel4 &>/dev/null 
 apt-get remove stunnel4 &>/dev/null 
 msg -bar3
-echo -e "\033[1;33m Detenido Con Exito!"
+echo -e "\033[1;33m PARADO COM SUCESSO!\033[0m"
 msg -bar3
 return 0 
 } 
 clear 
 msg -bar3
-echo -e "\033[1;33m Seleccione una puerta de redirección interna."
-echo -e "\033[1;33m Un puerto SSH/DROPBEAR/SQUID/OPENVPN/PYTHON"
+echo -e "\033[1;33m SELECIONE UMA PORTA DE REDIRECIONAMENTO INTERNA.\033[0m"
+echo -e "\033[1;33m UMA PORTA SSH/DROPBEAR/SQUID/OPENVPN/PYTHON\033[0m"
 msg -bar3
          while true; do
          echo -ne "\033[1;37m"
-	    echo " Ingresa el Puerto Local de tu VPS (Default 22) "
-        read -p " Local-Port: " -e -i $pt portserv
+	    echo $'\033[1m'" DIGITE A PORTA LOCAL DE SUA VPS (PADRÃO 22) "$'\033[0m'
+        read -p $'\033[1m'" LOCAL-PORTA: "$'\033[0m' -e -i $pt portserv
         if [[ ! -z $portserv ]]; then
 	 	 if lsof -Pi :$portserv -sTCP:LISTEN -t >/dev/null ; then
 		 break
@@ -73,21 +73,21 @@ msg -bar3
          done
 msg -bar3
 DPORT="$(mportas|grep $portserv|awk '{print $2}'|head -1)" 
-echo -e "\033[1;33m Ahora Que Puerto sera SSL"
+echo -e "\033[1;33m AGORA QUE PORTA SERÁ SSL\033[0m"
 msg -bar3    
 while true; do
-    echo -e " Ingresa el Puerto SSl/TLS "
-    read -p " Listen-SSL: " SSLPORT
+    echo -e "\033[1m DIGITE A PORTA SSL/TLS \033[0m"
+    read -p $'\033[1m'" ESCUTA-SSL: "$'\033[0m' SSLPORT
 	tput cuu1 >&2 && tput dl1 >&2
 	PortSSL=`netstat -tlpn | awk -F '[: ]+' '$1=="tcp"{print $5}' | grep -w $SSLPORT`
 	[[ -n "$PortSSL" ]] || break
     prococup=`netstat -tlpn | awk -F '[: ]+' '$5=="$SSLPORT"{print $9}'`
-    echo -e "\033[1;33m  EL PUERTO SE ENCUENTRA OCUPADO POR $prococup"
+    echo -e "\033[1;33m  A PORTA ESTÁ OCUPADO POR $prococup\033[0m"
 	echo -e "$barra"
 	return
     done
 msg -bar3
-echo -e "\033[1;33m Instalando SSL"
+echo -e "\033[1;33m INSTALANDO SSL\033[0m"
 msg -bar3
 fun_bar "apt-get install stunnel4 -y" 
 apt-get install stunnel4 -y > /dev/null 2>&1 
@@ -101,7 +101,7 @@ mv stunnel.pem /etc/stunnel/
 sed -i 's/ENABLED=0/ENABLED=1/g' /etc/default/stunnel4 
 service stunnel4 restart > /dev/null 2>&1 
 msg -bar3
-echo -e "\033[1;33m INSTALADO CON EXITO"
+echo -e "\033[1;33m INSTALADO COM SUCESSO\033[0m"
 msg -bar3
 rm -rf /etc/adm-lite/stunnel.crt > /dev/null 2>&1 
 rm -rf /etc/adm-lite/stunnel.key > /dev/null 2>&1 
@@ -111,15 +111,15 @@ return 0
 } 
 
 ssl_stunel_2 () { 
-echo -e "\033[1;32m              AGREGAR MAS PUERTOS SSL"
+echo -e "\033[1;32m              ADICIONAR MAIS PORTAS SSL\033[0m"
 msg -bar3
-echo -e "\033[1;33m Seleccione una puerta de redirecciÃ³n interna."
-echo -e "\033[1;33m Un puerto SSH/DROPBEAR/SQUID/OPENVPN/PYTHON"
+echo -e "\033[1;33m SELECIONE UMA PORTA DE REDIRECCIÃ³N INTERNA.\033[0m"
+echo -e "\033[1;33m UMA PORTA SSH/DROPBEAR/SQUID/OPENVPN/PYTHON\033[0m"
 msg -bar3
          while true; do
          echo -ne "\033[1;37m"
-	    echo " Ingresa el Puerto Local de tu VPS (Default 22) "
-        read -p " Local-Port: " -e -i $pt portserv
+	    echo $'\033[1m'" DIGITE A PORTA LOCAL DE SUA VPS (PADRÃO 22) "$'\033[0m'
+        read -p $'\033[1m'" LOCAL-PORTA: "$'\033[0m' -e -i $pt portserv
         if [[ ! -z $portserv ]]; then
 	 	 if lsof -Pi :$portserv -sTCP:LISTEN -t >/dev/null ; then
 		 break
@@ -131,21 +131,21 @@ msg -bar3
          done
 msg -bar3
 DPORT="$(mportas|grep $portserv|awk '{print $2}'|head -1)" 
-echo -e "\033[1;33m Ahora Que Puerto sera SSL"
+echo -e "\033[1;33m AGORA QUE PORTA SERÁ SSL\033[0m"
 msg -bar3    
 while true; do
-    echo -e " Ingresa el Puerto SSl/TLS "
-    read -p " Listen-SSL: " SSLPORT
+    echo -e "\033[1m DIGITE A PORTA SSL/TLS \033[0m"
+    read -p $'\033[1m'" ESCUTA-SSL: "$'\033[0m' SSLPORT
 	tput cuu1 >&2 && tput dl1 >&2
 	PortSSL=`netstat -tlpn | awk -F '[: ]+' '$1=="tcp"{print $5}' | grep -w $SSLPORT`
 	[[ -n "$PortSSL" ]] || break
     prococup=`netstat -tlpn | awk -F '[: ]+' '$5=="$SSLPORT"{print $9}'`
-    echo -e "\033[1;33m  EL PUERTO SE ENCUENTRA OCUPADO POR $prococup"
+    echo -e "\033[1;33m  A PORTA ESTÁ OCUPADO POR $prococup\033[0m"
 	echo -e "$barra"
 	return
     done
 msg -bar3
-echo -e "\033[1;33m Instalando SSL"
+echo -e "\033[1;33m INSTALANDO SSL\033[0m"
 msg -bar3
 fun_bar "apt-get install stunnel4 -y" 
 echo -e "client = no\n[SSL+]\ncert = /etc/stunnel/stunnel.pem\naccept = ${SSLPORT}\nconnect = 127.0.0.1:${DPORT}" >> /etc/stunnel/stunnel.conf 
@@ -153,7 +153,7 @@ echo -e "client = no\n[SSL+]\ncert = /etc/stunnel/stunnel.pem\naccept = ${SSLPOR
 sed -i 's/ENABLED=0/ENABLED=1/g' /etc/default/stunnel4 
 service stunnel4 restart > /dev/null 2>&1 
 msg -bar3
-echo -e "${cor[4]}            INSTALADO CON EXITO" 
+echo -e "\033[1m${cor[4]}            INSTALADO COM SUCESSO\033[0m"
 msg -bar3
 rm -rf /etc/adm-lite/stunnel.crt > /dev/null 2>&1 
 rm -rf /etc/adm-lite/stunnel.key > /dev/null 2>&1 
@@ -163,17 +163,17 @@ return 0
 } 
 sslpython(){ 
 msg -bar3
-echo -e "\033[1;37mSe Requiere tener el puerto 80 y el 443 libres" 
+echo -e "\033[1;37mSE REQUER TER A PORTA 80 E O 443 LIVRES\033[0m"
 sleep 2 
 install_python(){   
-apt-get install python -y &>/dev/null && echo -e "\033[1;97m Activando Python Direc 80\n" | pv -qL 10    
+apt-get install python -y &>/dev/null && echo -e "\033[1;97m ATIVANDO PYTHON DIREC 80\n\033[0m" | pv -qL 10
 sleep 3    
 screen -dmS pydic-80 python ${SCPinst}/PDirect.py 80 "@ChumoGH" && echo "80 @ChumoGH" >> /etc/adm-lite/PySSL.log
 msg -bar3
  }     
 
 install_ssl(){    
-apt-get install stunnel4 -y &>/dev/null && echo -e "\033[1;97m Activando Servicios SSL  443\n" | pv -qL 12    
+apt-get install stunnel4 -y &>/dev/null && echo -e "\033[1;97m ATIVANDO SERVIÇOS SSL  443\n\033[0m" | pv -qL 12
 apt-get install stunnel4 -y > /dev/null 2>&1   
 echo -e "client = no\n[SSL]\ncert = /etc/stunnel/stunnel.pem\naccept = 443\nconnect = 127.0.0.1:80" > /etc/stunnel/stunnel.conf   
 openssl genrsa -out stunnel.key 2048 > /dev/null 2>&1   
@@ -190,7 +190,7 @@ rm -rf /root/stunnel.key > /dev/null 2>&1
 install_python  
 install_ssl  
 msg -bar3
-echo -e "${cor[4]}               INSTALACION COMPLETA" 
+echo -e "\033[1m${cor[4]}               INSTALAÇÃO COMPLETA\033[0m"
 msg -bar3
 
 }  
@@ -198,7 +198,7 @@ msg -bar3
 unistall(){ 
 clear 
 msg -bar3
-msg -ama "DETENIENDO SERVICIOS SSL Y PYTHON" 
+msg -ama "PARANDO SERVIÇOS SSL E PYTHON"
 msg -bar3
 service stunnel4 stop > /dev/null 2>&1 
 apt-get purge stunnel4 -y &>/dev/null 
@@ -207,21 +207,21 @@ kill -9 $(ps aux |grep -v grep |grep -w "python.py"|grep dmS|awk '{print $2}') &
 rm /etc/adm-lite/PySSL.log &>/dev/null 
 clear 
 msg -bar3
-msg -verd "LOS SERVICIOS SE HAN DETENIDO" 
+msg -verd "OS SERVIÇOS FORAM PARADO"
 msg -bar3
 }  
 # 
 certif(){ 
 msg -bar3
 msg -tit 
-echo -e "\e[1;37m ACONTINUACION ES TENER LISTO EL LINK DEL CERTIFICADO.zip\n VERIFICADO EN ZEROSSL, DESCARGALO Y SUBELO\n EN TU GITHUB O DROPBOX" 
-echo -ne " Desea Continuar? [S/N]: "; read seg 
+echo -e "\e[1;37m TENHA EM MÃOS O LINK DO CERTIFICADO EM ZIP\n APÓS A VERIFICAÇÃO NO ZEROSSL, BAIXE O ZIP E ENVIE-O\n EM SEU GITHUB OU DROPBOX\033[0m"
+echo -ne "\033[1m DESEJA CONTINUAR? [S/N]: \033[0m"; read seg
 [[ $seg = @(n|N) ]] && msg -bar3&& return 
 clear 
 ####Cerrificado ssl/tls##### 
 msg -bar3
-echo -e "\e[1;33mðŸ‘‡ LINK DEL CERTIFICADO.zip ðŸ‘‡           \n     \e[0m" 
-echo -e "\e[1;36m LINK \e[37m: \e[34m\c " 
+echo -e "\e[1;33mÐŸ‘‡ LINK DO CERTIFICADO.zip ÐŸ‘‡           \n     \e[0m"
+echo -e "\e[1;36m LINK \e[37m: \e[34m\c \033[0m"
 #extraer certificado.zip 
 read linkd 
 wget -O /etc/stunnel/certificado.zip $linkd &>/dev/null 
@@ -233,7 +233,7 @@ sed -i 's/ENABLED=0/ENABLED=1/g' /etc/default/stunnel4
 service stunnel restart > /dev/null 2>&1 
 service stunnel4 restart &>/dev/null 
 msg -bar3
-echo -e "${cor[4]} CERTIFICADO INSTALADO CON EXITO \e[0m"  
+echo -e "\033[1m${cor[4]} CERTIFICADO INSTALADO COM SUCESSO \e[0m"
 msg -bar3
 }
 
@@ -247,7 +247,7 @@ for pid in $(pgrep apache2);do
 kill $pid 
 done 
 service dropbear stop 
-echo -ne " \033[1;31m[ ! ] CONFIGURANDO APACHE" # Generate CA Config
+echo -ne " \033[1;31m[ ! ] CONFIGURANDO APACHE\033[0m" # Generate CA Config
 apt install apache2 -y
 echo "Listen 80  <IfModule ssl_module>
          Listen 443 </IfModule>  
@@ -259,26 +259,26 @@ echo "Listen 80  <IfModule ssl_module>
 		 } 
 clear 
 msg -bar3
-insapa2 &>/dev/null && echo -e " \e[1;33mAGREGANDO RECURSOS " | pv -qL 10 
+insapa2 &>/dev/null && echo -e " \e[1;33mADICIONANDO RECURSOS \033[0m" | pv -qL 10
 msg -bar3
-echo -e "\e[1;37m Verificar dominio \e[0m" 
+echo -e "\e[1;37m VERIFICAR DOMÍNIO \e[0m"
 msg -bar3
-read -p " LLAVE: " keyy 
+read -p $'\033[1m'" LLAVE: "$'\033[0m' keyy
 msg -bar3
-read -p " DATOS: " dat2w 
+read -p $'\033[1m'" DADOS: "$'\033[0m' dat2w
 mkdir -p /var/www/html/.well-known/pki-validation/ 
 datfr1=$(echo "$dat2w"|awk '{print $1}') 
 datfr2=$(echo "$dat2w"|awk '{print $2}') 
 datfr3=$(echo "$dat2w"|awk '{print $3}') 
 echo -ne "${datfr1}\n${datfr2}\n${datfr3}" >/var/www/html/.well-known/pki-validation/$keyy.txt 
 msg -bar3
-echo -e "\e[1;37m VERIFIQUE EN LA PÃGINA ZEROSSL \e[0m" 
+echo -e "\e[1;37m VERIFIQUE NA PÃGINA ZEROSSL \e[0m"
 msg -bar3
-read -p " ENTER PARA CONTINUAR" 
+read -p $'\033[1m'" ENTER PARA CONTINUAR"$'\033[0m'
 clear
 msg -bar3
-echo -e "\e[1;33mðŸ‘‡ LINK DEL CERTIFICADO ðŸ‘‡       \n     \e[0m" 
-echo -e "\e[1;36m LINK \e[37m: \e[34m\c" 
+echo -e "\e[1;33mÐŸ‘‡ LINK DO CERTIFICADO ÐŸ‘‡       \n     \e[0m"
+echo -e "\e[1;36m LINK \e[37m: \e[34m\c\033[0m"
 read link 
 
 incertis(){ 
@@ -291,14 +291,14 @@ service stunnel restart &>/dev/null
 service stunnel4 restart &>/dev/null 
 } 
 
-incertis &>/dev/null && echo -e " \e[1;33mEXTRAYENDO CERTIFICADO " | pv -qL 10 
+incertis &>/dev/null && echo -e " \e[1;33mEXTRAYENDO CERTIFICADO \033[0m" | pv -qL 10
 msg -bar3
-echo -e "${cor[4]} CERTIFICADO INSTALADO \e[0m"  
+echo -e "\033[1m${cor[4]} CERTIFICADO INSTALADO \e[0m"
 msg -bar3 
 for pid in $(pgrep apache2);do 
 kill $pid 
 done 
-echo -ne " \033[1;31m[ ! ] RECONFIGURANDO APACHE" # Generate CA Config
+echo -ne " \033[1;31m[ ! ] RECONFIGURANDO APACHE\033[0m" # Generate CA Config
 apt install apache2 -y &>/dev/null 
 echo "Listen 81  <IfModule ssl_module>
          Listen 443 </IfModule>  
@@ -321,7 +321,7 @@ fi
 done 
 else 
 msg -bar3
-echo -e "${cor[3]} SSL/TLS NO INSTALADO \e[0m" 
+echo -e "\033[1m${cor[3]} SSL/TLS NÃO INSTALADO \e[0m"
 msg -bar3
  fi
  }   
@@ -331,24 +331,24 @@ stunel="\e[32m[ ON ]"
 else 
 stunel="\e[31m[ OFF ]" 
 fi 
-[[ -e /root/name ]] && figlet -p -f smslant < /root/name | lolcat || echo -e "\033[7;49;35m    =====>>►► 🐲 New ChumoGH💥VPS 🐲 ◄◄<<=====      \033[0m"
+[[ -e /root/name ]] && figlet -p -f smslant < /root/name | lolcat || echo -e "\033[1m\033[7;49;35m    =====>>►► 🐲 NOVO CHUMOGH💥VPS 🐲 ◄◄<<=====      \033[0m"
 msg -bar3
 msg -bar3 
 msg -tit 
-echo -e "${cor[3]}         INSTALADOR MULTI SSL  By @ChumoGH" 
+echo -e "\033[1m${cor[3]}         INSTALADOR MULTI SSL  POR @CHUMOGH\033[0m"
 msg -bar3
-echo -e "${cor[1]}            Escoja la opcion deseada." 
+echo -e "\033[1m${cor[1]}            ESCOJA A OPÇÃO DESEJADA.\033[0m"
 msg -bar3
-echo -e " \033[0;35m [\033[0;36m1\033[0;35m]\033[0;31m ➮ $(msg -azu "INICIAR || DETENER SSL") $stunel"
-echo -e " \033[0;35m [\033[0;36m2\033[0;35m]\033[0;31m ➮ $(msg -azu "AGREGAR + PUERTOS SSL")"
-echo -e " \033[0;35m [\033[0;36m3\033[0;35m]\033[0;31m ➮ $(msg -azu "SSL+WEBSOCKET DIRECTO")" 
-echo -e " \033[0;35m [\033[0;36m4\033[0;35m]\033[0;31m ➮ $(msg -azu "\e[1;31mDETENER SERVICIO SSL+WEBSOCKET")"
+echo -e " \033[1;35m [\033[1;36m1\033[1;35m]\033[1;31m ➮ $(msg -azu "INICIAR || PARAR SSL") $stunel"
+echo -e " \033[1;35m [\033[1;36m2\033[1;35m]\033[1;31m ➮ $(msg -azu "ADICIONAR + PORTAS SSL")"
+echo -e " \033[1;35m [\033[1;36m3\033[1;35m]\033[1;31m ➮ $(msg -azu "SSL+WEBSOCKET DIRETO")"
+echo -e " \033[1;35m [\033[1;36m4\033[1;35m]\033[1;31m ➮ $(msg -azu "\e[1;31mPARAR SERVIÇO SSL+WEBSOCKET")"
 msg -bar3
-echo -e " \033[0;35m [\033[0;36m5\033[0;35m]\033[0;31m ➮ $(msg -azu "CERTIFICADO SSL/TLS")" 
+echo -e " \033[1;35m [\033[1;36m5\033[1;35m]\033[1;31m ➮ $(msg -azu "CERTIFICADO SSL/TLS")"
 msg -bar3
-echo -e " \033[0;35m [\033[0;36m0\033[0;35m]\033[0;31m ➮ $(msg -bra "\033[1;41m[ REGRESAR ]\e[0m")"
+echo -e " \033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ➮ $(msg -bra "\033[1;41m[ VOLTAR ]\e[0m")"
 msg -bar3
-echo -e "\033[1;37mSelecione Una Opcion [0/5]: " 
+echo -e "\033[1;37mSELECIONE UMA OPÇÃO [0/5]: \033[0m"
 msg -bar3 
 selection=$(selection_fun 5)
 case ${selection} in
@@ -365,10 +365,10 @@ exit ;;
 msg -bar3
 msg -ama "?CERTIFICADO SSL/TLS" 
 msg -bar3
-echo -e "${cor[4]} 1).-\033[1;37m CERTIFICADO ZIP DIRECTO" 
-echo -e "${cor[4]} 2).-\033[1;37m CERTIFICADO MANUAL ZEROSSL   " 
+echo -e "\033[1m${cor[4]} 1).-\033[1;37m CERTIFICADO ZIP DIRETO\033[0m"
+echo -e "\033[1m${cor[4]} 2).-\033[1;37m CERTIFICADO MANUAL ZEROSSL   \033[0m"
 msg -bar3
-echo -ne "\033[1;37mSelecione Una Opcion [0/2]: " 
+echo -ne "\033[1;37mSELECIONE UMA OPÇÃO [0/2]: \033[0m"
 msg -bar3 
 	selection=$(selection_fun 2)
 	case ${selection} in

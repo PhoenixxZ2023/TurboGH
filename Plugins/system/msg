@@ -12,7 +12,7 @@ _check4=$8
 _check5=$9
 
 archivo_local="/bin/ejecutar/msg"
-archivo_remoto="https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp"
+archivo_remoto="https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp"
 
 show_quit(){
 
@@ -48,7 +48,7 @@ local opc=$1
 local range
 for((i=0; i<=${opc}; i++)); do range[$i]="$i "; done
 while [[ ! $(echo ${range[*]}|grep -w "$selection") ]]; do
-echo -ne "\033[1;37m ► Opcion : " >&2
+echo -ne "\033[1;37m ► OPÇÃO : \033[0m" >&2
 read selection
 tput cuu1 >&2 && tput dl1 >&2
 done
@@ -60,7 +60,7 @@ tittle () {
 [[ -z $1 ]] && rt='adm-lite' || rt='ADMcgh'
     clear&&clear
     msg -bar3
-    echo -e "\033[1;44;44m   \033[1;33m=====>>►► 🐲 ChumoGH 💥 Plus 🐲 ◄◄<<=====\033[0m \033[0;33m[$(less /etc/${rt}/v-local.log)]"
+    echo -e "\033[1;44;44m   \033[1;33m=====>>►► 🐲 TURBOGH 💥 VPS 🐲 ◄◄<<=====\033[0m \033[1;33m[$(less /etc/${rt}/v-local.log)]"
     msg -bar3
 }
 in_opcion(){
@@ -123,7 +123,7 @@ title(){
 # opcion, regresar volver/atras
 back(){
     msg -bar3
-    echo -ne "$(msg -verd " [0]") $(msg -verm2 ">") " && msg -bra "\033[1;41mVOLVER"
+    echo -ne "$(msg -verd " [0]") $(msg -verm2 ">") " && msg -bra "\033[1;41mVOLTAR"
     msg -bar3
  }
 
@@ -133,11 +133,11 @@ menu_item(){
   msg -bar3
   #echo -e " \033[0;35m[\033[0;36m0\033[0;35m]\033[0;33m ${flech} $(msg -bra "\033[1;43m[ REGRESAR ]\e[0m")"
   for item in "${opciones[@]}"; do
-    echo -e "\033[0;35m [\033[0;36m${i}\033[0;35m]\033[0;33m ${flech} ${cor[3]}${item}"
+    echo -e "\033[1;35m [\033[1;36m${i}\033[1;35m]\033[1;33m ${flech} ${cor[3]}${item}"
     ((i++))
   done
   msg -bar3
-  echo -e " \033[0;35m[\033[0;36m0\033[0;35m]\033[0;33m ${flech} $(msg -bra "\033[1;41m[ REGRESAR ]\e[0m")"
+  echo -e " \033[1;35m[\033[1;36m0\033[1;35m]\033[1;33m ${flech} $(msg -bra "\033[1;41m[ VOLTAR ]\e[0m")"
   msg -bar3
 }
 
@@ -181,13 +181,13 @@ SEMCOR='\e[0m'
   -aqua)cor="${COLOR[8]}${NEGRITO}" && echo -e "${cor}${2}${SEMCOR}";;
   -azu)cor="${COLOR[6]}${NEGRITO}" && echo -e "${cor}${2}${SEMCOR}";;
   -verd)cor="${COLOR[2]}${NEGRITO}" && echo -e "${cor}${2}${SEMCOR}";;
-  -bra)cor="${COLOR[0]}${SEMCOR}" && echo -e "${cor}${2}${SEMCOR}";;
+  -bra)cor="${COLOR[0]}${NEGRITO}" && echo -e "${cor}${2}${SEMCOR}";;
   -nazu) cor="${COLOR[6]}${NEGRITO}" && echo -ne "${cor}${2}${SEMCOR}";;
   -nverd)cor="${COLOR[2]}${NEGRITO}" && echo -ne "${cor}${2}${SEMCOR}";;
   -nama) cor="${COLOR[3]}${NEGRITO}" && echo -ne "${cor}${2}${SEMCOR}";;
-  -verm3)cor="${COLOR[1]}" && echo -e "${cor}${2}${SEMCOR}";;
+  -verm3)cor="${COLOR[1]}${NEGRITO}" && echo -e "${cor}${2}${SEMCOR}";;
   -teal) cor="${COLOR[7]}${NEGRITO}" && echo -e "${cor}${2}${SEMCOR}";;
-  -teal2)cor="${COLOR[7]}" && echo -e "${cor}${2}${SEMCOR}";;
+  -teal2)cor="${COLOR[7]}${NEGRITO}" && echo -e "${cor}${2}${SEMCOR}";;
   -blak) cor="${COLOR[8]}${NEGRITO}" && echo -e "${cor}${2}${SEMCOR}";;
   -blak2)cor="${COLOR[8]}" && echo -e "${cor}${2}${SEMCOR}";;
   -blu)  cor="${COLOR[9]}${NEGRITO}" && echo -e "${cor}${2}${SEMCOR}";;

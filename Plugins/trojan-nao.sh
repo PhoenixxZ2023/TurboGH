@@ -101,7 +101,7 @@ EOF
 	trojan_passwd=$(cat /dev/urandom | head -1 | md5sum | head -c 8)
 	unset porta
 	echo "================================================================="
-	read -p " INGRESE PUERTO TROJAN A USAR : " porta
+	read -p $'\033[1m'" DIGITE PORTA TROJAN A USAR : "$'\033[0m' porta
 	echo "================================================================="
 	[[ -z $porta ]] && porta="443"
 	cat > /usr/src/trojan-cli/config.yml <<-EOF
@@ -348,7 +348,7 @@ else
 	red "La resolución de dominio es inconsistente con la dirección IP de la VPS"
 	red "Si cree que el análisis es correcto, puede forzar a que el script continúe"
 	red "===================================="
-	read -p "¿Forzar el script? Seleccione [Y/n] :" yn
+	read -p $'\033[1m'"FORZAR O SCRIPT? SELECIONE [E/N] :"$'\033[0m' yn
 	[ -z "${yn}" ] && yn="y"
 	if [[ $yn == [Yy] ]]; then
             green "Forzar el script"
@@ -465,7 +465,7 @@ start_menu(){
     green " 4. Reparar certificado"
     blue " 0. Salir del script"
     echo
-    read -p "Ingrese una opción:" num
+    read -p $'\033[1m'"DIGITE UMA OPÇÃO:"$'\033[0m' num
     case "$num" in
     1)
     preinstall_check

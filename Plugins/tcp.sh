@@ -1,6 +1,6 @@
 #!/bin/bash
 #19/12/2019
-[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -fsSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp 2>/dev/null)
+[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp 2>/dev/null)
 PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin:~/bin
 export PATH
 
@@ -46,12 +46,12 @@ installbbr(){
 	detele_kernel
 	BBR_grub
 	msg -bar3
-	echo -e "${Tip} Después de reiniciar el VPS, vuelva a ejecutar el script para abrir\n${Red_font_prefix} BBR/BBR Versión mágica${Font_color_suffix}"
+	echo -e "\033[1m${Tip} DEPOIS DE REINICIAR O VPS, VOLTE A EXECUTAR O SCRIPT PARA ABRIR\n${Red_font_prefix} BBR/BBR VERSÃO MÁGICA${Font_color_suffix}\033[0m"
 	msg -bar3
-	stty erase '^H' && read -p "Debe reiniciar el VPS antes de poder habilitar BBR, reiniciar ahora. ? [Y/n] :" yn
+	stty erase '^H' && read -p $'\033[1m'"DEVE REINICIAR O VPS ANTES DE PODER HABILITAR BBR, REINICIAR AGORA. ? [E/N] :"$'\033[0m' yn
 	[ -z "${yn}" ] && yn="y"
 	if [[ $yn == [Yy] ]]; then
-		echo -e "${Info} VPS se reinicia ..."
+		echo -e "\033[1m${Info} VPS SE REINICIE ...\033[0m"
 		reboot
 	fi
 }
@@ -75,12 +75,12 @@ installbbrplus(){
 	detele_kernel
 	BBR_grub
 	msg -bar3
-	echo -e "${Tip} Después de reiniciar el VPS, vuelva a ejecutar el script para abrir\n${Red_font_prefix} BBRplus${Font_color_suffix}"
+	echo -e "\033[1m${Tip} DEPOIS DE REINICIAR O VPS, VOLTE A EXECUTAR O SCRIPT PARA ABRIR\n${Red_font_prefix} BBRPLUS${Font_color_suffix}\033[0m"
 	msg -bar3
-	stty erase '^H' && read -p "Debe reiniciar el VPS antes de poder habilitar BBRplus, reiniciar ahora ? [Y/n] :" yn
+	stty erase '^H' && read -p $'\033[1m'"DEVE REINICIAR O VPS ANTES DE PODER HABILITAR BBRPLUS, REINICIAR AGORA ? [E/N] :"$'\033[0m' yn
 	[ -z "${yn}" ] && yn="y"
 	if [[ $yn == [Yy] ]]; then
-		echo -e "${Info} VPS se reinicia ..."
+		echo -e "\033[1m${Info} VPS SE REINICIE ...\033[0m"
 		reboot
 	fi
 }
@@ -103,12 +103,12 @@ installlot(){
 	detele_kernel
 	BBR_grub
 	msg -bar3
-	echo -e "${Tip} Después de reiniciar el VPS, vuelva a ejecutar el script para abrir\n${Red_font_prefix}Lotserver${Font_color_suffix}"
+	echo -e "\033[1m${Tip} DEPOIS DE REINICIAR O VPS, VOLTE A EXECUTAR O SCRIPT PARA ABRIR\n${Red_font_prefix}LOTSERVER${Font_color_suffix}\033[0m"
 	msg -bar3
-	stty erase '^H' && read -p "Necesita reiniciar el VPS antes de poder abrir Lotserver, reiniciar ahora ? [Y/n] :" yn
+	stty erase '^H' && read -p $'\033[1m'"NECESITA REINICIAR O VPS ANTES DE PODER ABRIR LOTSERVER, REINICIAR AGORA ? [E/N] :"$'\033[0m' yn
 	[ -z "${yn}" ] && yn="y"
 	if [[ $yn == [Yy] ]]; then
-		echo -e "${Info} VPS se reinicia ..."
+		echo -e "\033[1m${Info} VPS SE REINICIE ...\033[0m"
 		reboot
 	fi
 }
@@ -124,7 +124,7 @@ startbbr(){
 		echo "net.ipv4.tcp_congestion_control=bbr" >> /etc/sysctl.conf
 	fi
 	sysctl -p
-	echo -e "${Info}¡BBR comenzó con éxito!"
+	echo -e "\033[1m${Info}BBR COMEÇOU COM SUCESSO!\033[0m"
 	msg -bar3
 }
 
@@ -134,7 +134,7 @@ startbbrplus(){
 	echo "net.core.default_qdisc=fq" >> /etc/sysctl.conf
 	echo "net.ipv4.tcp_congestion_control=bbrplus" >> /etc/sysctl.conf
 	sysctl -p
-	echo -e "${Info}BBRplus comenzó con éxito!！"
+	echo -e "\033[1m${Info}BBRPLUS COMEÇOU COM SUCESSO!！\033[0m"
 	msg -bar3
 }
 
@@ -175,7 +175,7 @@ startbbrmod(){
 	echo "net.ipv4.tcp_congestion_control=tsunami" >> /etc/sysctl.conf
 	sysctl -p
     cd .. && rm -rf bbrmod
-	echo -e "${Info}¡La versión mágica de BBR comenzó con éxito!"
+	echo -e "\033[1m${Info}A VERSÃO MÁGICA DE BBR COMEÇOU COM SUCESSO!\033[0m"
 	msg -bar3
 }
 
@@ -214,7 +214,7 @@ startbbrmod_nanqinlang(){
 	echo "net.core.default_qdisc=fq" >> /etc/sysctl.conf
 	echo "net.ipv4.tcp_congestion_control=nanqinlang" >> /etc/sysctl.conf
 	sysctl -p
-	echo -e "${Info}¡La versión mágica de BBR comenzó con éxito!"
+	echo -e "\033[1m${Info}A VERSÃO MÁGICA DE BBR COMEÇOU COM SUCESSO!\033[0m"
 	msg -bar3
 }
 
@@ -274,7 +274,7 @@ remove_all(){
 		bash <(wget --no-check-certificate -qO- https://github.com/MoeClub/lotServer/raw/master/Install.sh) uninstall
 	fi
 	clear
-	echo -e "${Info}:La aceleración está Desinstalada."
+	echo -e "\033[1m${Info}:A ACELERAÇÃO ESTA DESINSTALADA.\033[0m"
 	sleep 1s
 }
 
@@ -315,31 +315,31 @@ net.ipv4.ip_forward = 1">>/etc/sysctl.conf
 	echo "*               soft    nofile           1000000
 *               hard    nofile          1000000">/etc/security/limits.conf
 	echo "ulimit -SHn 1000000">>/etc/profile
-	read -p "Después de aplicar la configuracion al VPS necesita reiniciar, reiniciar ahora ? [Y/n] :" yn
+	read -p $'\033[1m'"DEPOIS DE APLICAR A CONFIGURAÇÃO AO VPS NECESITA REINICIAR, REINICIAR AGORA ? [E/N] :"$'\033[0m' yn
 	msg -bar3 
 	[ -z "${yn}" ] && yn="y"
 	if [[ $yn == [Yy] ]]; then
-		echo -e "${Info} Reinicio de VPS..."
+		echo -e "\033[1m${Info} REINÍCIO DE VPS...\033[0m"
 		reboot
 	fi
 }
 # Script de actualización
 Update_Shell(){
-	echo -e "La versión actual es [ ${sh_ver} ]，Empieza a detectar la última versión..."
+	echo -e "\033[1mA VERSÃO ATUAL É [ ${sh_ver} ]，EMPIEZA A DETECTAR A ÚLTIMA VERSÃO...\033[0m"
 	sh_new_ver=$(wget --no-check-certificate -qO- "http://${github}/tcp.sh"|grep 'sh_ver="'|awk -F "=" '{print $NF}'|sed 's/\"//g'|head -1)
-	[[ -z ${sh_new_ver} ]] && echo -e "${Error} Error al detectar la última versión !" && start_menu
+	[[ -z ${sh_new_ver} ]] && echo -e "\033[1m${Error} ERRO AO DETECTAR A ÚLTIMA VERSÃO !\033[0m" && start_menu
 	if [[ ${sh_new_ver} != ${sh_ver} ]]; then
-		echo -e "Descubre nueva versión[ ${sh_new_ver} ]，Ya sea para actualizar？[Y/n]"
-		read -p "(Por defecto: y):" yn
+		echo -e "\033[1mDESCUBRE NOVA VERSÃO[ ${sh_new_ver} ]，JÁ SEJA PARA ATUALIZAR？[E/N]\033[0m"
+		read -p $'\033[1m'"(POR PADRÃO: E):"$'\033[0m' yn
 		[[ -z "${yn}" ]] && yn="y"
 		if [[ ${yn} == [Yy] ]]; then
 			wget -N --no-check-certificate http://${github}/tcp.sh && chmod +x tcp.sh
-			echo -e "El script ha sido actualizado a la última versión.[ ${sh_new_ver} ] !"
+			echo -e "\033[1mO SCRIPT FOI ATUALIZADO À ÚLTIMA VERSÃO.[ ${sh_new_ver} ] !\033[0m"
 		else
-			echo && echo "	Cancelado ..." && echo
+			echo && echo $'\033[1m'"	CANCELADO ..."$'\033[0m' && echo
 		fi
 	else
-		echo -e "Actualmente la última versión[ ${sh_new_ver} ] !"
+		echo -e "\033[1mACTUALMENTE A ÚLTIMA VERSÃO[ ${sh_new_ver} ] !\033[0m"
 		sleep 5s
 	fi
 }
@@ -348,7 +348,7 @@ Update_Shell(){
 start_menu(){
 clear
 msg -bar3
-echo -e " TCP Aceleración (BBR/Plus) ADMcgh By @ChumoGH ${Red_font_prefix}[v${sh_ver}]${Font_color_suffix}"
+echo -e "\033[1m TCP ACELERAÇÃO (BBR/PLUS) ADMCGH POR @CHUMOGH ${Red_font_prefix}[V${sh_ver}]${Font_color_suffix}\033[0m"
 msg -bar3
 echo -e "${Green_font_prefix}0.${Font_color_suffix} Script de actualización
 ————————————Gestión del Núcleo————————————
@@ -368,13 +368,13 @@ echo -e "${Green_font_prefix}0.${Font_color_suffix} Script de actualización
  msg -bar3
 	check_status
 	if [[ ${kernel_status} == "noinstall" ]]; then
-		echo -e " Estado actual: ${Green_font_prefix}No instalado\n${Font_color_suffix} Kernel Acelerado ${Red_font_prefix}Por favor, instale el Núcleo primero.${Font_color_suffix}"
+		echo -e "\033[1m ESTADO ATUAL: ${Green_font_prefix}NÃO INSTALADO\n${Font_color_suffix} KERNEL ACELERADO ${Red_font_prefix}POR FAVOR, INSTALE O NÚCLEO PRIMEIRO.${Font_color_suffix}\033[0m"
 	else
-		echo -e " Estado actual: ${Green_font_prefix}Instalado\n${Font_color_suffix} ${_font_prefix}${kernel_status}${Font_color_suffix} Kernel Acelerado, ${Green_font_prefix}${run_status}${Font_color_suffix}"
+		echo -e "\033[1m ESTADO ATUAL: ${Green_font_prefix}INSTALADO\n${Font_color_suffix} ${_font_prefix}${kernel_status}${Font_color_suffix} KERNEL ACELERADO, ${Green_font_prefix}${run_status}${Font_color_suffix}\033[0m"
 		
 	fi
 msg -bar3
-read -p " Por favor ingrese un número [0-11]:" num
+read -p $'\033[1m'" DIGITE UM NÚMERO [0-11]:"$'\033[0m' num
 case "$num" in
 	0)
 	Update_Shell
@@ -414,7 +414,7 @@ case "$num" in
 	;;
 	*)
 	clear
-	echo -e "${Error}:Por favor ingrese el número correcto [0-11]"
+	echo -e "\033[1m${Error}:DIGITE O NÚMERO CORRETO [0-11]\033[0m"
 	sleep 5s
 	start_menu
 	;;
@@ -427,30 +427,30 @@ detele_kernel(){
 	if [[ "${release}" == "centos" ]]; then
 		rpm_total=`rpm -qa | grep kernel | grep -v "${kernel_version}" | grep -v "noarch" | wc -l`
 		if [ "${rpm_total}" > "1" ]; then
-			echo -e "Detectado ${rpm_total} El resto del núcleo, comienza a desinstalar ..."
+			echo -e "\033[1mDETECTADO ${rpm_total} O RESTO DO NÚCLEO, COMEÇA A DESINSTALAR ...\033[0m"
 			for((integer = 1; integer <= ${rpm_total}; integer++)); do
 				rpm_del=`rpm -qa | grep kernel | grep -v "${kernel_version}" | grep -v "noarch" | head -${integer}`
-				echo -e "Comience a desinstalar${rpm_del} Kernel ..."
+				echo -e "\033[1mCOMIENCE A DESINSTALAR${rpm_del} KERNEL ...\033[0m"
 				rpm --nodeps -e ${rpm_del}
-				echo -e "Desinstalar ${rpm_del} La desinstalación del núcleo se ha completado, continúa ..."
+				echo -e "\033[1mDESINSTALAR ${rpm_del} A DESINSTALAÇÃO DO NÚCLEO FOI CONCLUÍDO, CONTINÚA ...\033[0m"
 			done
-			echo --nodeps -e "El núcleo se desinstala y continúa ..."
+			echo --nodeps -e "\033[1mO NÚCLEO SE DESINSTALA E CONTINÚA ...\033[0m"
 		else
-			echo -e " El número de núcleos detectados es incorrecto, ¡por favor verifique!" && exit 1
+			echo -e "\033[1m O NÚMERO DE NÚCLEOS DETECTADOS É INCORRETO, POR FAVOR VERIFIQUE!\033[0m" && exit 1
 		fi
 	elif [[ "${release}" == "debian" || "${release}" == "ubuntu" ]]; then
 		deb_total=`dpkg -l | grep linux-image | awk '{print $2}' | grep -v "${kernel_version}" | wc -l`
 		if [ "${deb_total}" > "1" ]; then
-			echo -e "Detectado ${deb_total} El resto del núcleo, comienza a desinstalar ..."
+			echo -e "\033[1mDETECTADO ${deb_total} O RESTO DO NÚCLEO, COMEÇA A DESINSTALAR ...\033[0m"
 			for((integer = 1; integer <= ${deb_total}; integer++)); do
 				deb_del=`dpkg -l|grep linux-image | awk '{print $2}' | grep -v "${kernel_version}" | head -${integer}`
-				echo -e "Comience a desinstalar ${deb_del} Kernel ..."
+				echo -e "\033[1mCOMIENCE A DESINSTALAR ${deb_del} KERNEL ...\033[0m"
 				apt-get purge -y ${deb_del}
-				echo -e "Desinstalar ${deb_del} La desinstalación del núcleo se ha completado, continúa ..."
+				echo -e "\033[1mDESINSTALAR ${deb_del} A DESINSTALAÇÃO DO NÚCLEO FOI CONCLUÍDO, CONTINÚA ...\033[0m"
 			done
-			echo -e "El núcleo se desinstala y continúa ..."
+			echo -e "\033[1mO NÚCLEO SE DESINSTALA E CONTINÚA ...\033[0m"
 		else
-			echo -e " El número de núcleos detectados es incorrecto, ¡por favor verifique!" && exit 1
+			echo -e "\033[1m O NÚMERO DE NÚCLEOS DETECTADOS É INCORRETO, POR FAVOR VERIFIQUE!\033[0m" && exit 1
 		fi
 	fi
 }
@@ -523,22 +523,22 @@ check_sys_bbr(){
 		if [[ ${version} -ge "6" ]]; then
 			installbbr
 		else
-			echo -e "${Error} BBR El núcleo no es compatible con el sistema actual ${release} ${version} ${bit} !" && exit 1
+			echo -e "\033[1m${Error} BBR O NÚCLEO NÃO É COMPATÍVEL COM O SISTEMA ATUAL ${release} ${version} ${bit} !\033[0m" && exit 1
 		fi
 	elif [[ "${release}" == "debian" ]]; then
 		if [[ ${version} -ge "8" ]]; then
 			installbbr
 		else
-			echo -e "${Error} BBR El núcleo no es compatible con el sistema actual ${release} ${version} ${bit} !" && exit 1
+			echo -e "\033[1m${Error} BBR O NÚCLEO NÃO É COMPATÍVEL COM O SISTEMA ATUAL ${release} ${version} ${bit} !\033[0m" && exit 1
 		fi
 	elif [[ "${release}" == "ubuntu" ]]; then
 		if [[ ${version} -ge "14" ]]; then
 			installbbr
 		else
-			echo -e "${Error} BBR El núcleo no es compatible con el sistema actual ${release} ${version} ${bit} !" && exit 1
+			echo -e "\033[1m${Error} BBR O NÚCLEO NÃO É COMPATÍVEL COM O SISTEMA ATUAL ${release} ${version} ${bit} !\033[0m" && exit 1
 		fi
 	else
-		echo -e "${Error} BBR El núcleo no es compatible con el sistema actual ${release} ${version} ${bit} !" && exit 1
+		echo -e "\033[1m${Error} BBR O NÚCLEO NÃO É COMPATÍVEL COM O SISTEMA ATUAL ${release} ${version} ${bit} !\033[0m" && exit 1
 	fi
 }
 
@@ -548,22 +548,22 @@ check_sys_bbrplus(){
 		if [[ ${version} -ge "6" ]]; then
 			installbbrplus
 		else
-			echo -e "${Error} BBRplus El núcleo no es compatible con el sistema actual ${release} ${version} ${bit} !" && exit 1
+			echo -e "\033[1m${Error} BBRPLUS O NÚCLEO NÃO É COMPATÍVEL COM O SISTEMA ATUAL ${release} ${version} ${bit} !\033[0m" && exit 1
 		fi
 	elif [[ "${release}" == "debian" ]]; then
 		if [[ ${version} -ge "8" ]]; then
 			installbbrplus
 		else
-			echo -e "${Error} BBRplus El núcleo no es compatible con el sistema actual ${release} ${version} ${bit} !" && exit 1
+			echo -e "\033[1m${Error} BBRPLUS O NÚCLEO NÃO É COMPATÍVEL COM O SISTEMA ATUAL ${release} ${version} ${bit} !\033[0m" && exit 1
 		fi
 	elif [[ "${release}" == "ubuntu" ]]; then
 		if [[ ${version} -ge "14" ]]; then
 			installbbrplus
 		else
-			echo -e "${Error} BBRplus El núcleo no es compatible con el sistema actual ${release} ${version} ${bit} !" && exit 1
+			echo -e "\033[1m${Error} BBRPLUS O NÚCLEO NÃO É COMPATÍVEL COM O SISTEMA ATUAL ${release} ${version} ${bit} !\033[0m" && exit 1
 		fi
 	else
-		echo -e "${Error} BBRplus El núcleo no es compatible con el sistema actual ${release} ${version} ${bit} !" && exit 1
+		echo -e "\033[1m${Error} BBRPLUS O NÚCLEO NÃO É COMPATÍVEL COM O SISTEMA ATUAL ${release} ${version} ${bit} !\033[0m" && exit 1
 	fi
 }
 
@@ -580,7 +580,7 @@ check_sys_Lotsever(){
 			kernel_version="3.10.0-327"
 			installlot
 		else
-			echo -e "${Error} Lotsever No es compatible con el sistema actual ${release} ${version} ${bit} !" && exit 1
+			echo -e "\033[1m${Error} LOTSEVER NÃO É COMPATÍVEL COM O SISTEMA ATUAL ${release} ${version} ${bit} !\033[0m" && exit 1
 		fi
 	elif [[ "${release}" == "debian" ]]; then
 		if [[ ${version} = "7" || ${version} = "8" ]]; then
@@ -597,7 +597,7 @@ check_sys_Lotsever(){
 				installlot
 			fi
 		else
-			echo -e "${Error} Lotsever No es compatible con el sistema actual ${release} ${version} ${bit} !" && exit 1
+			echo -e "\033[1m${Error} LOTSEVER NÃO É COMPATÍVEL COM O SISTEMA ATUAL ${release} ${version} ${bit} !\033[0m" && exit 1
 		fi
 	elif [[ "${release}" == "ubuntu" ]]; then
 		if [[ ${version} -ge "12" ]]; then
@@ -609,10 +609,10 @@ check_sys_Lotsever(){
 				installlot
 			fi
 		else
-			echo -e "${Error} Lotsever No es compatible con el sistema actual ${release} ${version} ${bit} !" && exit 1
+			echo -e "\033[1m${Error} LOTSEVER NÃO É COMPATÍVEL COM O SISTEMA ATUAL ${release} ${version} ${bit} !\033[0m" && exit 1
 		fi
 	else
-		echo -e "${Error} Lotsever No es compatible con el sistema actual ${release} ${version} ${bit} !" && exit 1
+		echo -e "\033[1m${Error} LOTSEVER NÃO É COMPATÍVEL COM O SISTEMA ATUAL ${release} ${version} ${bit} !\033[0m" && exit 1
 	fi
 }
 
@@ -684,5 +684,5 @@ check_status(){
 #############Componentes de detección del sistema#############
 check_sys
 check_version
-[[ ${release} != "debian" ]] && [[ ${release} != "ubuntu" ]] && [[ ${release} != "centos" ]] && echo -e "${Error} Este script no es compatible con el sistema actual. ${release} !" && exit 1
+[[ ${release} != "debian" ]] && [[ ${release} != "ubuntu" ]] && [[ ${release} != "centos" ]] && echo -e "\033[1m${Error} ESTE SCRIPT NÃO É COMPATÍVEL COM O SISTEMA ATUAL. ${release} !\033[0m" && exit 1
 start_menu

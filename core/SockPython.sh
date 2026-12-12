@@ -182,7 +182,7 @@ elif cat /proc/version | grep -Eqi "ubuntu"; then
 elif cat /proc/version | grep -Eqi "centos|red hat|redhat"; then
     release="centos"
 else
-    echo -e "${red}SISTEMA NO SOPORTADO${plain}\n" && exit 1
+    echo -e "\033[1m${red}SISTEMA NÃO SOPORTADO${plain}\n\033[0m" && exit 1
 fi
 
 arch=$(arch)
@@ -195,7 +195,7 @@ elif [[ $arch == "s390x" ]]; then
     arch="s390x"
 else
     arch="amd64"
-    echo -e "ARQUITECTURA NO SOPORTADA: ${arch}"
+    echo -e "\033[1mARQUITECTURA NÃO SOPORTADA: ${arch}\033[0m"
 fi
 
 # os version
@@ -263,10 +263,10 @@ title "SISTEMA ${release} ${os_version} DETECTADO "
 
 if [[ x"${release}" == x"centos" ]]; then
     if [[ ${os_version} -le 6 ]]; then
-        echo -e "UTILICE CENTOS 7 O SUPERIOR\n" && exit 1
+        echo -e "\033[1mUSE CENTOS 7 OU SUPERIOR\n\033[0m" && exit 1
 	else
 		[[ -e /etc/fixpython ]] || {
-		echo -e "ESPERE MIENTRAS VERIFICAMOS COMPATIBILIDAD !!!"
+		echo -e "\033[1mESPERE ENQUANTO VERIFICAMOS COMPATIBILIDADE !!!\033[0m"
 		msg -bar3
 		_sleepColor '' 'funUM18'
 		}
@@ -274,29 +274,29 @@ if [[ x"${release}" == x"centos" ]]; then
 elif [[ x"${release}" == x"ubuntu" ]]; then
     if [ ${os_version} -eq 18 ]; then
 		[[ -e /etc/fixpython ]] || {
-		echo -e "ESPERE MIENTRAS VERIFICAMOS COMPATIBILIDAD !!!"
+		echo -e "\033[1mESPERE ENQUANTO VERIFICAMOS COMPATIBILIDADE !!!\033[0m"
 		msg -bar3
 		_sleepColor '' 'funUM18'
 		}
 	elif [ ${os_version} -ge 20 ] && [ ${os_version} -le 22 ]; then
 		[[ -e /etc/fixpython ]] || {
-		print_center -verm2 'ADVERTENCIA!!!\n ESTE PROCESO DEMORA UN POCO\n SEA PACIENTE MIENTRAS COMPILAMOS EL SERVICIO!!!'
+		print_center -verm2 'AVISO!!!\n ESTE PROCESSO DEMORA UM POCO\n SEJA PACIENTE ENQUANTO COMPILAMOS O SERVIÇO!!!'
 		msg -bar3
 		_sleepColor '' 'fun20_22'
-		[[ -e /usr/bin/python ]] && echo -e " PYTHON2 COMPILADO!!!"
+		[[ -e /usr/bin/python ]] && echo -e "\033[1m PYTHON2 COMPILADO!!!\033[0m"
 		_sleepColor 2
 		}
 	elif [ ${os_version} -gt 22 ] || [ ${os_version} -eq 23 ]; then
 		[[ -e /etc/fixpython ]] || {
-		print_center -verm2 'ADVERTENCIA!!! \n ESTE PROCESO DEMORA UN POCO\n SEA PACIENTE MIENTRAS COMPILAMOS EL SERVICIO!!!'
+		print_center -verm2 'AVISO!!! \n ESTE PROCESSO DEMORA UM POCO\n SEJA PACIENTE ENQUANTO COMPILAMOS O SERVIÇO!!!'
 		msg -bar3
 		_sleepColor '' 'funD12_U23'
-		[[ -e /usr/bin/python ]] && echo -e " PYTHON2 COMPILADO!!!"
+		[[ -e /usr/bin/python ]] && echo -e "\033[1m PYTHON2 COMPILADO!!!\033[0m"
 		_sleepColor 2
 		}
 	else
 		[[ -e /etc/fixpython ]] || {
-		echo -e "ESPERE MIENTRAS VERIFICAMOS COMPATIBILIDAD !!!"
+		echo -e "\033[1mESPERE ENQUANTO VERIFICAMOS COMPATIBILIDADE !!!\033[0m"
 		msg -bar3
 		_sleepColor '' 'funUM18'
 		}
@@ -305,15 +305,15 @@ elif [[ x"${release}" == x"debian" ]]; then
     if [[ ${os_version} -ge 11 ]]; then
         [[ -e /etc/fixpython ]] || {
 		msg -bar3
-		print_center -verm2 'ADVERTENCIA!!!\n ESTE PROCESO DEMORA UN POCO\n SEA PACIENTE MIENTRAS COMPILAMOS EL SERVICIO!!!'
+		print_center -verm2 'AVISO!!!\n ESTE PROCESSO DEMORA UM POCO\n SEJA PACIENTE ENQUANTO COMPILAMOS O SERVIÇO!!!'
 		msg -bar3
 		_sleepColor '' 'funD12_U23'
-		[[ -e /usr/bin/python ]] && echo -e " PYTHON2 COMPILADO!!!"
+		[[ -e /usr/bin/python ]] && echo -e "\033[1m PYTHON2 COMPILADO!!!\033[0m"
 		_sleepColor 2
 		}
 	else
 		[[ -e /etc/fixpython ]] || {
-		echo -e "ESPERE MIENTRAS VERIFICAMOS COMPATIBILIDAD !!!"
+		echo -e "\033[1mESPERE ENQUANTO VERIFICAMOS COMPATIBILIDADE !!!\033[0m"
 		msg -bar3
 		_sleepColor '' 'funUM18'
 		}
@@ -349,7 +349,7 @@ local _ps="$(ps x)"
     ck_py=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" |grep -v "COMMAND"|grep "python")
 	[[ -z ${ck_py} ]] && ck_py=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" |grep -v "COMMAND"|grep "WS-Epro")
     if [[ -z $(echo "$ck_py" | awk '{print $1}' | head -n 1) ]]; then
-        print_center -verm "Puertos PYTHON no encontrados"
+        print_center -verm "PORTAS PYTHON NÃO ENCONTRADOS"
         msg -bar3
     else
     ck_port=$(echo "$ck_py" | awk '{print $9}' | awk -F ":" '{print $2}')
@@ -375,7 +375,7 @@ local _ps="$(ps x)"
 		kill -9 $(echo -e "${_ps}" | grep -w python3 | grep -v grep | awk '{print $1}') &>/dev/null
 		killall python &>/dev/null
 		killall python3 &>/dev/null
-        print_center -verd "Puertos PYTHON detenidos"
+        print_center -verd "PORTAS PYTHON DETENIDOS"
         msg -bar3    
     fi
     sleep 0.5
@@ -387,7 +387,7 @@ stop_port () {
     STPY="$(mportas | grep python| awk '{print $2}')"
     STPY+=" $(mportas |grep WS-Epro| awk '{print $2}')"
     msg -bar3
-    print_center -ama "DETENER UN PUERTO"
+    print_center -ama "PARAR UMA PORTA"
     msg -bar3
     n=1
     for i in $STPY; do
@@ -397,9 +397,9 @@ stop_port () {
     done
 
     msg -bar3
-    echo -ne "$(msg -verd "  [0]") $(msg -verm2 ">") " && msg -bra "\033[1;41mVOLVER"
+    echo -ne "$(msg -verd "  [0]") $(msg -verm2 ">") " && msg -bra "\033[1;41mVOLTAR"
     msg -bar3
-    echo -ne "\033[1;37m opcion: " && read prpy
+    echo -ne "\033[1;37m OPÇÃO: \033[0m" && read prpy
     tput cuu1 && tput dl1
 
     [[ $prpy = "0" ]] && return
@@ -411,7 +411,7 @@ stop_port () {
 	kill  $(echo -e "${_ps}"| grep -w "${pypr[$prpy]}" | grep -v grep | awk '{print $1}') &>/dev/null
 	sed -i '/PDirect${pypr[$prpy]}/d' /bin/autoboot
 	screen -wipe &>/dev/null
-    print_center -verd "PUERTO PYTHON ${pypr[$prpy]} RETIRADO"
+    print_center -verd "PORTA PYTHON ${pypr[$prpy]} RETIRADO"
     msg -bar3
     sleep 0.5
  }
@@ -421,72 +421,72 @@ unset porta_socket local
 conect="$1"
     clear
     msg -bar3
-    print_center -azu " Puerto Principal, para Proxy WS/Directo"
+    print_center -azu " PORTA PRINCIPAL, PARA PROXY WS/DIRETO"
     msg -bar3
 
 while [[ -z $porta_socket ]]; do
-    echo -ne "\033[1;37m Digite el Puerto: " && read porta_socket
+    echo -ne "\033[1;37m DIGITE A PORTA: \033[0m" && read porta_socket
 	porta_socket=$(echo ${porta_socket}|sed 's/[^0-9]//g')
     tput cuu1 && tput dl1
 
         [[ $(mportas|grep -w "${porta_socket}") = "" ]] && {
 				[[ -z ${porta_socket} ]] && {
 				tput cuu1 && tput dl1
-				echo -e "\033[1;33m SELECTOR PUERTO SOCK ESTA\033[1;34m ${porta_socket} VACIO!!"
+				echo -e "\033[1;33m SELECTOR PORTA SOCK ESTA\033[1;34m ${porta_socket} VAZIO!!\033[0m"
 				unset porta_socket
 				} || {
-				echo -e "\033[1;33m Puerto python:\033[1;32m ${porta_socket} VALIDO"
+				echo -e "\033[1;33m PORTA PYTHON:\033[1;32m ${porta_socket} VÁLIDO\033[0m"
 				msg -bar3
 				}
         } || {
-            echo -e "\033[1;33m Puerto python:\033[1;31m ${porta_socket} OCUPADO" && sleep 1
+            echo -e "\033[1;33m PORTA PYTHON:\033[1;31m ${porta_socket} OCUPADO\033[0m" && sleep 1
             tput cuu1 && tput dl1
             unset porta_socket
         }
  done
 
  if [[ $conect = "PDirect" ]]; then
-     print_center -azu " Puerto Local SSH/DROPBEAR/OPENVPN"
+     print_center -azu " PORTA LOCAL SSH/DROPBEAR/OPENVPN"
      msg -bar3
 
      while [[ -z $local ]]; do
-        echo -ne "\033[1;97m Digite el Puerto: \033[0m" && read local
+        echo -ne "\033[1;97m DIGITE A PORTA: \033[0m" && read local
 		local=$(echo ${local}|sed 's/[^0-9]//g')
         tput cuu1 && tput dl1
 
         [[ $(mportas|grep -w "${local}") = "" ]] && {
-            echo -e "\033[1;33m Puerto local:\033[1;31m ${local} NO EXISTE" && sleep 1
+            echo -e "\033[1;33m PORTA LOCAL:\033[1;31m ${local} NÃO EXISTE\033[0m" && sleep 1
             tput cuu1 && tput dl1
             unset local
         } || {
-            echo -e "\033[1;33m Puerto local:\033[1;32m ${local} VALIDO"
+            echo -e "\033[1;33m PORTA LOCAL:\033[1;32m ${local} VÁLIDO\033[0m"
             msg -bar3
 			tput cuu1 && tput dl1
         }
     done
 	msg -bar3
-echo -e " RESPONDE DE CABECERA (101,200,403,500,etc)  \033[1;37m" 
+echo -e "\033[1m RESPONDA DE CABECERA (101,200,403,500,ETC)  \033[1;37m\033[0m"
 msg -bar3
-     print_center -azu "Response personalizado (enter por defecto 200)"
-     print_center -ama "NOTA : Para OVER WEBSOCKET escribe [ 101 ]"
+     print_center -azu "RESPONSE PERSONALIZADO (ENTER POR PADRÃO 200)"
+     print_center -ama "NOTA : PARA VIA WEBSOCKET DIGITE [ 101 ]"
      msg -bar3
      echo -ne "\033[1;97m RESPONSE : \033[0m" && read response
 	 response=$(echo ${response}|sed 's/[^0-9]//g')
      tput cuu1 && tput dl1
      if [[ -z $response ]]; then
         response="200"
-        echo -e "\033[1;33m   RESPONSE :\033[1;32m ${response} VALIDA"
+        echo -e "\033[1;33m   RESPONSE :\033[1;32m ${response} VÁLIDA\033[0m"
     else
-        echo -e "\033[1;33m   RESPONSE :\033[1;32m ${response} VALIDA"
+        echo -e "\033[1;33m   RESPONSE :\033[1;32m ${response} VÁLIDA\033[0m"
     fi
     msg -bar3
 	print_center -ama " ENCABEZADO PERSONALIZADO" 
 	msg -bar3
-     print_center -azu "* EJEMPLO *"
+     print_center -azu "* EXEMPLO *"
 	 msg -bar3
-     echo '\r\nContent-length: 0\r\n\r\nHTTP/1.1 200 Connection Established\r\n\r\n'
+     echo '\r\nCONTENT-LENGTH: 0\r\n\r\nHTTP/1.1 200 CONNECTION ESTABLISHED\r\n\r\n'
      msg -bar3
-	 print_center -azu " SI DESCONOCES DE ESTA OPCION\n SOLO PRESIONA ENTER"
+	 print_center -azu " SIM DESCONOCES DE ESTA OPÇÃO\n APENAS PRESSIONE ENTER"
 	 msg -bar3
      echo -ne "\033[1;97m ENCABEZADO : \033[0m" && read _ftag
      tput cuu1 && tput dl1
@@ -494,17 +494,17 @@ msg -bar3
      if [[ -z $_ftag ]]; then
 	 _ftag='\r\nContent-length: 0\r\n\r\nHTTP/1.1 200 Connection Established\r\n\r\n'
 	 msg -bar3
-     echo -e "\033[1;33m   CABECERA :\033[1;32m DEFAULT_HOST"
+     echo -e "\033[1;33m   CABECERA :\033[1;32m DEFAULT_HOST\033[0m"
 	else
-        echo -e "\033[1;33m   CABECERA :\033[1;32m ALTERADA"
+        echo -e "\033[1;33m   CABECERA :\033[1;32m ALTERADA\033[0m"
     fi
     msg -bar3
  fi
 
     if [[ ! $conect = "PGet" ]] && [[ ! $conect = "POpen" ]]; then
-        print_center -azu "Introdusca su Mini-Banner"
+        print_center -azu "INTRODUSCA SEU MINI-BANNER"
         msg -bar3
-        print_center -azu "Introduzca un texto [NORMAL] o en [HTML]"
+        print_center -azu "INTRODUZCA UM TEXTO [NORMAL] OU EM [HTML]"
         echo -ne "-> : "
         read texto_soket
     fi
@@ -538,7 +538,7 @@ tput cuu1 && tput dl1
 tput cuu1 && tput dl1
 tput cuu1 && tput dl1
 tput cuu1 && tput dl1
-msg -ama "      BINARIO OFICIAL DE Epro Dev Team "
+msg -ama "      BINÁRIO OFICIAL DE EPRO DEV TEAM "
 sleep 2s && tput cuu1 && tput dl1
 [[ -e ${ADM_inst}/PDirect ]] && {
 echo -e "[Unit]
@@ -585,11 +585,11 @@ WantedBy=multi-user.target" > /etc/systemd/system/python.$porta_socket.service
 
     if [[ $conect = "PGet" ]]; then
         [[ "$(ps x | grep "PGet.py" | grep -v "grep" | awk -F "pts" '{print $1}')" ]] && {
-            print_center -verd "Gettunel Iniciado com Exito"
+            print_center -verd "GETTUNEL INICIADO COM SUCESSO"
             print_center -azu   "Su Contraseña Gettunel es: $(msg -ama "PandaHL001")"
             msg -bar3
         } || {
-            print_center -verm2 "Gettunel no fue iniciado"
+            print_center -verm2 "GETTUNEL NÃO FOI INICIADO"
             msg -bar3
         }
     fi
@@ -925,14 +925,14 @@ RestartSec=3s
 WantedBy=multi-user.target" > /etc/systemd/system/python.$porta_socket.service
 systemctl enable python.$porta_socket &>/dev/null
 systemctl start python.$porta_socket &>/dev/null
-[[ -e $HOME/$1.py ]] && echo -e "\n\n Fichero Alojado en : ${ADM_inst}/$1.py \n\n Respaldo alojado en : $HOME/$1.py \n"
+[[ -e $HOME/$1.py ]] && echo -e "\033[1m\n\n ARQUIVO HOSPEDADO EM : ${ADM_inst}/$1.PY \n\n BACKUP HOSPEDADO EM : $HOME/$1.PY \n\033[0m"
 #================================================================
 [[ -e /etc/systemd/system/python.$porta_socket.service ]] && {
 msg -bar3
-print_center -verd " INICIANDO SOCK Python Puerto ${porta_socket} "
+print_center -verd " INICIANDO SOCK PYTHON PORTA ${porta_socket} "
 sleep 1s && tput cuu1 && tput dl1
 } || {
-print_center -azu " FALTA ALGUN PARAMETRO PARA INICIAR"
+print_center -azu " FALTA ALGUM PARAMETRO PARA INICIAR"
 sleep 1s && tput cuu1 && tput dl1
 return
 }
@@ -1246,13 +1246,13 @@ msg -bar3
 chmod +x ${ADM_inst}/PDirect${porta_socket}.py
 tput cuu1 && tput dl1
 screen -dmS ws$porta_socket python ${ADM_inst}/PDirect${porta_socket}.py ${porta_socket} & > /root/proxy.log 
-print_center -verd " ${aLerT} VERIFICANDO ACTIVIDAD DE SOCK PYTHON ${aLerT} \n        ${aLerT}  PORVAFOR ESPERE !! ${aLerT} "
+print_center -verd " ${aLerT} VERIFICANDO ATIVIDADE DE SOCK PYTHON ${aLerT} \n        ${aLerT}  PORVAFOR ESPERE !! ${aLerT} "
 sleep 2s && tput cuu1 && tput dl1
 sleep 1s && tput cuu1 && tput dl1
-[[ -e $HOME/$1.py ]] && echo -e "\n\n Fichero Alojado en : ${ADM_inst}/$1.py \n\n Respaldo alojado en : $HOME/$1.py \n"
+[[ -e $HOME/$1.py ]] && echo -e "\033[1m\n\n ARQUIVO HOSPEDADO EM : ${ADM_inst}/$1.PY \n\n BACKUP HOSPEDADO EM : $HOME/$1.PY \n\033[0m"
 [[ $(ps x | grep "ws$porta_socket python" |grep -v grep ) ]] && {
 
-print_center -verd " REACTIVADOR DE SOCK Python ${porta_socket} ENCENDIDO "
+print_center -verd " REATIVADOR DE SOCK PYTHON ${porta_socket} ENCENDIDO "
 [[ $(grep -wc "ws$porta_socket" /bin/autoboot) = '0' ]] && {
 						echo -e "netstat -tlpn | grep -w $porta_socket > /dev/null || {  screen -r -S 'ws$porta_socket' -X quit;  screen -dmS ws$porta_socket python ${ADM_inst}/PDirect${porta_socket}.py ${porta_socket} & >> /root/proxy.log  ; }" >>/bin/autoboot
 					} || {
@@ -1261,7 +1261,7 @@ print_center -verd " REACTIVADOR DE SOCK Python ${porta_socket} ENCENDIDO "
 					}
 sleep 2s && tput cuu1 && tput dl1
 } || {
-print_center -azu " FALTA ALGUN PARAMETRO PARA INICIAR REACTIVADOR "
+print_center -azu " FALTA ALGUM PARAMETRO PARA INICIAR REATIVADOR "
 sleep 2s && tput cuu1 && tput dl1
 return
 }
@@ -1580,14 +1580,14 @@ msg -bar3
 chmod +x ${ADM_inst}/PDirect${porta_socket}.py
 tput cuu1 && tput dl1
 screen -dmS ws$porta_socket python3 ${ADM_inst}/PDirect${porta_socket}.py ${porta_socket} > /root/proxy.log &
-print_center -verd " ${aLerT} VERIFICANDO ACTIVIDAD DE SOCK PYTHON3 ${aLerT} \n        ${aLerT}  PORVAFOR ESPERE !! ${aLerT} "
+print_center -verd " ${aLerT} VERIFICANDO ATIVIDADE DE SOCK PYTHON3 ${aLerT} \n        ${aLerT}  PORVAFOR ESPERE !! ${aLerT} "
 sleep 2s && tput cuu1 && tput dl1
 sleep 1s && tput cuu1 && tput dl1
-[[ -e $HOME/$1.py ]] && echo -e "\n\n Fichero Alojado en : ${ADM_inst}/$1.py \n\n Respaldo alojado en : $HOME/$1.py \n"
+[[ -e $HOME/$1.py ]] && echo -e "\033[1m\n\n ARQUIVO HOSPEDADO EM : ${ADM_inst}/$1.PY \n\n BACKUP HOSPEDADO EM : $HOME/$1.PY \n\033[0m"
 #================================================================
 [[ $(ps x | grep "ws$porta_socket python3" |grep -v grep ) ]] && {
 msg -bar3
-print_center -verd " REACTIVADOR DE SOCK Python3 ${porta_socket} ENCENDIDO "
+print_center -verd " REATIVADOR DE SOCK Python3 ${porta_socket} ENCENDIDO "
 [[ $(grep -wc "ws$porta_socket" /bin/autoboot) = '0' ]] && {
 						echo -e "netstat -tlpn | grep -w $porta_socket > /dev/null || {  screen -r -S 'ws$porta_socket' -X quit;  screen -dmS ws$porta_socket python3 ${ADM_inst}/PDirect${porta_socket}.py ${porta_socket} & >> /root/proxy.log  ; }" >>/bin/autoboot
 					} || {
@@ -1596,7 +1596,7 @@ print_center -verd " REACTIVADOR DE SOCK Python3 ${porta_socket} ENCENDIDO "
 					}
 sleep 2s && tput cuu1 && tput dl1
 } || {
-print_center -azu " FALTA ALGUN PARAMETRO PARA INICIAR REACTIVADOR "
+print_center -azu " FALTA ALGUM PARAMETRO PARA INICIAR REATIVADOR "
 sleep 2s && tput cuu1 && tput dl1
 return
 }
@@ -1605,15 +1605,15 @@ return
 selecPython () {
 msg -bar3
 menu_func \
-  "$(msg -ama 'Proxy (WS/Direct) (SCREEN)') [UBUNTU 20-]" \
-  "$(msg -ama 'Proxy (WS/Direct) (SYSTEM)') [UBUNTU 20-]" \
-  "$(msg -ama 'Proxy (WS-EPro) ( SYSTEM )') [ubuntu 22+]" \
+  "$(msg -ama 'PROXY (WS/DIRECT) (SCREEN)') [UBUNTU 20-]" \
+  "$(msg -ama 'PROXY (WS/DIRECT) (SISTEMA)') [UBUNTU 20-]" \
+  "$(msg -ama 'PROXY (WS-EPRO) ( SISTEMA )') [ubuntu 22+]" \
   "$(msg -ama 'Proxy3 (WS) ( SCREEN )') [ubuntu 22+]"
 
 
 
 msg -bar3
-echo -ne "$(msg -verd "  [0]") $(msg -verm2 ">") " && msg -bra "   \033[1;41m VOLVER \033[0m"
+echo -ne "$(msg -verd "  [0]") $(msg -verm2 ">") " && msg -bra "   \033[1;41m VOLTAR \033[0m"
 msg -bar3
 local selection=$(selection_fun 4)
 case ${selection} in
@@ -1628,9 +1628,9 @@ case ${selection} in
 	3)
 	[[ $(uname -m 2> /dev/null) != x86_64 ]] && {
 	msg -bar3
-	print_center ' BINARIO WS-Epro NO COMPATIBILE CON ARM\n SI ESTAS USANDO PROCESADOR ARM \ ESCOJE LA OPCION 1, 2 O 4 EN PYTHON BASE'
+	print_center ' BINÁRIO WS-EPRO NÃO COMPATIBILE COM ARM\n SIM ESTÁ USANDO PROCESSADOR ARM \ ESCOLHA A OPÇÃO 1, 2 OU 4 EM PYTHON BASE'
 	msg -bar3
-	read -p "PRESIONE ENTER PARA RETORNAR"
+	read -p $'\033[1m'"PRESSIONE ENTER PARA RETORNAR"$'\033[0m'
 	return 0
 	} || {
 	if wget -O /bin/WS-Epro https://github.com/ChumoGH/ADMcgh/raw/main/BINARIOS/SockWS/autoStart &>/dev/null ; then
@@ -1666,12 +1666,12 @@ local _PT="$(lsof -V -i tcp -P -n|grep -v "ESTABLISHED"|grep -v "COMMAND")"
 pidproxy=$(echo -e "$_ps"| grep -w "PPub.py" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy ]] && P1="\033[1;32m[ON]" || P1="\033[1;31m[OFF]"
 pidproxy2=$(echo -e "$_ps"| grep -w  "PPriv.py" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy2 ]] && P2="\033[1;32m[ON]" || P2="\033[1;31m[OFF]"
 pidproxy3=$(echo -e "$_ps" | grep "PDirect" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy3 ]] && P3="\033[1;32m[ON]" || {
-[[ $(echo -e "$_ps" | grep "PDirect" | grep -v "grep" | awk -F "pts" '{print $1}') ]] && P3="\033[1;32m[\033[0;34mW-S\033[1;32m]" || P3="\033[1;31m[OFF]"
+[[ $(echo -e "$_ps" | grep "PDirect" | grep -v "grep" | awk -F "pts" '{print $1}') ]] && P3="\033[1;32m[\033[1;34mW-S\033[1;32m]" || P3="\033[1;31m[OFF]"
 }
 pidproxy4=$(echo -e "$_ps" | grep -w  "POpen.py" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy4 ]] && P4="\033[1;32m[ON]" || P4="\033[1;31m[OFF]"
 pidproxy5=$(echo -e "$_ps" | grep "PGet.py" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy5 ]] && P5="\033[1;32m[ON]" || P5="\033[1;31m[OFF]"
 pidproxy6=$(echo -e "$_ps" | grep "scktcheck" | grep -v "grep" | awk -F "pts" '{print $1}') && [[ ! -z $pidproxy6 ]] && P6="\033[1;32m[ON]" || P6="\033[1;31m[OFF]"
-echo -e "\e[91m\e[44m       ==== MENU PHYTON ====      [${_v}]\033[0m \033[0;33m"
+echo -e "\033[1m\e[91m\e[44m       ==== MENU PHYTON ====      [${_v}]\033[0m \033[1;33m\033[0m"
 
 [[ ${_PT} ]] && {
 msg -bar3
@@ -1694,18 +1694,18 @@ msg -bar3
             # Extraer el puerto de la clave
             port=$(echo $key | awk '{print $2}')
             process=$(echo $key | awk '{print $1}')
-			echo -e "\033[0;35m [\033[0;36m${n}\033[0;35m]\033[0;33m ${flech} ${cor[3]}$process : \033[0;32m$port \033[0;35m [ \033[0;36mWORKING \033[0;35m]"
+			echo -e "\033[1;35m [\033[1;36m${n}\033[1;35m]\033[1;33m ${flech} ${cor[3]}$process : \033[1;32m$port \033[1;35m [ \033[1;36mWORKING \033[1;35m]\033[0m"
         fi
 		let n++;
     done
 }
 msg -bar3
-echo -ne "$(msg -verd " [1]") $(msg -verm2 ">") " && msg -azu "Socks Python SIMPLE      $P1"
-echo -ne "$(msg -verd " [2]") $(msg -verm2 ">") " && msg -azu "Socks Python SEGURO      $P2"
-echo -ne "$(msg -verd " [3]") $(msg -verm2 ">") " && msg -azu "Socks Python DIRETO (WS) $P3"
-echo -ne "$(msg -verd " [4]") $(msg -verm2 ">") " && msg -azu "Socks Python OPENVPN     $P4"
-echo -ne "$(msg -verd " [5]") $(msg -verm2 ">") " && msg -azu "Socks Python GETTUNEL    $P5"
-echo -ne "$(msg -verd " [6]") $(msg -verm2 ">") " && msg -azu "Socks Python TCP BYPASS  $P6"
+echo -ne "$(msg -verd " [1]") $(msg -verm2 ">") " && msg -azu "SOCKS PYTHON SIMPLES      $P1"
+echo -ne "$(msg -verd " [2]") $(msg -verm2 ">") " && msg -azu "SOCKS PYTHON SEGURO      $P2"
+echo -ne "$(msg -verd " [3]") $(msg -verm2 ">") " && msg -azu "SOCKS PYTHON DIRETO (WS) $P3"
+echo -ne "$(msg -verd " [4]") $(msg -verm2 ">") " && msg -azu "SOCKS PYTHON OPENVPN     $P4"
+echo -ne "$(msg -verd " [5]") $(msg -verm2 ">") " && msg -azu "SOCKS PYTHON GETTUNEL    $P5"
+echo -ne "$(msg -verd " [6]") $(msg -verm2 ">") " && msg -azu "SOCKS PYTHON TCP BYPASS  $P6"
 msg -bar3
 
 py=7
@@ -1713,14 +1713,14 @@ var_p="$(echo -e "$_PT"|grep "WS-Epro"| wc -l) "
 var_w="$(echo -e "$_PT"|grep "python"|wc -l)"
 var_check=$(( ${var_p} + ${var_w} ))
 if [[ ${var_check} -ge "2" ]]; then
-    echo -e "$(msg -verd " [7]") $(msg -verm2 ">") $(msg -azu "ANULAR TODOS") $(msg -verd " [8]") $(msg -verm2 ">") $(msg -azu "ELIMINAR UN PUERTO")"
+    echo -e "$(msg -verd " [7]") $(msg -verm2 ">") $(msg -azu "ANULAR TODOS") $(msg -verd " [8]") $(msg -verm2 ">") $(msg -azu "EXCLUIR UMA PORTA")"
     py=8
 else
-    echo -e "$(msg -verd "  [7]") $(msg -verm2 ">") $(msg -azu "ELIMINAR TODOS")"
+    echo -e "$(msg -verd "  [7]") $(msg -verm2 ">") $(msg -azu "EXCLUIR TODOS")"
 fi
 
 msg -bar3
-echo -ne "$(msg -verd "  [0]") $(msg -verm2 ">") " && msg -bra "   \033[1;41m VOLVER \033[0m"
+echo -ne "$(msg -verd "  [0]") $(msg -verm2 ">") " && msg -bra "   \033[1;41m VOLTAR \033[0m"
 msg -bar3
 selection=$(selection_fun ${py})
 case ${selection} in

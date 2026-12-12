@@ -11,15 +11,15 @@
 [[ ! -d /etc/ADMcgh/limit ]] && {
 [[ $(dpkg --get-selections|grep -w "at"|head -1) ]] || apt-get install at -y &>/dev/null
 mkdir /etc/ADMcgh/limit
-print_center -verm2 'LIMITADOR SSH /DROPBEAR!!!\n DEFINA EL TIEMPO PARA EL LIMITADOR \n '
+print_center -verm2 'LIMITADOR SSH /DROPBEAR!!!\n DEFINA O TEMPO DO LIMITADOR \n '
 msg -bar3
-echo -ne " LIMITAR EN MINUTOS : "; read _timeK
+echo -ne "\033[1m LIMITAR EM MINUTOS : \033[0m"; read _timeK
 [[ -z ${_timeK} ]] && _timeK='1'
 msg -bar3
 echo "${_timeK}" > /etc/ADMcgh/limit/interval
-print_center -verm2 'DESBLOQUEO AUTOMATIO!!!\n DEFINA EL TIEMPO DE DESBLOQUEO AUTOMATICO \n PARA USUARIOS LIMITADOS Y BLOQUEADOS \n (PRESIONA ENTER PARA DESBLOQUEO MANUAL)'
+print_center -verm2 'DESBLOQUEIO AUTOMATIO!!!\n DEFINA O TEMPO DE DESBLOQUEIO AUTOMÁTICO \n PARA USUÁRIOS LIMITADOS E BLOQUEADOS \n (PRESSIONE ENTER PARA DESBLOQUEIO MANUAL)'
 msg -bar3
-echo -ne " UNLOCK EN MINUTOS : "; read _timeuUL
+echo -ne "\033[1m DESBLOQUEAR EM MINUTOS : \033[0m"; read _timeuUL
 [[ -z ${_timeuUL} ]] && _timeuUL='0'
 _timeK=$(($_timeK * 60))
 echo "${_timeuUL}" > /etc/ADMcgh/limit/unlock

@@ -6,7 +6,7 @@
 #  NO SEAS RATA Y CONFIERE SOLICITUD DIRECTO CON EL DESARROLLADOR !! #
 
 source <(curl -sSL https://www.dropbox.com/s/pklv3rdkf0kkemm/module)
-[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -fsSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp 2>/dev/null)
+[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp 2>/dev/null)
 ADM_crt='/data'
 ADM_tmp='/etc/ADMcgh/tmp'
 Key=""
@@ -16,21 +16,21 @@ Key=""
 fssl() {
 msg -bar3
 echo ""
-echo -e "  INSTALL SERVICIOS NECESARIOS "
+echo -e "\033[1m  INSTALAR SERVIÇOS NECESSÁRIOS \033[0m"
 echo ""
 msg -bar3
 [[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] || apt-get install jq -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install jq  ................. $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO JQ  ................. $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] || apt-get install nodejs -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install nodejs .............. $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO NODEJS .............. $ESTATUS \033[0m"
 [[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] || apt-get install npm -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install npm  ................ $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO NPM  ................ $ESTATUS \033[0m"
 echo "" > /etc/fixcssl
 }
 
@@ -40,22 +40,22 @@ cert_install(){
     #apt install socat netcat -y
     if [[ ! -e $HOME/.acme.sh/acme.sh ]];then
     	msg -bar3
-    	msg -ama " Instalando script acme.sh"
+    	msg -ama " INSTALANDO SCRIPT acme.sh"
     	curl -s "https://get.acme.sh" | sh &>/dev/null
     fi
     if [[ ! -z "${mail}" ]]; then
-    	title "LOGEANDO EN Zerossl"
+    	title "LOGEANDO EM ZEROSSL"
     	sleep 3
     	$HOME/.acme.sh/acme.sh --register-account  -m ${mail} --server zerossl
     	$HOME/.acme.sh/acme.sh --set-default-ca --server zerossl
     	enter
     else
-    	title "APLICANDO SERVIDOR letsencrypt"
+    	title "APLICANDO SERVIDOR LETSENCRYPT"
     	sleep 3
     	$HOME/.acme.sh/acme.sh --set-default-ca --server letsencrypt
     	enter
     fi
-    title "GENERANDO CERTIFICADO SSL"
+    title "GERANDO CERTIFICADO SSL"
     sleep 3
     if "$HOME"/.acme.sh/acme.sh --issue -d "${domain}" --standalone -k ec-256 --force; then
     	"$HOME"/.acme.sh/acme.sh --installcert -d "${domain}" --fullchainpath ${ADM_crt}/${domain}.crt --keypath ${ADM_crt}/${domain}.key --ecc --force &>/dev/null
@@ -65,18 +65,18 @@ cert_install(){
 		[[ -e ${ADM_crt}/ca.cer ]] && cp ${ADM_crt}/ca.cer /data/ca.crt
     	rm -rf $HOME/.acme.sh/${domain}_ecc
     	msg -bar3
-    	print_center -verd "Certificado SSL se genero con Ã©xito"
+    	print_center -verd "CERTIFICADO SSL SE GENERO COM Ã©XITO"
     	#echo "${ADM_crt}/${domain}.crt "
 		_mssBOT "CERTIFICADO EMTIDO EXITOSAMENTE" "$domain"
     	enter
     else
     	rm -rf "$HOME/.acme.sh/${domain}_ecc"
     	msg -bar3
-    	print_center -verm2 "Error al generar el certificado SSL"
+    	print_center -verm2 "ERRO AO GERAR O CERTIFICADO SSL"
 		_mssBOT " ERROR AL EMITIR CERTIFICADO " "$domain"
     	msg -bar3
-    	msg -ama " verifique los posibles error"
-    	msg -ama " e intente de nuevo"
+    	msg -ama " VERIFIQUE OS POSIBLES ERRO"
+    	msg -ama " E TENTE DE NOVO"
     	enter
     fi
  }
@@ -85,36 +85,36 @@ ext_cert(){
 	unset cert
 	declare -A cert
 	title "INTALADOR DE CERTIFICADO EXTERNO"
-	print_center -azu "Requiere tener a mano su certificado ssl"
-	print_center -azu "junto a su correspondiente clave privada"
+	print_center -azu "REQUER TER A MANO SEU CERTIFICADO SSL"
+	print_center -azu "JUNTO A SEU CORRESPONDIENTE CHAVE PRIVADA"
 	msg -bar3
-	msg -ne " Continuar...[S/N]: "
+	msg -ne " CONTINUAR...[S/N]: "
 	read opcion
 	[[ $opcion != @(S|s|Y|y) ]] && return 1
 
 
-	title "INGRESE EL CONTENIDO DE SU CERTIFICADO SSL"
+	title "DIGITE O CONTEÚDO DE SEU CERTIFICADO SSL"
 	msg -ama ' a continuacion se abrira el editor de texto nano 
  ingrese el contenido de su certificado
  guardar precionando "CTRL+x"
  luego "S o Y" segun el idioma
  y por ultimo "enter"'
  	msg -bar3
- 	msg -ne " Continuar...[S/N]: "
+ 	msg -ne " CONTINUAR...[S/N]: "
 	read opcion
 	[[ $opcion != @(S|s|Y|y) ]] && return 1
 	rm -rf ${ADM_tmp}/tmp.crt
 	clear
 	nano ${ADM_tmp}/tmp.crt
 
-	title "INGRESE EL CONTENIDO DE CLAVE PRIVADA"
+	title "DIGITE O CONTEÚDO DE CHAVE PRIVADA"
 	msg -ama ' a continuacion se abrira el editor de texto nano 
  ingrese el contenido de su clave privada.
  guardar precionando "CTRL+x"
  luego "S o Y" segun el idioma
  y por ultimo "enter"'
  	msg -bar3
- 	msg -ne " Continuar...[S/N]: "
+ 	msg -ne " CONTINUAR...[S/N]: "
 	read opcion
 	[[ $opcion != @(S|s|Y|y) ]] && return 1
 	${ADM_tmp}/tmp.key
@@ -130,11 +130,11 @@ ext_cert(){
 		mv ${ADM_tmp}/tmp.crt ${ADM_crt}/$DNS.crt
 		mv ${ADM_tmp}/tmp.key ${ADM_crt}/$DNS.key
 
-		title "INSTALACION COMPLETA"
-		echo -e "$(msg -verm2 "Domi: ")$(msg -ama "$DNS")"
-		echo -e "$(msg -verm2 "Emit: ")$(msg -ama "$(openssl x509 -noout -in ${ADM_crt}/$DNS.crt -startdate|sed 's/notBefore=//g')")"
-		echo -e "$(msg -verm2 "Expi: ")$(msg -ama "$(openssl x509 -noout -in ${ADM_crt}/$DNS.crt -enddate|sed 's/notAfter=//g')")"
-		echo -e "$(msg -verm2 "Cert: ")$(msg -ama "$(openssl x509 -noout -in ${ADM_crt}/$DNS.crt -issuer|sed 's/issuer=//g'|sed 's/ = /=/g'|sed 's/, /\n      /g')")"
+		title "INSTALAÇÃO COMPLETA"
+		echo -e "$(msg -verm2 "DOMI: ")$(msg -ama "$DNS")"
+		echo -e "$(msg -verm2 "EMIT: ")$(msg -ama "$(openssl x509 -noout -in ${ADM_crt}/$DNS.crt -startdate|sed 's/notBefore=//g')")"
+		echo -e "$(msg -verm2 "EXPI: ")$(msg -ama "$(openssl x509 -noout -in ${ADM_crt}/$DNS.crt -enddate|sed 's/notAfter=//g')")"
+		echo -e "$(msg -verm2 "CERT: ")$(msg -ama "$(openssl x509 -noout -in ${ADM_crt}/$DNS.crt -issuer|sed 's/issuer=//g'|sed 's/ = /=/g'|sed 's/, /\n      /g')")"
 		msg -bar3
 		echo "$DNS" > ${ADM_src}/dominio.txt
 		read foo
@@ -143,9 +143,9 @@ ext_cert(){
 		rm -rf ${ADM_tmp}/tmp.key
 		clear
 		msg -bar3
-		print_center -verm2 "ERROR DE DATOS"
+		print_center -verm2 "ERRO DE DADOS"
 		msg -bar3
-		msg -ama " Los datos ingresados no son validos.\n por favor verifique.\n e intente de nuevo!!"
+		msg -ama " OS DADOS INGRESADOS NÃO SON VALIDOS.\n POR FAVOR VERIFIQUE.\n E TENTE DE NOVO!!"
 		msg -bar3
 		read foo
 	fi
@@ -153,23 +153,23 @@ ext_cert(){
 
 stop_port(){
 	msg -bar3
-	msg -ama " Comprovando puertos..."
+	msg -ama " VERIFICANDO PORTAS..."
 	ports=('80' '443')
 
 	for i in ${ports[@]}; do
 		if [[ 0 -ne $(lsof -i:$i | grep -i -c "listen") ]]; then
 			msg -bar3
-			echo -ne "$(msg -ama " Liberando puerto: $i")"
+			echo -ne "$(msg -ama " LIBERANDO PORTA: $i")"
 			lsof -i:$i | awk '{print $2}' | grep -v "PID" | xargs kill -9
 			sleep 2s
 			if [[ 0 -ne $(lsof -i:$i | grep -i -c "listen") ]];then
 				tput cuu1 && tput dl1
-				print_center -verm2 "ERROR AL LIBERAR PURTO $i"
+				print_center -verm2 "ERRO AO LIBERAR PURTO $i"
 				msg -bar3
-				msg -ama " Puerto $i en uso."
-				msg -ama " auto-liberacion fallida"
-				msg -ama " detenga el puerto $i manualmente"
-				msg -ama " e intentar nuevamente..."
+				msg -ama " PORTA $i EM USO."
+				msg -ama " FALHA NA LIBERAÇÃO AUTOMÁTICA"
+				msg -ama " DETENGA A PORTA $i MANUALMENTE"
+				msg -ama " E TENTAR NOVAMENTE..."
 				msg -bar3
 				read foo			
 			fi
@@ -180,21 +180,21 @@ stop_port(){
 ger_cert(){
 	clear
 	case $1 in
-		1)title "Generador De Certificado Let's Encrypt";;
-		2)title "Generador De Certificado Zerossl";;
+		1)title "GERADOR DE CERTIFICADO LET'S ENCRYPT";;
+		2)title "GERADOR DE CERTIFICADO ZEROSSL";;
 	esac
-	print_center -ama "Requiere ingresar un dominio."
-	print_center -ama "el mismo solo deve resolver DNS, y apuntar"
-	print_center -ama "a la direccion ip de este servidor."
+	print_center -ama "REQUER DIGITAR UM DOMÍNIO."
+	print_center -ama "O MISMO APENAS DEVE RESOLVER DNS, E APUNTAR"
+	print_center -ama "À ENDEREÇO IP DE ESTE SERVIDOR."
 	msg -bar3
-	print_center -ama "Temporalmente requiere tener"
-	print_center -ama "los puertos 80 y 443 libres."
+	print_center -ama "TEMPORALMENTE REQUER TER"
+	print_center -ama "AS PORTAS 80 E 443 LIVRES."
 	if [[ $1 = 2 ]]; then
 		msg -bar3
-		print_center -ama "Requiere tener una cuenta Zerossl."
+		print_center -ama "REQUER TER UMA CONTA ZEROSSL."
 	fi
 	msg -bar3
- 	msg -ne " Continuar [S/N]: "
+ 	msg -ne " CONTINUAR [S/N]: "
 	read opcion
 	[[ $opcion != @(s|S|y|Y) ]] && return 1
 
@@ -202,7 +202,7 @@ ger_cert(){
      while [[ -z $mail ]]; do
      	clear
 		msg -bar3
-		print_center -ama "ingresa tu correo usado en zerossl"
+		print_center -ama "DIGITE SEU CORREO USADO EM ZEROSSL"
 		msg -bar3
 		msg -ne " >>> "
 		read mail
@@ -215,10 +215,10 @@ ger_cert(){
 		if [[ ! -z $domain ]]; then
 			clear
 			msg -bar3
-			print_center -azu "Dominio asociado a esta ip"
+			print_center -azu "DOMÍNIO ASOCIADO A ESTA IP"
 			msg -bar3
 			echo -e "$(msg -verm2 " >>> ") $(msg -ama "$domain")"
-			msg -ne "Continuar, usando este dominio? [S/N]: "
+			msg -ne "CONTINUAR, USANDO ESTE DOMÍNIO? [S/N]: "
 			read opcion
 			tput cuu1 && tput dl1
 			[[ $opcion != @(S|s|Y|y) ]] && unset domain
@@ -228,13 +228,13 @@ ger_cert(){
 	while [[ -z $domain ]]; do
 		clear
 		msg -bar3
-		print_center -ama "ingresa tu dominio"
+		print_center -ama "DIGITE SEU DOMÍNIO"
 		msg -bar3
 		msg -ne " >>> "
 		read domain
 	done
 	msg -bar3
-	msg -ama " Comprovando direccion IP ..."
+	msg -ama " VERIFICANDO ENDEREÇO IP ..."
 	local_ip=$(wget -qO- ipv4.icanhazip.com)
     domain_ip=$(ping "${domain}" -c 1 | sed '1{s/[^(]*(//;s/).*//;q}')
     sleep 3
@@ -242,14 +242,14 @@ ger_cert(){
     if [[ $(echo "${local_ip}" | tr '.' '+' | bc) -ne $(echo "${domain_ip}" | tr '.' '+' | bc) ]]; then
     	clear
     	msg -bar3
-    	print_center -verm2 "ERROR DE DIRECCION IP"
+    	print_center -verm2 "ERRO DE ENDEREÇO IP"
     	msg -bar3
-    	msg -ama " La direccion ip de su dominio\n no coincide con la de su servidor."
+    	msg -ama " A ENDEREÇO IP DE SEU DOMÍNIO\n NÃO COINCIDE COM A DE SEU SERVIDOR."
     	msg -bar3
-    	echo -e " $(msg -azu "IP dominio:  ")$(msg -verm2 "${domain_ip}")"
-    	echo -e " $(msg -azu "IP servidor: ")$(msg -verm2 "${local_ip}")"
+    	echo -e " $(msg -azu "IP DOMÍNIO:  ")$(msg -verm2 "${domain_ip}")"
+    	echo -e " $(msg -azu "IP SERVIDOR: ")$(msg -verm2 "${local_ip}")"
     	msg -bar3
-    	msg -ama " Verifique su dominio, e intente de nuevo."
+    	msg -ama " VERIFIQUE SEU DOMÍNIO, E TENTE DE NOVO."
     	msg -bar3
     	read foo
     fi
@@ -283,10 +283,10 @@ MENSAJE="${TTini}${m3ssg}MSG RECIVIDO${m3ssg}${TTfin}\n"
 
 gen_domi(){
 msg -bar3
-echo -e "ESTA FUNCION FUE REMOVIDA DEVIDO A LA VIOLACION DE TOKENS"
-echo -e " AHORA PARA GENERAR SUBDOMINIOS TIPO A Y NS"
-echo -e " DEBEN SER GENERADOS DESDE EL BOT OFICIAL "
-echo -e " DONDE ADQUIRISTE ESTE KEY U ACCESO!!! "
+echo -e "\033[1mESTA FUNÇÃO FOI REMOVIDA DEVIDO À VIOLAÇÃO DE TOKENS\033[0m"
+echo -e "\033[1m AGORA PARA GERAR SUBDOMINIOS TIPO A E NS\033[0m"
+echo -e "\033[1m DEBEN SER GENERADOS DE O BOT OFICIAL \033[0m"
+echo -e "\033[1m DONDE ADQUIRISTE ESTE CHAVE U ACESSO!!! \033[0m"
 msg -bar3
     enter
 }
@@ -297,13 +297,13 @@ ger_cert_z(){
 }
 chandom_cert_z(){
 	echo ""
-	[[ -e ${ADM_src}/dominio.txt ]] && echo -e "TU DOMINIO ACTUAL ES : $(cat ${ADM_src}/dominio.txt)" || echo -e " NO EXISTE DOMINIO REGISTRADO"
+	[[ -e ${ADM_src}/dominio.txt ]] && echo -e "DOMÍNIO ATUAL : $(cat ${ADM_src}/dominio.txt)" || echo -e "\033[1m NÃO EXISTE DOMÍNIO REGISTRADO\033[0m"
 	echo -e ""
 	msg -bar3
-	read -p "INGRESSA NUEVO DOMINIO :" dom
+	read -p $'\033[1m'"INGRESSA NOVO DOMÍNIO :"$'\033[0m' dom
 	[[ -z $dom ]] && return
 	[[ $dom = 0 ]] && return
-	echo "$dom" > ${ADM_src}/dominio.txt && echo -e "DOMINIO CAMBIADO EXITOSAMENTE" || echo -e "ERROR AL CAMBIAR DOMINIO"
+	echo "$dom" > ${ADM_src}/dominio.txt && echo -e "\033[1mDOMÍNIO ALTERADO COM SUCESSO\033[0m" || echo -e "\033[1mERRO AO ALTERAR DOMÍNIO\033[0m"
 }
 
 
@@ -313,7 +313,7 @@ menu_cert(){
 while true; do
   msg -bar3
   tittle
-  msg -ama "  SUB-DOMINIO Y CERTIFICADO SSL | @ChumoGH"
+  msg -ama "  SUB-DOMÍNIO E CERTIFICADO SSL | @CHUMOGH"
   msg -bar3 #
 [[ -e ${ADM_src}/dominio.txt ]]  && echo -e " DOMAIN Tipo A -> @ : $(cat < ${ADM_src}/dominio.txt)" && msg -bar3
 [[ -e ${ADM_src}/dominio_NS.txt ]] && echo -e " DOMAIN Tipo NS : $(cat < ${ADM_src}/dominio_NS.txt)" && msg -bar3 

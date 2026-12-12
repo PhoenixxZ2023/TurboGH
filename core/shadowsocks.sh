@@ -4,7 +4,7 @@ red='\033[0;31m'
 green='\033[0;32m'
 yellow='\033[0;33m'
 plain='\033[0m'
-[[ $EUID -ne 0 ]] && echo -e "[${red}Error${plain}] This script must be run as root!" && exit 1
+[[ $EUID -ne 0 ]] && echo -e "\033[1m[${red}ERRO${plain}] EXECUTE ESTE SCRIPT COMO root!\033[0m" && exit 1
 cur_dir=$( pwd )
 software=(Shadowsocks-Python ShadowsocksR Shadowsocks-Go Shadowsocks-libev)
 libsodium_file="libsodium-1.0.17"
@@ -212,12 +212,12 @@ fi
 }
 autoconf_version(){
 if [ ! "$(command -v autoconf)" ]; then
-echo -e "[${green}Info${plain}] Starting install package autoconf"
+echo -e "\033[1m[${green}INFO${plain}] INSTALANDO O PACOTE AUTOCONF\033[0m"
 if check_sys packageManager yum; then
-yum install -y autoconf > /dev/null 2>&1 || echo -e "[${red}Error:${plain}] Failed to install autoconf"
+yum install -y autoconf > /dev/null 2>&1 || echo -e "\033[1m[${red}ERRO:${plain}] FALHA AO INSTALAR AUTOCONF\033[0m"
 elif check_sys packageManager apt; then
 apt-get -y update > /dev/null 2>&1
-apt-get -y install autoconf > /dev/null 2>&1 || echo -e "[${red}Error:${plain}] Failed to install autoconf"
+apt-get -y install autoconf > /dev/null 2>&1 || echo -e "\033[1m[${red}ERRO:${plain}] FALHA AO INSTALAR AUTOCONF\033[0m"
 fi
 fi
 local autoconf_ver=$(autoconf --version | grep autoconf | grep -oE "[0-9.]+")
@@ -239,7 +239,7 @@ local ipv6=$(wget -qO- -t1 -T2 ipv6.icanhazip.com)
 }
 get_libev_ver(){
 libev_ver=$(wget --no-check-certificate -qO- https://api.github.com/repos/shadowsocks/shadowsocks-libev/releases/latest | grep 'tag_name' | cut -d\" -f4)
-[ -z ${libev_ver} ] && echo -e "[${red}Error${plain}] Get shadowsocks-libev latest version failed" && exit 1
+[ -z ${libev_ver} ] && echo -e "\033[1m[${red}ERRO${plain}] FALHA AO OBTER A ÚLTIMA VERSÃO DO SHADOWSOCKS-LIBEV\033[0m" && exit 1
 }
 get_opsy(){
 [ -f /etc/redhat-release ] && awk '{print ($1,$3~/^[0-9]/?$3:$4)}' /etc/redhat-release && return
@@ -270,12 +270,12 @@ fi
 download(){
 local filename=$(basename $1)
 if [ -f ${1} ]; then
-echo "${filename} [found]"
+echo $'\033[1m'"${filename} [ENCONTRADO]"$'\033[0m'
 else
-echo "${filename} not found, download now..."
+echo $'\033[1m'"${filename} NÃO ENCONTRADO, DOWNLOAD NOW..."$'\033[0m'
 wget --no-check-certificate -c -t3 -T60 -O ${1} ${2}
 if [ $? -ne 0 ]; then
-echo -e "[${red}Error${plain}] Download ${filename} failed."
+echo -e "\033[1m[${red}ERRO${plain}] DOWNLOAD ${filename} FALHOU.\033[0m"
 exit 1
 fi
 fi
@@ -331,10 +331,10 @@ stty $SAVEDSTTY
 error_detect_depends(){
 local command=$1
 local depend=`echo "${command}" | awk '{print $4}'`
-echo -e "[${green}Info${plain}] Starting to install package ${depend}"
+echo -e "\033[1m[${green}INFO${plain}] INSTALANDO O PACOTE ${depend}\033[0m"
 ${command} > /dev/null 2>&1
 if [ $? -ne 0 ]; then
-echo -e "[${red}Error${plain}] Failed to install ${red}${depend}${plain}"
+echo -e "\033[1m[${red}ERRO${plain}] FALHA AO INSTALAR ${red}${depend}${plain}\033[0m"
 exit 1
 fi
 }
@@ -349,10 +349,10 @@ iptables -I INPUT -m state --state NEW -m udp -p udp --dport ${shadowsocksport} 
 /etc/init.d/iptables save
 /etc/init.d/iptables restart
 else
-echo -e "[${green}Info${plain}] port ${green}${shadowsocksport}${plain} already be enabled."
+echo -e "\033[1m[${green}INFO${plain}] PORTA ${green}${shadowsocksport}${plain} JÁ ESTÁ ATIVADA.\033[0m"
 fi
 else
-echo -e "[${yellow}Warning${plain}] iptables looks like not running or not installed, please enable port ${shadowsocksport} manually if necessary."
+echo -e "\033[1m[${yellow}WARNING${plain}] IPTABLES INATIVO OU AUSENTE. SE NECESSÁRIO, LIBERE A PORTA ${shadowsocksport} MANUALMENTE.\033[0m"
 fi
 elif centosversion 7; then
 systemctl status firewalld > /dev/null 2>&1
@@ -362,7 +362,7 @@ firewall-cmd --permanent --zone=${default_zone} --add-port=${shadowsocksport}/tc
 firewall-cmd --permanent --zone=${default_zone} --add-port=${shadowsocksport}/udp
 firewall-cmd --reload
 else
-echo -e "[${yellow}Warning${plain}] firewalld looks like not running or not installed, please enable port ${shadowsocksport} manually if necessary."
+echo -e "\033[1m[${yellow}WARNING${plain}] FIREWALLD INATIVO OU AUSENTE. SE NECESSÁRIO, LIBERE A PORTA ${shadowsocksport} MANUALMENTE.\033[0m"
 fi
 fi
 }
@@ -469,14 +469,14 @@ fi
 }
 install_dependencies(){
 if check_sys packageManager yum; then
-echo -e "[${green}Info${plain}] Checking the EPEL repository..."
+echo -e "\033[1m[${green}INFO${plain}] VERIFICANDO O REPOSITÓRIO EPEL...\033[0m"
 if [ ! -f /etc/yum.repos.d/epel.repo ]; then
 yum install -y epel-release > /dev/null 2>&1
 fi
-[ ! -f /etc/yum.repos.d/epel.repo ] && echo -e "[${red}Error${plain}] Install EPEL repository failed, please check it." && exit 1
+[ ! -f /etc/yum.repos.d/epel.repo ] && echo -e "\033[1m[${red}ERRO${plain}] INSTALAR EPEL REPOSITORY FALHOU, POR FAVOR VERIFICAR IT.\033[0m" && exit 1
 [ ! "$(command -v yum-config-manager)" ] && yum install -y yum-utils > /dev/null 2>&1
 [ x"$(yum-config-manager epel | grep -w enabled | awk '{print $3}')" != x"True" ] && yum-config-manager --enable epel > /dev/null 2>&1
-echo -e "[${green}Info${plain}] Checking the EPEL repository complete..."
+echo -e "\033[1m[${green}INFO${plain}] VERIFICAÇÃO DO REPOSITÓRIO EPEL CONCLUÍDA...\033[0m"
 yum_depends=(
 unzip gzip openssl openssl-devel gcc python python-devel python-setuptools pcre pcre-devel libtool libevent
 autoconf automake make curl curl-devel zlib-devel perl perl-devel cpio expat-devel gettext-devel
@@ -508,36 +508,36 @@ fi
 }
 install_select(){
 if ! install_check; then
-echo -e "[${red}Error${plain}] Your OS is not supported to run it!"
-echo "Please change to CentOS 6+/Debian 7+/Ubuntu 12+ and try again."
+echo -e "\033[1m[${red}ERRO${plain}] SISTEMA OPERACIONAL INCOMPATÍVEL!\033[0m"
+echo "USE UM SISTEMA COMPATÍVEL E TENTE NOVAMENTE."
 exit 1
 fi
 clear
 while true
 do
-echo  "Cual servidor Shadowsocks quieres instalar (recomendado 4):"
+echo  $'\033[1m'"QUAL SERVIDOR SHADOWSOCKS DESEJA INSTALAR (RECOMENDADO 4):"$'\033[0m'
 for ((i=1;i<=${#software[@]};i++ )); do
 hint="${software[$i-1]}"
 echo -e "${green}${i}${plain}) ${hint}"
 done
-read -p "Escribe un numero (Default ${software[0]}):" selected
+read -p $'\033[1m'"DIGITE UM NÚMERO (PADRÃO ${software[0]}):"$'\033[0m' selected
 [ -z "${selected}" ] && selected="1"
 case "${selected}" in
 1|2|3|4)
 echo
-echo "Escogiste = ${software[${selected}-1]}"
+echo "OPÇÃO ESCOLHIDA = ${software[${selected}-1]}"
 echo
 break
 ;;
 *)
-echo -e "[${red}Error${plain}] Por favor escribe un numero del [1-4]"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO DO [1-4]\033[0m"
 ;;
 esac
 done
 }
 install_prepare_password(){
-echo "Escribe una contraseña ${software[${selected}-1]}"
-read -p "(Default password: chumogh):" shadowsockspwd
+echo $'\033[1m'"DIGITE UMA SENHA ${software[${selected}-1]}"$'\033[0m'
+read -p $'\033[1m'"(SENHA PADRÃO: chumogh):"$'\033[0m' shadowsockspwd
 [ -z "${shadowsockspwd}" ] && shadowsockspwd="chumogh"
 echo
 echo "password = ${shadowsockspwd}"
@@ -547,8 +547,8 @@ install_prepare_port() {
 while true
 do
 dport=$(shuf -i 9000-19999 -n 1)
-echo -e "Por favor escribe un puerto ${software[${selected}-1]} [1-65535]"
-read -p "(Default port: ${dport}):" shadowsocksport
+echo -e "\033[1mPOR FAVOR DIGITE UMA PORTA ${software[${selected}-1]} [1-65535]\033[0m"
+read -p $'\033[1m'"(PORTA PADRÃO: ${dport}):"$'\033[0m' shadowsocksport
 [ -z "${shadowsocksport}" ] && shadowsocksport=${dport}
 expr ${shadowsocksport} + 1 &>/dev/null
 if [ $? -eq 0 ]; then
@@ -559,27 +559,27 @@ echo
 break
 fi
 fi
-echo -e "[${red}Error${plain}] Por favor escribe un numero entre [1-65535]"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO ENTRE [1-65535]\033[0m"
 done
 }
 install_prepare_cipher(){
 while true
 do
-echo -e "Escribe el tipo de encriptacion ${software[${selected}-1]}:"
+echo -e "\033[1mDIGITE O TIPO DE CRIPTOGRAFIA ${software[${selected}-1]}:\033[0m"
 if   [[ "${selected}" == "1" || "${selected}" == "4" ]]; then
 for ((i=1;i<=${#common_ciphers[@]};i++ )); do
 hint="${common_ciphers[$i-1]}"
 echo -e "${green}${i}${plain}) ${hint}"
 done
-read -p "Encriptacion(Default: ${common_ciphers[0]}):" pick
+read -p $'\033[1m'"CRIPTOGRAFIA(PADRÃO: ${common_ciphers[0]}):"$'\033[0m' pick
 [ -z "$pick" ] && pick=1
 expr ${pick} + 1 &>/dev/null
 if [ $? -ne 0 ]; then
-echo -e "[${red}Error${plain}] Por favor escribe un numero"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO\033[0m"
 continue
 fi
 if [[ "$pick" -lt 1 || "$pick" -gt ${#common_ciphers[@]} ]]; then
-echo -e "[${red}Error${plain}] Por favor escribe un numero entre 1 y ${#common_ciphers[@]}"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO ENTRE 1 E ${#common_ciphers[@]}\033[0m"
 continue
 fi
 shadowsockscipher=${common_ciphers[$pick-1]}
@@ -588,15 +588,15 @@ for ((i=1;i<=${#r_ciphers[@]};i++ )); do
 hint="${r_ciphers[$i-1]}"
 echo -e "${green}${i}${plain}) ${hint}"
 done
-read -p "Encriptacion(Default: ${r_ciphers[1]}):" pick
+read -p $'\033[1m'"CRIPTOGRAFIA(PADRÃO: ${r_ciphers[1]}):"$'\033[0m' pick
 [ -z "$pick" ] && pick=2
 expr ${pick} + 1 &>/dev/null
 if [ $? -ne 0 ]; then
-echo -e "[${red}Error${plain}] Por favor escribe un numero"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO\033[0m"
 continue
 fi
 if [[ "$pick" -lt 1 || "$pick" -gt ${#r_ciphers[@]} ]]; then
-echo -e "[${red}Error${plain}] Por favor escribe un numero entre 1 y ${#r_ciphers[@]}"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO ENTRE 1 E ${#r_ciphers[@]}\033[0m"
 continue
 fi
 shadowsockscipher=${r_ciphers[$pick-1]}
@@ -605,15 +605,15 @@ for ((i=1;i<=${#go_ciphers[@]};i++ )); do
 hint="${go_ciphers[$i-1]}"
 echo -e "${green}${i}${plain}) ${hint}"
 done
-read -p "Encriptacion(Default: ${go_ciphers[0]}):" pick
+read -p $'\033[1m'"CRIPTOGRAFIA(PADRÃO: ${go_ciphers[0]}):"$'\033[0m' pick
 [ -z "$pick" ] && pick=1
 expr ${pick} + 1 &>/dev/null
 if [ $? -ne 0 ]; then
-echo -e "[${red}Error${plain}] Por favor escribe un numero"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO\033[0m"
 continue
 fi
 if [[ "$pick" -lt 1 || "$pick" -gt ${#go_ciphers[@]} ]]; then
-echo -e "[${red}Error${plain}] Por favor escribe un numero entre 1 y ${#go_ciphers[@]}"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO ENTRE 1 E ${#go_ciphers[@]}\033[0m"
 continue
 fi
 shadowsockscipher=${go_ciphers[$pick-1]}
@@ -627,20 +627,20 @@ done
 install_prepare_protocol(){
 while true
 do
-echo -e "Escoge un protocolo ${software[${selected}-1]}:"
+echo -e "\033[1mESCOLHA UM PROTOCOLO ${software[${selected}-1]}:\033[0m"
 for ((i=1;i<=${#protocols[@]};i++ )); do
 hint="${protocols[$i-1]}"
 echo -e "${green}${i}${plain}) ${hint}"
 done
-read -p "Protocolo(Default: ${protocols[0]}):" protocol
+read -p $'\033[1m'"PROTOCOLO(PADRÃO: ${protocols[0]}):"$'\033[0m' protocol
 [ -z "$protocol" ] && protocol=1
 expr ${protocol} + 1 &>/dev/null
 if [ $? -ne 0 ]; then
-echo -e "[${red}Error${plain}] Por favor escribe un numero"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO\033[0m"
 continue
 fi
 if [[ "$protocol" -lt 1 || "$protocol" -gt ${#protocols[@]} ]]; then
-echo -e "[${red}Error${plain}] Por favor escribe un numero entre 1 y ${#protocols[@]}"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO ENTRE 1 E ${#protocols[@]}\033[0m"
 continue
 fi
 shadowsockprotocol=${protocols[$protocol-1]}
@@ -653,20 +653,20 @@ done
 install_prepare_obfs(){
 while true
 do
-echo -e "Please select obfs for ${software[${selected}-1]}:"
+echo -e "\033[1mSELECIONE A OFUSCAÇÃO PARA ${software[${selected}-1]}:\033[0m"
 for ((i=1;i<=${#obfs[@]};i++ )); do
 hint="${obfs[$i-1]}"
 echo -e "${green}${i}${plain}) ${hint}"
 done
-read -p "Obfs(Default: ${obfs[0]}):" r_obfs
+read -p $'\033[1m'"OBFS(PADRÃO: ${obfs[0]}):"$'\033[0m' r_obfs
 [ -z "$r_obfs" ] && r_obfs=1
 expr ${r_obfs} + 1 &>/dev/null
 if [ $? -ne 0 ]; then
-echo -e "[${red}Error${plain}] Por favor escribe un numero"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO\033[0m"
 continue
 fi
 if [[ "$r_obfs" -lt 1 || "$r_obfs" -gt ${#obfs[@]} ]]; then
-echo -e "[${red}Error${plain}] Por favor escoge un numero entre 1 y ${#obfs[@]}"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR ESCOLHA UM NÚMERO ENTRE 1 E ${#obfs[@]}\033[0m"
 continue
 fi
 shadowsockobfs=${obfs[$r_obfs-1]}
@@ -680,38 +680,38 @@ install_prepare_libev_obfs(){
 if autoconf_version || centosversion 6; then
 while true
 do
-echo -e "Quieres instalar simple-obfs para ${software[${selected}-1]}? [y/n]"
-read -p "(default: n):" libev_obfs
+echo -e "\033[1mDESEJA INSTALAR SIMPLES-OBFS PARA ${software[${selected}-1]}? [E/N]\033[0m"
+read -p $'\033[1m'"(PADRÃO: N):"$'\033[0m' libev_obfs
 [ -z "$libev_obfs" ] && libev_obfs=n
 case "${libev_obfs}" in
 y|Y|n|N)
 echo
-echo "Escogiste = ${libev_obfs}"
+echo "OPÇÃO ESCOLHIDA = ${libev_obfs}"
 echo
 break
 ;;
 *)
-echo -e "[${red}Error${plain}] Por favor solo escribe [y/n]"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR APENAS DIGITE [E/N]\033[0m"
 ;;
 esac
 done
 if [ "${libev_obfs}" == "y" ] || [ "${libev_obfs}" == "Y" ]; then
 while true
 do
-echo -e "Por favor selecciona el simple-obfs:"
+echo -e "\033[1mPOR FAVOR SELECIONE O SIMPLES-OBFS:\033[0m"
 for ((i=1;i<=${#obfs_libev[@]};i++ )); do
 hint="${obfs_libev[$i-1]}"
 echo -e "${green}${i}${plain}) ${hint}"
 done
-read -p "Obfs(Default: ${obfs_libev[0]}):" r_libev_obfs
+read -p $'\033[1m'"OBFS(PADRÃO: ${obfs_libev[0]}):"$'\033[0m' r_libev_obfs
 [ -z "$r_libev_obfs" ] && r_libev_obfs=1
 expr ${r_libev_obfs} + 1 &>/dev/null
 if [ $? -ne 0 ]; then
-echo -e "[${red}Error${plain}] Por favor escribe un numero"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO\033[0m"
 continue
 fi
 if [[ "$r_libev_obfs" -lt 1 || "$r_libev_obfs" -gt ${#obfs_libev[@]} ]]; then
-echo -e "[${red}Error${plain}] Por favor escribe un numero entre 1 y ${#obfs_libev[@]}"
+echo -e "\033[1m[${red}ERRO${plain}] POR FAVOR DIGITE UM NÚMERO ENTRE 1 E ${#obfs_libev[@]}\033[0m"
 continue
 fi
 shadowsocklibev_obfs=${obfs_libev[$r_libev_obfs-1]}
@@ -722,7 +722,7 @@ break
 done
 fi
 else
-echo -e "[${green}Info${plain}] autoconf version is less than 2.67, simple-obfs for ${software[${selected}-1]} installation has been skipped"
+echo -e "\033[1m[${green}INFO${plain}] VERSÃO DO AUTOCONF INFERIOR A 2.67, SIMPLE-OBFS PARA ${software[${selected}-1]} INSTALAÇÃO IGNORADA\033[0m"
 fi
 }
 install_prepare(){
@@ -741,7 +741,7 @@ install_prepare_protocol
 install_prepare_obfs
 fi
 echo
-echo "Presiona cualquier tecla para continuar...o Presiona Ctrl+C para cancelar"
+echo $'\033[1m'"PRESSIONE QUALQUER TECLA PARA CONTINUAR...OU PRESSIONE CTRL+C PARA CANCELAR"$'\033[0m'
 char=`get_char`
 }
 install_libsodium(){
@@ -752,12 +752,12 @@ tar zxf ${libsodium_file}.tar.gz
 cd ${libsodium_file}
 ./configure --prefix=/usr && make && make install
 if [ $? -ne 0 ]; then
-echo -e "[${red}Error${plain}] ${libsodium_file} install failed."
+echo -e "\033[1m[${red}ERRO${plain}] ${libsodium_file} INSTALAR FALHOU.\033[0m"
 install_cleanup
 exit 1
 fi
 else
-echo -e "[${green}Info${plain}] ${libsodium_file} already installed."
+echo -e "\033[1m[${green}INFO${plain}] ${libsodium_file} JÁ INSTALADO.\033[0m"
 fi
 }
 install_mbedtls(){
@@ -769,19 +769,19 @@ cd ${mbedtls_file}
 make SHARED=1 CFLAGS=-fPIC
 make DESTDIR=/usr install
 if [ $? -ne 0 ]; then
-echo -e "[${red}Error${plain}] ${mbedtls_file} install failed."
+echo -e "\033[1m[${red}ERRO${plain}] ${mbedtls_file} INSTALAR FALHOU.\033[0m"
 install_cleanup
 exit 1
 fi
 else
-echo -e "[${green}Info${plain}] ${mbedtls_file} already installed."
+echo -e "\033[1m[${green}INFO${plain}] ${mbedtls_file} JÁ INSTALADO.\033[0m"
 fi
 }
 install_shadowsocks_python(){
 cd ${cur_dir}
 unzip -q ${shadowsocks_python_file}.zip
 if [ $? -ne 0 ];then
-echo -e "[${red}Error${plain}] unzip ${shadowsocks_python_file}.zip failed, please check unzip command."
+echo -e "\033[1m[${red}ERRO${plain}] UNZIP ${shadowsocks_python_file}.ZIP FALHOU, POR FAVOR VERIFICAR UNZIP COMMAND.\033[0m"
 install_cleanup
 exit 1
 fi
@@ -798,7 +798,7 @@ update-rc.d -f ${service_name} defaults
 fi
 else
 echo
-echo -e "[${red}Error${plain}] ${software[0]} install failed."
+echo -e "\033[1m[${red}ERRO${plain}] ${software[0]} INSTALAR FALHOU.\033[0m"
 install_cleanup
 exit 1
 fi
@@ -818,7 +818,7 @@ update-rc.d -f ${service_name} defaults
 fi
 else
 echo
-echo -e "[${red}Error${plain}] ${software[1]} install failed."
+echo -e "\033[1m[${red}ERRO${plain}] ${software[1]} INSTALAR FALHOU.\033[0m"
 install_cleanup
 exit 1
 fi
@@ -828,7 +828,7 @@ cd ${cur_dir}
 if is_64bit; then
 gzip -d ${shadowsocks_go_file_64}.gz
 if [ $? -ne 0 ];then
-echo -e "[${red}Error${plain}] Decompress ${shadowsocks_go_file_64}.gz failed."
+echo -e "\033[1m[${red}ERRO${plain}] DECOMPRESS ${shadowsocks_go_file_64}.GZ FALHOU.\033[0m"
 install_cleanup
 exit 1
 fi
@@ -836,7 +836,7 @@ mv -f ${shadowsocks_go_file_64} /usr/bin/shadowsocks-server
 else
 gzip -d ${shadowsocks_go_file_32}.gz
 if [ $? -ne 0 ];then
-echo -e "[${red}Error${plain}] Decompress ${shadowsocks_go_file_32}.gz failed."
+echo -e "\033[1m[${red}ERRO${plain}] DECOMPRESS ${shadowsocks_go_file_32}.GZ FALHOU.\033[0m"
 install_cleanup
 exit 1
 fi
@@ -854,7 +854,7 @@ update-rc.d -f ${service_name} defaults
 fi
 else
 echo
-echo -e "[${red}Error${plain}] ${software[2]} install failed."
+echo -e "\033[1m[${red}ERRO${plain}] ${software[2]} INSTALAR FALHOU.\033[0m"
 install_cleanup
 exit 1
 fi
@@ -875,7 +875,7 @@ update-rc.d -f ${service_name} defaults
 fi
 else
 echo
-echo -e "[${red}Error${plain}] ${software[3]} install failed."
+echo -e "\033[1m[${red}ERRO${plain}] ${software[3]} INSTALAR FALHOU.\033[0m"
 install_cleanup
 exit 1
 fi
@@ -884,12 +884,12 @@ install_shadowsocks_libev_obfs(){
 if [ "${libev_obfs}" == "y" ] || [ "${libev_obfs}" == "Y" ]; then
 cd ${cur_dir}
 git clone https://github.com/shadowsocks/simple-obfs.git
-[ -d simple-obfs ] && cd simple-obfs || echo -e "[${red}Error:${plain}] Failed to git clone simple-obfs."
+[ -d simple-obfs ] && cd simple-obfs || echo -e "\033[1m[${red}ERRO:${plain}] FALHOU TO GIT CLONE SIMPLES-OBFS.\033[0m"
 git submodule update --init --recursive
 if centosversion 6; then
 if [ ! "$(command -v autoconf268)" ]; then
-echo -e "[${green}Info${plain}] Starting install autoconf268..."
-yum install -y autoconf268 > /dev/null 2>&1 || echo -e "[${red}Error:${plain}] Failed to install autoconf268."
+echo -e "\033[1m[${green}INFO${plain}] INICIANDO INSTALAR autoconf268...\033[0m"
+yum install -y autoconf268 > /dev/null 2>&1 || echo -e "\033[1m[${red}ERRO:${plain}] FALHA AO INSTALAR autoconf268.\033[0m"
 fi
 sed -i 's/autoreconf/autoreconf268/' autogen.sh
 sed -i 's@^#include <ev.h>@#include <libev/ev.h>@' src/local.h
@@ -900,7 +900,7 @@ fi
 make
 make install
 if [ ! "$(command -v obfs-server)" ]; then
-echo -e "[${red}Error${plain}] simple-obfs for ${software[${selected}-1]} install failed."
+echo -e "\033[1m[${red}ERRO${plain}] SIMPLE-OBFS PARA ${software[${selected}-1]} INSTALAR FALHOU.\033[0m"
 install_cleanup
 exit 1
 fi
@@ -911,57 +911,57 @@ install_completed_python(){
 clear
 ${shadowsocks_python_init} start
 echo
-echo -e "Felicidades, ${green}${software[0]}${plain} server install completed!"
+echo -e "\033[1mPARABÉNS, ${green}${software[0]}${plain} INSTALAÇÃO DO SERVIDOR CONCLUÍDA!\033[0m"
 echo -e "IP        : ${red} $(get_ip) ${plain}"
-echo -e "Port      : ${red} ${shadowsocksport} ${plain}"
-echo -e "Password         : ${red} ${shadowsockspwd} ${plain}"
-echo -e "Metodo de Encriptacion: ${red} ${shadowsockscipher} ${plain}"
+echo -e "\033[1mPORTA      : ${red} ${shadowsocksport} ${plain}\033[0m"
+echo -e "\033[1mSENHA         : ${red} ${shadowsockspwd} ${plain}\033[0m"
+echo -e "\033[1mMÉTODO DE CRIPTOGRAFIA: ${red} ${shadowsockscipher} ${plain}\033[0m"
 }
 install_completed_r(){
 clear
 ${shadowsocks_r_init} start
 echo
-echo -e "Felicidades, ${green}${software[1]}${plain} server install completed!"
+echo -e "\033[1mPARABÉNS, ${green}${software[1]}${plain} INSTALAÇÃO DO SERVIDOR CONCLUÍDA!\033[0m"
 echo -e "IP        : ${red} $(get_ip) ${plain}"
-echo -e "Port      : ${red} ${shadowsocksport} ${plain}"
-echo -e "Password         : ${red} ${shadowsockspwd} ${plain}"
-echo -e "Protocol         : ${red} ${shadowsockprotocol} ${plain}"
-echo -e "Obfs             : ${red} ${shadowsockobfs} ${plain}"
-echo -e "Metodo de Encriptacion: ${red} ${shadowsockscipher} ${plain}"
+echo -e "\033[1mPORTA      : ${red} ${shadowsocksport} ${plain}\033[0m"
+echo -e "\033[1mSENHA         : ${red} ${shadowsockspwd} ${plain}\033[0m"
+echo -e "\033[1mPROTOCOLO        : ${red} ${shadowsockprotocol} ${plain}\033[0m"
+echo -e "\033[1mOBFS             : ${red} ${shadowsockobfs} ${plain}\033[0m"
+echo -e "\033[1mMÉTODO DE CRIPTOGRAFIA: ${red} ${shadowsockscipher} ${plain}\033[0m"
 }
 install_completed_go(){
 clear
 ${shadowsocks_go_init} start
 echo
-echo -e "Felicidades, ${green}${software[2]}${plain} server install completed!"
+echo -e "\033[1mPARABÉNS, ${green}${software[2]}${plain} INSTALAÇÃO DO SERVIDOR CONCLUÍDA!\033[0m"
 echo -e "IP        : ${red} $(get_ip) ${plain}"
-echo -e "Port      : ${red} ${shadowsocksport} ${plain}"
-echo -e "Password         : ${red} ${shadowsockspwd} ${plain}"
-echo -e "Metodo de Encriptacion: ${red} ${shadowsockscipher} ${plain}"
+echo -e "\033[1mPORTA      : ${red} ${shadowsocksport} ${plain}\033[0m"
+echo -e "\033[1mSENHA         : ${red} ${shadowsockspwd} ${plain}\033[0m"
+echo -e "\033[1mMÉTODO DE CRIPTOGRAFIA: ${red} ${shadowsockscipher} ${plain}\033[0m"
 }
 install_completed_libev(){
 clear
 ldconfig
 ${shadowsocks_libev_init} start
 echo
-echo -e "Felicidades, ${green}${software[3]}${plain} instalacion completada!"
+echo -e "\033[1mPARABÉNS, ${green}${software[3]}${plain} INSTALAÇÃO CONCLUÍDA!\033[0m"
 echo -e "IP        : ${red} $(get_ip) ${plain}"
-echo -e "Port      : ${red} ${shadowsocksport} ${plain}"
-echo -e "Password         : ${red} ${shadowsockspwd} ${plain}"
+echo -e "\033[1mPORTA      : ${red} ${shadowsocksport} ${plain}\033[0m"
+echo -e "\033[1mSENHA         : ${red} ${shadowsockspwd} ${plain}\033[0m"
 if [ "$(command -v obfs-server)" ]; then
-echo -e "Obfs             : ${red} ${shadowsocklibev_obfs} ${plain}"
+echo -e "\033[1mOBFS             : ${red} ${shadowsocklibev_obfs} ${plain}\033[0m"
 fi
-echo -e "Metodo de Encriptacion: ${red} ${shadowsockscipher} ${plain}"
+echo -e "\033[1mMÉTODO DE CRIPTOGRAFIA: ${red} ${shadowsockscipher} ${plain}\033[0m"
 }
 qr_generate_python(){
 if [ "$(command -v qrencode)" ]; then
 local tmp=$(echo -n "${shadowsockscipher}:${shadowsockspwd}@$(get_ip):${shadowsocksport}" | base64 -w0)
 local qr_code="ss://${tmp}"
 echo
-echo "Codigo QR: (Para Shadowsocks Windows, OSX, Android y iOS)"
+echo $'\033[1m'"CÓDIGO QR: (PARA SHADOWSOCKS WINDOWS, OSX, ANDROID E IOS)"$'\033[0m'
 echo -e "${green} ${qr_code} ${plain}"
 echo -n "${qr_code}" | qrencode -s8 -o ${cur_dir}/shadowsocks_python_qr.png
-echo "Tu codigo QR fue guardado en la siguiente direccion:"
+echo $'\033[1m'"SEU CÓDIGO QR FOI SALVO NO SEGUINTE ENDEREÇO:"$'\033[0m'
 echo -e "${green} ${cur_dir}/shadowsocks_python_qr.png ${plain}"
 fi
 }
@@ -971,10 +971,10 @@ local tmp1=$(echo -n "${shadowsockspwd}" | base64 -w0 | sed 's/=//g;s/\//_/g;s/+
 local tmp2=$(echo -n "$(get_ip):${shadowsocksport}:${shadowsockprotocol}:${shadowsockscipher}:${shadowsockobfs}:${tmp1}/?obfsparam=" | base64 -w0)
 local qr_code="ssr://${tmp2}"
 echo
-echo "Codigo QR: (Para ShadowsocksR Windows, Android)"
+echo $'\033[1m'"CÓDIGO QR: (PARA SHADOWSOCKSR WINDOWS, ANDROID)"$'\033[0m'
 echo -e "${green} ${qr_code} ${plain}"
 echo -n "${qr_code}" | qrencode -s8 -o ${cur_dir}/shadowsocks_r_qr.png
-echo "Tu codigo QR fue guardado en la siguiente direccion como PNG:"
+echo $'\033[1m'"SEU CÓDIGO QR FOI SALVO NO SEGUINTE ENDEREÇO COMO PNG:"$'\033[0m'
 echo -e "${green} ${cur_dir}/shadowsocks_r_qr.png ${plain}"
 fi
 }
@@ -983,10 +983,10 @@ if [ "$(command -v qrencode)" ]; then
 local tmp=$(echo -n "${shadowsockscipher}:${shadowsockspwd}@$(get_ip):${shadowsocksport}" | base64 -w0)
 local qr_code="ss://${tmp}"
 echo
-echo "Codigo QR: (Para Shadowsocks Windows, OSX, Android y iOS)"
+echo $'\033[1m'"CÓDIGO QR: (PARA SHADOWSOCKS WINDOWS, OSX, ANDROID E IOS)"$'\033[0m'
 echo -e "${green} ${qr_code} ${plain}"
 echo -n "${qr_code}" | qrencode -s8 -o ${cur_dir}/shadowsocks_go_qr.png
-echo "Tu codigo QR fue guardado en la siguiente direccion como PNG:"
+echo $'\033[1m'"SEU CÓDIGO QR FOI SALVO NO SEGUINTE ENDEREÇO COMO PNG:"$'\033[0m'
 echo -e "${green} ${cur_dir}/shadowsocks_go_qr.png ${plain}"
 fi
 }
@@ -995,10 +995,10 @@ if [ "$(command -v qrencode)" ]; then
 local tmp=$(echo -n "${shadowsockscipher}:${shadowsockspwd}@$(get_ip):${shadowsocksport}" | base64 -w0)
 local qr_code="ss://${tmp}"
 echo
-echo "Codigo QR: (Para Shadowsocks Windows, OSX, Android y iOS)"
+echo $'\033[1m'"CÓDIGO QR: (PARA SHADOWSOCKS WINDOWS, OSX, ANDROID E IOS)"$'\033[0m'
 echo -e "${green} ${qr_code} ${plain}"
 echo -n "${qr_code}" | qrencode -s8 -o ${cur_dir}/shadowsocks_libev_qr.png
-echo "Tu codigo QR fue guardado en la siguiente direccion como PNG:"
+echo $'\033[1m'"SEU CÓDIGO QR FOI SALVO NO SEGUINTE ENDEREÇO COMO PNG:"$'\033[0m'
 echo -e "${green} ${cur_dir}/shadowsocks_libev_qr.png ${plain}"
 fi
 }
@@ -1028,8 +1028,8 @@ install_completed_libev
 qr_generate_libev
 fi
 echo
-echo "ChumoGH - Shadowsocks"
-echo "t.me/ChumoGH"
+echo $'\033[1m'"CHUMOGH - SHADOWSOCKS"$'\033[0m'
+echo $'\033[1m'"t.me/CHUMOGH"$'\033[0m'
 echo
 }
 install_cleanup(){
@@ -1057,7 +1057,7 @@ install_cleanup
 }
 uninstall_shadowsocks_python(){
 printf "Estas seguro que quieres desinstalar ${red}${software[0]}${plain}? [y/n]\n"
-read -p "(default: n):" answer
+read -p $'\033[1m'"(PADRÃO: N):"$'\033[0m' answer
 [ -z ${answer} ] && answer="n"
 if [ "${answer}" == "y" ] || [ "${answer}" == "Y" ]; then
 ${shadowsocks_python_init} status > /dev/null 2>&1
@@ -1077,16 +1077,16 @@ if [ -f /usr/local/shadowsocks_python.log ]; then
 cat /usr/local/shadowsocks_python.log | xargs rm -rf
 rm -f /usr/local/shadowsocks_python.log
 fi
-echo -e "[${green}Info${plain}] ${software[0]} desinstalacion exitosa"
+echo -e "\033[1m[${green}INFO${plain}] ${software[0]} DESINSTALAÇÃO BEM-SUCEDIDA\033[0m"
 else
 echo
-echo -e "[${green}Info${plain}] ${software[0]} desinstalacion cancelada..."
+echo -e "\033[1m[${green}INFO${plain}] ${software[0]} DESINSTALAÇÃO CANCELADA...\033[0m"
 echo
 fi
 }
 uninstall_shadowsocks_r(){
 printf "Estas seguro que quieres desinstalar ${red}${software[1]}${plain}? [y/n]\n"
-read -p "(default: n):" answer
+read -p $'\033[1m'"(PADRÃO: N):"$'\033[0m' answer
 [ -z ${answer} ] && answer="n"
 if [ "${answer}" == "y" ] || [ "${answer}" == "Y" ]; then
 ${shadowsocks_r_init} status > /dev/null 2>&1
@@ -1103,16 +1103,16 @@ rm -fr $(dirname ${shadowsocks_r_config})
 rm -f ${shadowsocks_r_init}
 rm -f /var/log/shadowsocks.log
 rm -fr /usr/local/shadowsocks
-echo -e "[${green}Info${plain}] ${software[1]} Desinstalacion exitosa"
+echo -e "\033[1m[${green}INFO${plain}] ${software[1]} DESINSTALAÇÃO BEM-SUCEDIDA\033[0m"
 else
 echo
-echo -e "[${green}Info${plain}] ${software[1]} Desinstalacion cancelada..."
+echo -e "\033[1m[${green}INFO${plain}] ${software[1]} DESINSTALAÇÃO CANCELADA...\033[0m"
 echo
 fi
 }
 uninstall_shadowsocks_go(){
 printf "Estas seguro que quieres desinstalar ${red}${software[2]}${plain}? [y/n]\n"
-read -p "(default: n):" answer
+read -p $'\033[1m'"(PADRÃO: N):"$'\033[0m' answer
 [ -z ${answer} ] && answer="n"
 if [ "${answer}" == "y" ] || [ "${answer}" == "Y" ]; then
 ${shadowsocks_go_init} status > /dev/null 2>&1
@@ -1128,16 +1128,16 @@ fi
 rm -fr $(dirname ${shadowsocks_go_config})
 rm -f ${shadowsocks_go_init}
 rm -f /usr/bin/shadowsocks-server
-echo -e "[${green}Info${plain}] ${software[2]} desinstalacion exitosa"
+echo -e "\033[1m[${green}INFO${plain}] ${software[2]} DESINSTALAÇÃO BEM-SUCEDIDA\033[0m"
 else
 echo
-echo -e "[${green}Info${plain}] ${software[2]} desinstalacion cancelada..."
+echo -e "\033[1m[${green}INFO${plain}] ${software[2]} DESINSTALAÇÃO CANCELADA...\033[0m"
 echo
 fi
 }
 uninstall_shadowsocks_libev(){
 printf "Estas seguro que quieres desinstalar ${red}${software[3]}${plain}? [y/n]\n"
-read -p "(default: n):" answer
+read -p $'\033[1m'"(PADRÃO: N):"$'\033[0m' answer
 [ -z ${answer} ] && answer="n"
 if [ "${answer}" == "y" ] || [ "${answer}" == "Y" ]; then
 ${shadowsocks_libev_init} status > /dev/null 2>&1
@@ -1172,31 +1172,31 @@ rm -f /usr/local/share/man/man1/ss-nat.1
 rm -f /usr/local/share/man/man8/shadowsocks-libev.8
 rm -fr /usr/local/share/doc/shadowsocks-libev
 rm -f ${shadowsocks_libev_init}
-echo -e "[${green}Info${plain}] ${software[3]} desinstalacion exitosa"
+echo -e "\033[1m[${green}INFO${plain}] ${software[3]} DESINSTALAÇÃO BEM-SUCEDIDA\033[0m"
 else
 echo
-echo -e "[${green}Info${plain}] ${software[3]} desinstalacion cancelada..."
+echo -e "\033[1m[${green}INFO${plain}] ${software[3]} DESINSTALAÇÃO CANCELADA...\033[0m"
 echo
 fi
 }
 uninstall_shadowsocks(){
 while true
 do
-echo  "Cual servidor Shadowsocks quieres desinstalar?"
+echo  $'\033[1m'"QUAL SERVIDOR SHADOWSOCKS DESEJA DESINSTALAR?"$'\033[0m'
 for ((i=1;i<=${#software[@]};i++ )); do
 hint="${software[$i-1]}"
 echo -e "${green}${i}${plain}) ${hint}"
 done
-read -p "Escoge un numero [1-4]:" un_select
+read -p $'\033[1m'"ESCOLHA UM NÚMERO [1-4]:"$'\033[0m' un_select
 case "${un_select}" in
 1|2|3|4)
 echo
-echo "Escogiste = ${software[${un_select}-1]}"
+echo "OPÇÃO ESCOLHIDA = ${software[${un_select}-1]}"
 echo
 break
 ;;
 *)
-echo -e "[${red}Error${plain}] escoge un numero [1-4]"
+echo -e "\033[1m[${red}ERRO${plain}] ESCOLHA UM NÚMERO [1-4]\033[0m"
 ;;
 esac
 done
@@ -1204,7 +1204,7 @@ if   [ "${un_select}" == "1" ]; then
 if [ -f ${shadowsocks_python_init} ]; then
 uninstall_shadowsocks_python
 else
-echo -e "[${red}Error${plain}] ${software[${un_select}-1]} no instalado, por favor verifica e intenta de nuevo."
+echo -e "\033[1m[${red}ERRO${plain}] ${software[${un_select}-1]} NÃO INSTALADO, POR FAVOR VERIFIQUE E TENTE DE NOVO.\033[0m"
 echo
 exit 1
 fi
@@ -1212,7 +1212,7 @@ elif [ "${un_select}" == "2" ]; then
 if [ -f ${shadowsocks_r_init} ]; then
 uninstall_shadowsocks_r
 else
-echo -e "[${red}Error${plain}] ${software[${un_select}-1]} no instalado, por favor verifica e intenta de nuevo."
+echo -e "\033[1m[${red}ERRO${plain}] ${software[${un_select}-1]} NÃO INSTALADO, POR FAVOR VERIFIQUE E TENTE DE NOVO.\033[0m"
 echo
 exit 1
 fi
@@ -1220,7 +1220,7 @@ elif [ "${un_select}" == "3" ]; then
 if [ -f ${shadowsocks_go_init} ]; then
 uninstall_shadowsocks_go
 else
-echo -e "[${red}Error${plain}] ${software[${un_select}-1]} no instalado, por favor verifica e intenta de nuevo."
+echo -e "\033[1m[${red}ERRO${plain}] ${software[${un_select}-1]} NÃO INSTALADO, POR FAVOR VERIFIQUE E TENTE DE NOVO.\033[0m"
 echo
 exit 1
 fi
@@ -1228,7 +1228,7 @@ elif [ "${un_select}" == "4" ]; then
 if [ -f ${shadowsocks_libev_init} ]; then
 uninstall_shadowsocks_libev
 else
-echo -e "[${red}Error${plain}] ${software[${un_select}-1]} no instalado, por favor verifica e intenta de nuevo."
+echo -e "\033[1m[${red}ERRO${plain}] ${software[${un_select}-1]} NÃO INSTALADO, POR FAVOR VERIFIQUE E TENTE DE NOVO.\033[0m"
 echo
 exit 1
 fi
@@ -1241,7 +1241,7 @@ install|uninstall)
 ${action}_shadowsocks
 ;;
 *)
-echo "Arguments error! [${action}]"
+echo $'\033[1m'"ARGUMENTS ERRO! [${action}]"$'\033[0m'
 echo "Usage: $(basename $0) [install|uninstall]"
 ;;
 esac

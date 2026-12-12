@@ -14,14 +14,14 @@ export DEBIAN_FRONTEND=noninteractive
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games/
 front_file_local='/bin/ejecutar/msg'
 ENLACES=(
-    "https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/msg"
-    "https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/msg"
-	"https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp"
+    "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/msg"
+    "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/core/msg"
+	"https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp"
 )
 SERVIDORES=(
-    "GitHUB"
-    "DropBox"
-    "ChumoGH SIte"
+    "GITHUB"
+    "GITHUB • TURBOGH"
+    "GITHUB • ESTILOS"
 )
 mkdir -p /bin/ejecutar
 descargar() {
@@ -29,19 +29,19 @@ descargar() {
 
     # Si ya se descargó, salir
     if [[ -s "$front_file_local" ]]; then
-        echo "✅ Archivo ya existe en $front_file_local"
+        echo $'\033[1m'"✅ ARQUIVO JÁ EXISTE EM $front_file_local"$'\033[0m'
         return 0
     fi
 
     # Si nos pasamos del último enlace, fallo
     if [[ $indice -ge ${#ENLACES[@]} ]]; then
-        echo "❌ No se pudo descargar el archivo desde ninguno de los enlaces."
+        echo $'\033[1m'"❌ NÃO FOI POSSÍVEL BAIXAR O ARQUIVO."$'\033[0m'
         return 1
     fi
 
     local url=${ENLACES[$indice]}
 	local servidor=${SERVIDORES[$indice]}
-    echo -ne "🔄 Intentando descargar desde: $servidor"
+    echo -ne "\033[1m🔄 BAIXANDO DE $servidor\033[0m"
 
     # Intentar descargar con wget
     if wget -q --no-check-certificate -t3 -T3 -O "$front_file_local" "$url"; then
@@ -50,7 +50,7 @@ descargar() {
 		source ${front_file_local}
         return 0
     else
-        echo -e "⚠️ /n $servidor Fallo. Reintentando con otro...\n"
+        echo -e "\033[1m⚠️ FALHA EM $servidor. TENTANDO OUTRA FONTE...\033[0m\n"
         descargar $((indice+1))  # Recursión
     fi
 }
@@ -70,28 +70,28 @@ repo_install(){
  Ubuntu)List_SRC=$(echo $system|awk '{print $2}'|cut -d '.' -f1,2);; 
  esac 
 
-  link="https://raw.githubusercontent.com/karl1999x/ChumoGH/main/repos/$List_SRC.list"
+  link="https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/repos/$List_SRC.list"
   case $List_SRC in
     8*|9*|10*|11*|12*|16.04*|18.04*|20.04*|20.10*|21.04*|21.10*|22.04*) [[ ! -e /etc/apt/sources.list.back ]] && cp /etc/apt/sources.list /etc/apt/sources.list.back
                                                                     wget -O /etc/apt/sources.list ${link} &>/dev/null;;
-	*) echo "No se actualiza la lista de repositorios para esta versión."
+	*) echo $'\033[1m'"NÃO SE ATUALIZA A LISTA DE REPOSITÓRIOS PARA ESTA VERSÃO."$'\033[0m'
     return 1;;
   esac
 }
 
 # Preguntar al usuario si desea actualizar la lista de repositorios
 msg -bar3
-print_center -verm2 '\n\nADVERTENCIA!!!\n\n'
+print_center -verm2 '\n\nAVISO!!!\n\n'
 msg -bar3
-print_center -verd "\n ACTUALIZAR LAS APT.LIST PUEDE CAUSAR ERRORES \n ¿DESEAS ACTUALIZAR LAS APT.LIST? (s/n)\n "
+print_center -verd "\n ATUALIZAR A LISTA DE REPOSITÓRIOS PODE CAUSAR ERROS \n DESEJA ATUALIZAR A LISTA DE REPOSITÓRIOS? (S/N)\n "
 msg -bar3
 print_center -ama  " ( OPCIONAL )\n"
 msg -bar3
-echo -ne "\033[0;32m"
+echo -ne "\033[1;32m"
 if [[ "$1" == "--ADMcgh" || "$1" == "-y" ]]; then
   respuesta="n"
 else
-  read -t 5 -p " Responde [ s | n ] : " -e -i "n" respuesta
+  read -t 5 -p $'\033[1m'" RESPONDA [ S | N ] : "$'\033[0m' -e -i "n" respuesta
 fi
 echo ''
 
@@ -187,7 +187,7 @@ echo -e "\033[1;33m]\033[1;31m -\033[1;32m 100%\033[1;37m"
 }
 
 msg -bar3
-print_center " ORGANIZANDO INTERFAZ DEL INSTALADOR "
+print_center " PREPARANDO A INTERFACE DO INSTALADOR "
 msg -bar3
 update_pak () {
 clear&&clear
@@ -195,7 +195,7 @@ msg -bar3
 [[ $(dpkg --get-selections|grep -w "pv"|head -1) ]] || apt install pv -y &> /dev/null 
 [[ $(dpkg --get-selections|grep -w "bzip2"|head -1) ]] || apt install bzip2 -y &> /dev/null 
 os_system 
-print_center "		[ ! ]  ESPERE UN MOMENTO  [ ! ]"
+print_center "		[ ! ]  ESPERE UM MOMENTO  [ ! ]"
 [[ $(dpkg --get-selections|grep -w "lolcat"|head -1) ]] || _sleepColor '' 'apt-get -qq install lolcat -y'
 [[ $(dpkg --get-selections|grep -w "figlet"|head -1) ]] || _sleepColor '' 'apt-get -qq install figlet -y'
 [[ $(dpkg --get-selections|grep -w "nload"|head -1) ]] || _sleepColor '' 'apt-get -qq install nload -y'
@@ -205,28 +205,28 @@ msg -bar3
 [[ $(echo -e "${vercion}" | grep -w "22.10") ]] && {
 print_center  "\e[1;31m  SISTEMA:  \e[33m$distro $vercion \e[1;31m	CPU:  \e[33m$(lscpu | grep "Vendor ID" | awk '{print $3}'|head -1)" 
 echo 
-echo -e " ---- SISTEMA NO COMPATIBLE CON EL ADM ---"
+echo -e "\033[1m ---- SISTEMA NÃO COMPATÍVEL COM O ADM ---\033[0m"
 echo -e " "
-echo -e "  UTILIZA LAS VARIANTES MENCIONADAS DENTRO DEL MENU "
+echo -e "\033[1m  USE AS VARIANTES MENCIONADAS DENTRO DO MENU \033[0m"
 echo ""
-echo -e "		[ ! ]  Power by @ChumoGH  [ ! ]"
+echo -e "\033[1m		[ ! ]  CRÉDITOS @CHUMOGH  [ ! ]\033[0m"
 echo ""
 msg -bar3
 exit && exit
 }
 echo -e "\e[1;31m  SISTEMA:  \e[33m$distro $vercion \e[1;31m	CPU:  \e[33m$(lscpu | grep "Vendor ID" | awk '{print $3}'|head -1)" 
 msg -bar3
-echo -e "\033[94m    ${TTcent} INTENTANDO RECONFIGURAR UPDATER ${TTcent}" | pv -qL 80 && _sleepColor '' 'dpkg --configure -a'
+echo -e "\033[1m\033[94m    ${TTcent} TENTANDO RECONFIGURAR ATUALIZADOR ${TTcent}\033[0m" | pv -qL 80 && _sleepColor '' 'dpkg --configure -a'
 msg -bar3
-echo -e "\033[94m    ${TTcent} UPDATE DATE : $(date +"%d/%m/%Y") & TIME : $(date +"%H:%M") ${TTcent}" | pv -qL 80
+echo -e "\033[94m    ${TTcent} DATA DA ATUALIZAÇÃO : $(date +"%d/%m/%Y") E HORA : $(date +"%H:%M") ${TTcent}" | pv -qL 80
 [[ $(dpkg --get-selections|grep -w "net-tools"|head -1) ]] || _sleepColor '' 'apt-get -qq install net-tools -y'
 [[ $(dpkg --get-selections|grep -w "boxes"|head -1) ]] || _sleepColor '' 'apt-get -qq install boxes -y'
 msg -bar3
-echo -e "\033[94m    ${TTcent} INSTALANDO NUEVO PAQUETES ( S|P|C )    ${TTcent}" | pv -qL 80 && _sleepColor '' 'apt-get install software-properties-common -y'
+echo -e "\033[1m\033[94m    ${TTcent} INSTALANDO NOVOS PACOTES ( S|P|C )    ${TTcent}\033[0m" | pv -qL 80 && _sleepColor '' 'apt-get install software-properties-common -y'
 msg -bar3
-echo -e "\033[94m    ${TTcent} PREPARANDO BASE RAPIDA INSTALL    ${TTcent}" | pv -qL 80 
+echo -e "\033[1m\033[94m    ${TTcent} PREPARANDO A INSTALAÇÃO    ${TTcent}\033[0m" | pv -qL 80
 msg -bar3
-echo -e "\033[94m    ${TTcent} CHECK IP FIJA $(curl -fsSL ifconfig.me)    ${TTcent}" | pv -qL 80 
+echo -e "\033[94m    ${TTcent} VERIFICANDO IP FIXO $(curl -fsSL ifconfig.me)    ${TTcent}" | pv -qL 80
 msg -bar3
 echo " "
 _sleepColor '2' ''
@@ -306,7 +306,7 @@ rm -f instala.*
 [[ -e /bin/ejecutar/IPcgh ]] && rm -f /bin/ejecutar/IPcgh
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 [[ -z "$1" || "$1" == "--ADMcgh" || "$1" == "-y" ]] && {
-echo -e " [ADMcgh] Iniciando instalador..."
+echo -e "\033[1m [TURBOGH] INICIANDO INSTALADOR...\033[0m"
 rm -f wget*
 [[ $(dpkg --get-selections|grep -w "curl"|head -1) ]] || _sleepColor '' 'apt-get -qq install curl -y'
 [[ $(dpkg --get-selections|grep -w "bzip2"|head -1) ]] || _sleepColor '' 'apt-get -qq install bzip2 -y'
@@ -322,7 +322,7 @@ os_system(){
  Debian)vercion=$(echo $system|awk '{print $3}'|cut -d '.' -f1);; 
  Ubuntu)vercion=$(echo $system|awk '{print $2}'|cut -d '.' -f1,2);; 
  esac 
- link="https://raw.githubusercontent.com/karl1999x/ChumoGH/main/repos/${vercion}.list" 
+ link="https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/repos/${vercion}.list"
  #case $vercion in 
  #8|9|10|11|16.04|18.04|20.04|20.10|21.04|21.10|22.04)wget -O /etc/apt/sources.list ${link} &>/dev/null;; 
  #esac 
@@ -339,7 +339,7 @@ if [[ -f "${SCRIPT_DIR}/pack_new" ]]; then
 elif [[ -f "${SCRIPT_DIR}/src/pack_new_limpio.sh" ]]; then
     bash "${SCRIPT_DIR}/src/pack_new_limpio.sh"
 else
-    bash -c "$(wget -qO- --no-cache --no-check-certificate https://raw.githubusercontent.com/karl1999x/ChumoGH/main/pack_new 2>/dev/null)"
+    bash -c "$(wget -qO- --no-cache --no-check-certificate https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/pack_new 2>/dev/null)"
 fi
 rm -rf /tmp/* &>/dev/null
 }
@@ -361,17 +361,17 @@ if ! [ $(id -u) = 0 ]; then
 clear
 		echo ""
 		echo " ===================================================="
-		echo " 	           	�21�21�21     Error Fatal!! x000e1  �21�21�21"
+		echo $'\033[1m'" 	           	     ERRO FATAL!! x000e1  "$'\033[0m'
 		echo " ===================================================="
-		echo "                    �40 Este script debe ejecutarse como root! �40"
+		echo $'\033[1m'"                     ESTE SCRIPT DEVE SER EXECUTADO COMO root! "$'\033[0m'
 
-		echo "                              Como Solucionarlo "
+		echo $'\033[1m'"                              COMO RESOLVER "$'\033[0m'
 		
-		echo "                            Ejecute el script as�:"
-		echo "                               �30     �31 "
+		echo $'\033[1m'"                            EXECUTE O SCRIPT ASSIM:"$'\033[0m'
+		echo "                                     "
 		echo "                                (  sudo -i )"
 		echo "                                   sudo su"
-		echo "                                 Retornando . . ."
+		echo $'\033[1m'"                                 RETORNANDO . . ."$'\033[0m'
 		echo $(date)
 		exit
 fi
@@ -415,18 +415,18 @@ clear
 [[ $(uname -m 2> /dev/null) != x86_64 ]] && cpu_model=" ARM64 Pro" || cpu_model=$(lscpu | grep "Vendor ID" | awk '{print $3}'|head -1)
 _sys="$(lsb_release -si)-$(lsb_release -sr)"
 msg -bar3
-echo -e "   \033[41m- CPU: \033[100m${cpu_model}\033[41m SISTEMA : \033[100m${_sys}\033[41m -\033[0m"
+echo -e "\033[1m   \033[41m- CPU: \033[100m${cpu_model}\033[41m SISTEMA : \033[100m${_sys}\033[41m -\033[0m"
 msg -bar3
 print_center "${_trix}"
 msg -bar3
-echo -e "  ${FlT}${rUlq} ADMcgh+ ${_v1} | @ChumoGH OFICIAL $(date +%Y) ${rUlq}${FlT}  -" | lolcat
+echo -e "  ${FlT}${rUlq} TURBOGH ${_v1} | PHOENIXXZ2023 $(date +%Y) ${rUlq}${FlT}  -" | lolcat
 msg -bar3
 if command -v boxes >/dev/null 2>&1; then
-  figlet ' . ADMcgh . ' | boxes -d stone -p a0v0 | lolcat
+  figlet ' . ADMCGH . ' | boxes -d stone -p a0v0 | lolcat
 else
-  figlet ' . ADMcgh . ' | lolcat
+  figlet ' . ADMCGH . ' | lolcat
 fi
-echo "           INSTALACION ADMcgh (VERSION LIBRE / SIN KEY) " | lolcat
+echo $'\033[1m'"           INSTALAÇÃO TURBOGH (VERSÃO LIVRE / SEM CHAVE) "$'\033[0m' | lolcat
 msg -bar3
 cd $HOME
 cat << 'ARQEOF' > $HOME/lista-arq
@@ -451,7 +451,7 @@ mkdir /USERS &>/dev/null
 mv /etc/adm-lite/userDIR/* /USERS/
 }
 print_countdown() {
-    echo -ne "\r REINICIANDO EN : $1 seconds    "
+    echo -ne "\033[1m\r REINICIANDO EM : $1 SEGUNDOS    \033[0m"
 }
 countdown() {
     local seconds="$1"
@@ -460,7 +460,7 @@ countdown() {
         sleep 1
         seconds=$((seconds - 1))
     done
-    echo -e "\rRESTART complete!         "
+    echo -e "\033[1m\rREINÍCIO CONCLUÍDO!         \033[0m"
     sudo reboot
 }
 helice() {
@@ -483,14 +483,14 @@ downloader_files() {
         if [[ -f "${SCRIPT_DIR}/core/${arqx}" ]]; then
             cp -f "${SCRIPT_DIR}/core/${arqx}" "${SCPinstal}/${arqx}"
         else
-            wget --no-check-certificate -q -O "${SCPinstal}/${arqx}" "https://raw.githubusercontent.com/karl1999x/ChumoGH/main/core/${arqx}" 2>/dev/null || true
+            wget --no-check-certificate -q -O "${SCPinstal}/${arqx}" "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/core/${arqx}" 2>/dev/null || true
         fi
         verificar_arq "${arqx}"
     done
 }
-echo -ne "\033[1;37m COMPILANDO ARCHIVOS\033[1;32m \033[1;37mDEL SISTEMA \033[1;32m.\033[1;33m.\033[1;31m. \033[1;33m"
+echo -ne "\033[1;37m COMPILANDO ARQUIVOS\033[1;32m \033[1;37mDO SISTEMA \033[1;32m.\033[1;33m.\033[1;31m. \033[1;33m\033[0m"
 helice
-echo -e "\e[1DOk"
+echo -e "\033[1m\e[1DOK\033[0m"
 msg -bar3
 [[ -d /etc/alx ]] || mkdir /etc/alx
 [[ -e /etc/folteto ]] && rm -f /etc/folteto
@@ -510,7 +510,7 @@ _temp="$(mktemp)"
 chmod +x ${_temp}
 funkey
 tittle
-echo -e " TIEMPO DE EJECUCION $((($(date +%s)-$TIME_START)/60)) min."
+echo -e " TEMPO DE EXECUÇÃO $((($(date +%s)-$TIME_START)/60)) MIN."
 msg -bar3
 cat <<MENU > ${_temp}
 #!/bin/bash
@@ -518,10 +518,10 @@ sleep 2s
 cd $HOME
 rm -f "${0}" &>/dev/null || true
 if command -v menu >/dev/null 2>&1; then
-  echo -e "\n TIEMPO DE EJECUCION $((($(date +%s)-$TIME_START)/60))"
-  echo -e "INSTALL COMPLETED! WRITE menu"
+  echo -e "\n TEMPO DE EXECUÇÃO $((($(date +%s)-$TIME_START)/60))"
+  echo -e "\033[1mINSTALAÇÃO CONCLUÍDA! DIGITE menu\033[0m"
 else
-  echo -e " INSTALACION NO COMPLETADA CON EXITO !"
+  echo -e "\033[1m INSTALAÇÃO NÃO CONCLUÍDA COM SUCESSO !\033[0m"
 fi
 kill $(ps x | grep setup | grep -v grep| cut -d ' '  -f3) &>/dev/null
 rm -f $HOME/lista* &>/dev/null
@@ -529,22 +529,22 @@ exit&&exit&&exit
 MENU
 tput cuu1 && tput dl1
 tput cuu1 && tput dl1
-echo -e " ${aLerT} RESTART IS RECOMMENDED TO OPTIMIZE PACKAGES ${aLerT}"
-echo -ne " DO YOU WANT TO RESTART?:"
-read -p " [Y/N]: " -e -i n rac
+echo -e "\033[1m ${aLerT} RECOMENDAMOS REINICIAR PARA OTIMIZAR OS PACOTES ${aLerT}\033[0m"
+echo -ne "\033[1m DESEJA REINICIAR?\033[0m"
+read -p " [S/N]: " -e -i n rac
 [[ "$rac" = @(s|S|y|Y) ]] && {
 countdown 5
 }
 tput cuu1 && tput dl1
 tput cuu1 && tput dl1
-read -p " $( echo -e "PRESIONA ENTER PARA FINALIZAR INSTALACION \n $(msg -bar3)")"
+read -p " $( echo -e "\033[1mPRESSIONE ENTER PARA CONCLUIR A INSTALAÇÃO\033[0m \n $(msg -bar3)")"
 [[ -e "$(which menu)" ]] && bash ${_temp} &
 [[ -d /USERS ]] && mv /USERS/* /etc/adm-lite/userDIR/ &>/dev/null && rm -rf /USERS
 exit
 tput cuu1 && tput dl1
 tput cuu1 && tput dl1
 } || {
-echo -e " NO SE RECIVIO PARAMETROS "
+echo -e "\033[1m NENHUM PARÂMETRO INFORMADO \033[0m"
 # rm -f setup*
 rm -f /etc/folteto
 rm -rf /tmp/*

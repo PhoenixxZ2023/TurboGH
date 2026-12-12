@@ -73,12 +73,12 @@ Cat_KEY_WORDS(){
 }
 View_PORT(){
 	Cat_PORT
-	echo -e "========${Red_background_prefix} Puerto Bloqueado Actualmente ${Font_color_suffix}========="
+	echo -e "\033[1m========${Red_background_prefix} PORTA BLOQUEADO ACTUALMENTE ${Font_color_suffix}=========\033[0m"
 	echo -e "$Ban_PORT_list" && echo && msg -bar3
 }
 View_KEY_WORDS(){
 	Cat_KEY_WORDS
-	echo -e "============${Red_background_prefix} Actualmente Prohibido ${Font_color_suffix}============"
+	echo -e "\033[1m============${Red_background_prefix} ACTUALMENTE PROHIBIDO ${Font_color_suffix}============\033[0m"
 	echo -e "$Ban_KEY_WORDS_list" && msg -bar3
 }
 View_ALL(){
@@ -171,20 +171,20 @@ Set_ALL(){
 }
 Ban_BT(){
 	check_BT
-	[[ ! -z ${BT_KEY_WORDS} ]] && echo -e "${Error} Torrent bloqueados y Palabras Claves, no es\nnecesario volver a prohibirlas !" && msg -bar3 && exit 0
+	[[ ! -z ${BT_KEY_WORDS} ]] && echo -e "\033[1m${Error} TORRENT BLOQUEADOS E PALAVRAS CHAVES, NÃO É\nNECESSÁRIO VOLTAR A PROHIBIRLAS !\033[0m" && msg -bar3 && exit 0
 	s="A"
 	Set_BT
 	View_ALL
-	echo -e "${Info} Torrent bloqueados y Palabras Claves !"
+	echo -e "\033[1m${Info} TORRENT BLOQUEADOS E PALAVRAS CHAVES !\033[0m"
 	msg -bar3
 }
 Ban_SPAM(){
 	check_SPAM
-	[[ ! -z ${SPAM_PORT} ]] && echo -e "${Error} Se detectó un puerto SPAM bloqueado, no es\nnecesario volver a bloquear !" && msg -bar3 && exit 0
+	[[ ! -z ${SPAM_PORT} ]] && echo -e "\033[1m${Error} SE DETECTÓ UMA PORTA SPAM BLOQUEADO, NÃO É\nNECESSÁRIO VOLTAR A BLOQUEAR !\033[0m" && msg -bar3 && exit 0
 	s="A"
 	Set_SPAM
 	View_ALL
-	echo -e "${Info} Puertos SPAM Bloqueados !"
+	echo -e "\033[1m${Info} PORTAS SPAM BLOQUEADOS !\033[0m"
 	msg -bar3
 }
 Ban_ALL(){
@@ -195,39 +195,39 @@ Ban_ALL(){
 		if [[ -z ${SPAM_PORT} ]]; then
 			Set_ALL
 			View_ALL
-			echo -e "${Info} Torrent bloqueados, Palabras Claves y Puertos SPAM !"
+			echo -e "\033[1m${Info} TORRENT BLOQUEADOS, PALAVRAS CHAVES E PORTAS SPAM !\033[0m"
 			msg -bar3
 		else
 			Set_BT
 			View_ALL
-			echo -e "${Info} Torrent bloqueados y Palabras Claves !"
+			echo -e "\033[1m${Info} TORRENT BLOQUEADOS E PALAVRAS CHAVES !\033[0m"
 		fi
 	else
 		if [[ -z ${SPAM_PORT} ]]; then
 			Set_SPAM
 			View_ALL
-			echo -e "${Info} Puerto SPAM (spam) prohibido !"
+			echo -e "\033[1m${Info} PORTA SPAM (SPAM) PROHIBIDO !\033[0m"
 		else
-			echo -e "${Error} Torrent Bloqueados, Palabras Claves y Puertos SPAM,\nno es necesario volver a prohibir !" && msg -bar3 && exit 0
+			echo -e "\033[1m${Error} TORRENT BLOQUEADOS, PALAVRAS CHAVES E PORTAS SPAM,\nNÃO É NECESSÁRIO VOLTAR A PROHIBIR !\033[0m" && msg -bar3 && exit 0
 		fi
 	fi
 }
 UnBan_BT(){
 	check_BT
-	[[ -z ${BT_KEY_WORDS} ]] && echo -e "${Error} Torrent y Palabras Claves no bloqueadas, verifique !"&& msg -bar3 && exit 0
+	[[ -z ${BT_KEY_WORDS} ]] && echo -e "\033[1m${Error} TORRENT E PALAVRAS CHAVES NÃO BLOQUEADAS, VERIFIQUE !\033[0m"&& msg -bar3 && exit 0
 	s="D"
 	Set_BT
 	View_ALL
-	echo -e "${Info} Torrent Desbloqueados y Palabras Claves !"
+	echo -e "\033[1m${Info} TORRENT DESBLOQUEADOS E PALAVRAS CHAVES !\033[0m"
 	msg -bar3
 }
 UnBan_SPAM(){
 	check_SPAM
-	[[ -z ${SPAM_PORT} ]] && echo -e "${Error} Puerto SPAM no detectados, verifique !" && msg -bar3 && exit 0
+	[[ -z ${SPAM_PORT} ]] && echo -e "\033[1m${Error} PORTA SPAM NÃO DETECTADOS, VERIFIQUE !\033[0m" && msg -bar3 && exit 0
 	s="D"
 	Set_SPAM
 	View_ALL
-	echo -e "${Info} Puertos de SPAM Desbloqueados !"
+	echo -e "\033[1m${Info} PORTAS DE SPAM DESBLOQUEADOS !\033[0m"
 	msg -bar3
 }
 UnBan_ALL(){
@@ -238,22 +238,22 @@ UnBan_ALL(){
 		if [[ ! -z ${SPAM_PORT} ]]; then
 			Set_ALL
 			View_ALL
-			echo -e "${Info} Torrent, Palabras Claves y Puertos SPAM Desbloqueados !"
+			echo -e "\033[1m${Info} TORRENT, PALAVRAS CHAVES E PORTAS SPAM DESBLOQUEADOS !\033[0m"
 			msg -bar3
 		else
 			Set_BT
 			View_ALL
-			echo -e "${Info} Torrent, Palabras Claves Desbloqueados !"
+			echo -e "\033[1m${Info} TORRENT, PALAVRAS CHAVES DESBLOQUEADOS !\033[0m"
 			msg -bar3
 		fi
 	else
 		if [[ ! -z ${SPAM_PORT} ]]; then
 			Set_SPAM
 			View_ALL
-			echo -e "${Info} Puertos SPAM Desbloqueados !"
+			echo -e "\033[1m${Info} PORTAS SPAM DESBLOQUEADOS !\033[0m"
 			msg -bar3
 		else
-			echo -e "${Error} No se  detectan Torrent, Palabras Claves y Puertos SPAM Bloqueados, verifique !" && msg -bar3 && exit 0
+			echo -e "\033[1m${Error} NÃO SE  DETECTAN TORRENT, PALAVRAS CHAVES E PORTAS SPAM BLOQUEADOS, VERIFIQUE !\033[0m" && msg -bar3 && exit 0
 		fi
 	fi
 }
@@ -261,14 +261,14 @@ ENTER_Ban_KEY_WORDS_type(){
 	Type=$1
 	Type_1=$2
 	if [[ $Type_1 != "ban_1" ]]; then
-		echo -e "Por favor seleccione un tipo de entrada：
+		echo -e "SELECIONE UM TIPO DE ENTRADA：
 		
  1. Entrada manual (solo se admiten palabras clave únicas)
  
  2. Lectura local de archivos (admite lectura por lotes de palabras clave, una palabra clave por línea)
  
  3. Lectura de dirección de red (admite lectura por lotes de palabras clave, una palabra clave por línea)" && echo
-		read -e -p "(Por defecto: 1. Entrada manual):" key_word_type
+		read -e -p $'\033[1m'"(POR PADRÃO: 1. ENTRADA MANUAL):"$'\033[0m' key_word_type
 	fi
 	[[ -z "${key_word_type}" ]] && key_word_type="1"
 	if [[ ${key_word_type} == "1" ]]; then
@@ -290,7 +290,7 @@ ENTER_Ban_KEY_WORDS_type(){
 	fi
 }
 ENTER_Ban_PORT(){
-	echo -e "Ingrese el puerto que Bloqueará:\n(segmento de Puerto único / Puerto múltiple / Puerto continuo)\n"
+	echo -e "\033[1mDIGITE A PORTA QUE BLOQUEARÁ:\n(SEGMENTO DE PORTA ÚNICO / PORTA MÚLTIPLE / PORTA CONTINUO)\n\033[0m"
 	if [[ ${Ban_PORT_Type_1} != "1" ]]; then
 	echo -e "
 	${Green_font_prefix}======== Ejemplo Descripción ========${Font_color_suffix}
@@ -301,12 +301,12 @@ ENTER_Ban_PORT(){
 
  -Segmento de puerto continuo: 25: 587 (todos los puertos entre 25-587)" && echo
 	fi
-	read -e -p "(Intro se cancela por defecto):" PORT
+	read -e -p $'\033[1m'"(INTRO SE CANCELA POR PADRÃO):"$'\033[0m' PORT
 	[[ -z "${PORT}" ]] && echo "Cancelado..." && View_ALL && exit 0
 }
 ENTER_Ban_KEY_WORDS(){
     msg -bar3
-	echo -e "Ingrese las palabras clave que se prohibirán\n(nombre de dominio, etc., solo admite una sola palabra clave)"
+	echo -e "\033[1mDIGITE AS PALAVRAS CHAVE QUE SE PROHIBIRÁN\n(NOME DE DOMÍNIO, ETC., APENAS ADMITE UMA SOLA PALABRA CHAVE)\033[0m"
 	if [[ ${Type_1} != "ban_1" ]]; then
 	echo ""
 	echo -e "${Green_font_prefix}======== Ejemplo Descripción ========${Font_color_suffix}
@@ -319,49 +319,49 @@ ENTER_Ban_KEY_WORDS(){
 
  -Autoevaluación de más efectos (como la palabra clave .zip se puede usar para deshabilitar la descarga de cualquier archivo de sufijo .zip)." && echo
 	fi
-	read -e -p "(Intro se cancela por defecto):" key_word
-	[[ -z "${key_word}" ]] && echo "Cancelado ..." && View_ALL && exit 0
+	read -e -p $'\033[1m'"(INTRO SE CANCELA POR PADRÃO):"$'\033[0m' key_word
+	[[ -z "${key_word}" ]] && echo $'\033[1m'"CANCELADO ..."$'\033[0m' && View_ALL && exit 0
 }
 ENTER_Ban_KEY_WORDS_file(){
-	echo -e "Ingrese el archivo local de palabras clave que se prohibirá / desbloqueará (utilice la ruta absoluta)" && echo
-	read -e -p "(El valor predeterminado es leer key_word.txt en el mismo directorio que el script):" key_word
+	echo -e "\033[1mDIGITE O ARQUIVO LOCAL DE PALAVRAS CHAVE PARA BLOQUEAR OU DESBLOQUEAR (USE O CAMINHO ABSOLUTO)\033[0m" && echo
+	read -e -p $'\033[1m'"(O VALOR PREDETERMINADO É LEER key_word.txt NO MISMO DIRETÓRIO QUE O SCRIPT):"$'\033[0m' key_word
 	[[ -z "${key_word}" ]] && key_word="key_word.txt"
 	if [[ -e "${key_word}" ]]; then
 		key_word=$(cat "${key_word}")
-		[[ -z ${key_word} ]] && echo -e "${Error} El contenido del archivo está vacío. !" && View_ALL && exit 0
+		[[ -z ${key_word} ]] && echo -e "\033[1m${Error} O CONTEÚDO DO ARQUIVO ESTA VAZIO. !\033[0m" && View_ALL && exit 0
 	else
-		echo -e "${Error} Archivo no encontrado ${key_word} !" && View_ALL && exit 0
+		echo -e "\033[1m${Error} ARQUIVO NÃO ENCONTRADO ${key_word} !\033[0m" && View_ALL && exit 0
 	fi
 }
 ENTER_Ban_KEY_WORDS_url(){
-	echo -e "Ingrese la dirección del archivo de red de palabras clave que se prohibirá / desbloqueará (por ejemplo, http: //xxx.xx/key_word.txt)" && echo
-	read -e -p "(Intro se cancela por defecto):" key_word
-	[[ -z "${key_word}" ]] && echo "Cancelado ..." && View_ALL && exit 0
+	echo -e "DIGITE A URL DO ARQUIVO DE PALAVRAS-CHAVE PARA BLOQUEAR OU DESBLOQUEAR" && echo
+	read -e -p $'\033[1m'"(INTRO SE CANCELA POR PADRÃO):"$'\033[0m' key_word
+	[[ -z "${key_word}" ]] && echo $'\033[1m'"CANCELADO ..."$'\033[0m' && View_ALL && exit 0
 	key_word=$(wget --no-check-certificate -t3 -T5 -qO- "${key_word}")
-	[[ -z ${key_word} ]] && echo -e "${Error} El contenido del archivo de red está vacío o se agotó el tiempo de acceso !" && View_ALL && exit 0
+	[[ -z ${key_word} ]] && echo -e "\033[1m${Error} O CONTEÚDO DO ARQUIVO DE REDE ESTA VAZIO OU SE AGOTÓ O TEMPO DE ACESSO !\033[0m" && View_ALL && exit 0
 }
 ENTER_UnBan_KEY_WORDS(){
 	View_KEY_WORDS
-	echo -e "Ingrese la palabra clave que desea desbloquear (ingrese la palabra clave completa y precisa de acuerdo con la lista anterior)" && echo
-	read -e -p "(Intro se cancela por defecto):" key_word
-	[[ -z "${key_word}" ]] && echo "Cancelado ..." && View_ALL && exit 0
+	echo -e "\033[1mDIGITE A PALABRA CHAVE QUE DESEJA DESBLOQUEAR (DIGITE A PALABRA CHAVE COMPLETA E PRECISA DE ACORDO COM A LISTA ANTERIOR)\033[0m" && echo
+	read -e -p $'\033[1m'"(INTRO SE CANCELA POR PADRÃO):"$'\033[0m' key_word
+	[[ -z "${key_word}" ]] && echo $'\033[1m'"CANCELADO ..."$'\033[0m' && View_ALL && exit 0
 }
 ENTER_UnBan_PORT(){
-	echo -e "Ingrese el puerto que desea desempaquetar:\n(ingrese el puerto completo y preciso de acuerdo con la lista anterior, incluyendo comas, dos puntos)" && echo
-	read -e -p "(Intro se cancela por defecto):" PORT
-	[[ -z "${PORT}" ]] && echo "Cancelado ..." && View_ALL && exit 0
+	echo -e "\033[1mDIGITE A PORTA QUE DESEJA DESEMPAQUETAR:\n(DIGITE A PORTA COMPLETO E PRECISO DE ACORDO COM A LISTA ANTERIOR, INCLUYENDO COMAS, DOIS PUNTOS)\033[0m" && echo
+	read -e -p $'\033[1m'"(INTRO SE CANCELA POR PADRÃO):"$'\033[0m' PORT
+	[[ -z "${PORT}" ]] && echo $'\033[1m'"CANCELADO ..."$'\033[0m' && View_ALL && exit 0
 }
 Ban_PORT(){
 	s="A"
 	ENTER_Ban_PORT
 	Set_PORT
-	echo -e "${Info} Puerto bloqueado [ ${PORT} ] !\n"
+	echo -e "\033[1m${Info} PORTA BLOQUEADO [ ${PORT} ] !\n\033[0m"
 	Ban_PORT_Type_1="1"
 	while true
 	do
 		ENTER_Ban_PORT
 		Set_PORT
-		echo -e "${Info} Puerto bloqueado [ ${PORT} ] !\n"
+		echo -e "\033[1m${Info} PORTA BLOQUEADO [ ${PORT} ] !\n\033[0m"
 	done
 	View_ALL
 }
@@ -369,52 +369,52 @@ Ban_KEY_WORDS(){
 	s="A"
 	ENTER_Ban_KEY_WORDS_type "ban"
 	Set_KEY_WORDS
-	echo -e "${Info} Palabras clave bloqueadas [ ${key_word} ] !\n"
+	echo -e "\033[1m${Info} PALAVRAS CHAVE BLOQUEADAS [ ${key_word} ] !\n\033[0m"
 	while true
 	do
 		ENTER_Ban_KEY_WORDS_type "ban" "ban_1"
 		Set_KEY_WORDS
-		echo -e "${Info} Palabras clave bloqueadas [ ${key_word} ] !\n"
+		echo -e "\033[1m${Info} PALAVRAS CHAVE BLOQUEADAS [ ${key_word} ] !\n\033[0m"
 	done
 	View_ALL
 }
 UnBan_PORT(){
 	s="D"
 	View_PORT
-	[[ -z ${Ban_PORT_list} ]] && echo -e "${Error} Se detecta cualquier puerto no bloqueado !" && exit 0
+	[[ -z ${Ban_PORT_list} ]] && echo -e "\033[1m${Error} SE DETECTA QUALQUER PORTA NÃO BLOQUEADO !\033[0m" && exit 0
 	ENTER_UnBan_PORT
 	Set_PORT
-	echo -e "${Info} Puerto decapsulado [ ${PORT} ] !\n"
+	echo -e "\033[1m${Info} PORTA DECAPSULADO [ ${PORT} ] !\n\033[0m"
 	while true
 	do
 		View_PORT
-		[[ -z ${Ban_PORT_list} ]] && echo -e "${Error} No se detecta puertos bloqueados !" && msg -bar3 && exit 0
+		[[ -z ${Ban_PORT_list} ]] && echo -e "\033[1m${Error} NÃO SE DETECTA PORTAS BLOQUEADOS !\033[0m" && msg -bar3 && exit 0
 		ENTER_UnBan_PORT
 		Set_PORT
-		echo -e "${Info} Puerto decapsulado [ ${PORT} ] !\n"
+		echo -e "\033[1m${Info} PORTA DECAPSULADO [ ${PORT} ] !\n\033[0m"
 	done
 	View_ALL
 }
 UnBan_KEY_WORDS(){
 	s="D"
 	Cat_KEY_WORDS
-	[[ -z ${Ban_KEY_WORDS_list} ]] && echo -e "${Error} No se ha detectado ningún bloqueo !" && exit 0
+	[[ -z ${Ban_KEY_WORDS_list} ]] && echo -e "\033[1m${Error} NÃO SE FOI DETECTADO NENHUM BLOQUEO !\033[0m" && exit 0
 	ENTER_Ban_KEY_WORDS_type "unban"
 	Set_KEY_WORDS
-	echo -e "${Info} Palabras clave desbloqueadas [ ${key_word} ] !\n"
+	echo -e "\033[1m${Info} PALAVRAS CHAVE DESBLOQUEADAS [ ${key_word} ] !\n\033[0m"
 	while true
 	do
 		Cat_KEY_WORDS
-		[[ -z ${Ban_KEY_WORDS_list} ]] && echo -e "${Error} No se ha detectado ningún bloqueo !" && msg -bar3 && exit 0
+		[[ -z ${Ban_KEY_WORDS_list} ]] && echo -e "\033[1m${Error} NÃO SE FOI DETECTADO NENHUM BLOQUEO !\033[0m" && msg -bar3 && exit 0
 		ENTER_Ban_KEY_WORDS_type "unban" "ban_1"
 		Set_KEY_WORDS
-		echo -e "${Info} Palabras clave desbloqueadas [ ${key_word} ] !\n"
+		echo -e "\033[1m${Info} PALAVRAS CHAVE DESBLOQUEADAS [ ${key_word} ] !\n\033[0m"
 	done
 	View_ALL
 }
 UnBan_KEY_WORDS_ALL(){
 	Cat_KEY_WORDS
-	[[ -z ${Ban_KEY_WORDS_text} ]] && echo -e "${Error} No se detectó ninguna clave, verifique !" && msg -bar3 && exit 0
+	[[ -z ${Ban_KEY_WORDS_text} ]] && echo -e "\033[1m${Error} NÃO SE DETECTÓ NINGUNA CHAVE, VERIFIQUE !\033[0m" && msg -bar3 && exit 0
 	if [[ ! -z "${v6iptables}" ]]; then
 		Ban_KEY_WORDS_v6_num=$(echo -e "${Ban_KEY_WORDS_v6_list}"|wc -l)
 		for((integer = 1; integer <= ${Ban_KEY_WORDS_v6_num}; integer++))
@@ -429,7 +429,7 @@ UnBan_KEY_WORDS_ALL(){
 	done
 	Save_iptables_v4_v6
 	View_ALL
-	echo -e "${Info} Todas las palabras clave han sido desbloqueadas !"
+	echo -e "\033[1m${Info} TODAS AS PALAVRAS CHAVE FORAM SIDO DESBLOQUEADAS !\033[0m"
 }
 check_iptables(){
 	v4iptables=`iptables -V`
@@ -440,7 +440,7 @@ check_iptables(){
 			v6iptables="ip6tables"
 		fi
 	else
-		echo -e "${Error} El firewall de iptables no está instalado !
+		echo -e "${Error} O FIREWALL IPTABLES NÃO ESTÁ INSTALADO !
 Por favor, instale el firewall de iptables：
 CentOS Sistema： yum install iptables -y
 Debian / Ubuntu Sistema： apt-get install iptables -y"
@@ -448,10 +448,10 @@ Debian / Ubuntu Sistema： apt-get install iptables -y"
 }
 Update_Shell(){
 	sh_new_ver=$(wget --no-check-certificate -qO- -t1 -T3 "https://raw.githubusercontent.com/VPS-MX/VPS-MX-8.0/master/SCRIPT/blockBT.sh"|grep 'sh_ver="'|awk -F "=" '{print $NF}'|sed 's/\"//g'|head -1)
-	[[ -z ${sh_new_ver} ]] && echo -e "${Error} No se puede vincular a Github !" && exit 0
+	[[ -z ${sh_new_ver} ]] && echo -e "\033[1m${Error} NÃO SE PODE VINCULAR A GITHUB !\033[0m" && exit 0
 	wget https://raw.githubusercontent.com/VPS-MX/VPS-MX-8.0/master/SCRIPT/blockBT.sh -O /etc/ger-frm/blockBT.sh &> /dev/null
 	chmod +x /etc/ger-frm/blockBT.sh
-	echo -e "El script ha sido actualizado a la última versión.[ ${sh_new_ver} ]"
+	echo -e "\033[1mO SCRIPT FOI ATUALIZADO À ÚLTIMA VERSÃO.[ ${sh_new_ver} ]\033[0m"
 	msg -bar3 
 	exit 0
 }
@@ -466,9 +466,9 @@ if [[ ! -z $action ]]; then
 	[[ $action = "unbanspam" ]] && UnBan_SPAM && exit 0
 	[[ $action = "unbanall" ]] && UnBan_ALL && exit 0
 fi
-echo -e "  Panel de Firewall ChumoGH By ADM 2021 ${Red_font_prefix}[v${sh_ver}]${Font_color_suffix}"
+echo -e "\033[1m  PAINEL DE FIREWALL CHUMOGH POR ADM 2021 ${Red_font_prefix}[V${sh_ver}]${Font_color_suffix}\033[0m"
 msg -bar3
-echo -e "  ${Green_font_prefix}0.${Font_color_suffix} Ver la lista actual de prohibidos
+echo -e "  ${Green_font_prefix}0.${Font_color_suffix} VER LISTA DE BLOQUEIOS
 $(msg -bar3)
   ${Green_font_prefix}1.${Font_color_suffix} Bloquear Torrent, Palabras Clave
   ${Green_font_prefix}2.${Font_color_suffix} Bloquear Puertos SPAM 
@@ -484,7 +484,7 @@ $(msg -bar3)
  ${Green_font_prefix}11.${Font_color_suffix} Desbloquear Todas las palabras Clave Personalizadas
 $(msg -bar3)
  ${Green_font_prefix}12.${Font_color_suffix} Actualizar script" && msg -bar3
-read -e -p " Por favor ingrese un número [0-12]:" num && msg -bar3
+read -e -p $'\033[1m'" DIGITE UM NÚMERO [0-12]:"$'\033[0m' num && msg -bar3
 case "$num" in
 	0)
 	View_ALL
@@ -526,6 +526,6 @@ case "$num" in
 	Update_Shell
 	;;
 	*)
-	echo "Por favor ingrese el número correcto [0-12]"
+	echo $'\033[1m'"DIGITE O NÚMERO CORRETO [0-12]"$'\033[0m'
 	;;
 esac

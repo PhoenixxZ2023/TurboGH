@@ -4,7 +4,7 @@
 # Autor: @ChumoGH
 #---------------------------------------------------------
 
-[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/karl1999x/ChumoGH/main/styles/styles.cpp)
+[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp)
 
 ADM_inst="/etc/adm-lite" && [[ ! -d ${ADM_inst} ]] && mkdir -p ${ADM_inst}
 HOME_DIR=$HOME
@@ -17,7 +17,7 @@ if [[ -f /etc/os-release ]]; then
     release=$(echo "$ID" | tr '[:upper:]' '[:lower:]')
     os_version=$(echo "$VERSION_ID" | cut -d'.' -f1)
 else
-    echo "Sistema no soportado." && exit 1
+    echo $'\033[1m'"SISTEMA NÃO SOPORTADO."$'\033[0m' && exit 1
 fi
 
 # Detectar arquitectura
@@ -59,9 +59,9 @@ function fix_ssl() {
 		done
 		tput cnorm
 	}
-	echo -ne "\033[1;37m INSTALANDO  \033[1;32mSTUNNEL (\033[1;37mS\033[1;32mS\033[1;32mL\033[1;33m)\033[1;31m. \033[1;33m"
+	echo -ne "\033[1;37m INSTALANDO  \033[1;32mSTUNNEL (\033[1;37mS\033[1;32mS\033[1;32mL\033[1;33m)\033[1;31m. \033[1;33m\033[0m"
 	helice
-	echo -e "\e[1DOk"
+	echo -e "\033[1m\e[1DOK\033[0m"
 }
 
 # Instalar SSL (Stunnel)
@@ -89,7 +89,7 @@ reactivador_sock(){
     local file=$3
 	msg -bar3
     [[ $(ps x | grep "ws$porta $pybin" | grep -v grep) ]] && {
-        print_center "REACTIVADOR DE SOCK Python ${porta} ENCENDIDO"
+        print_center "REATIVADOR DE SOCK PYTHON ${porta} ENCENDIDO"
 		msg -bar3
         if [[ $(grep -wc "ws$porta" /bin/autoboot) = '0' ]]; then
             echo -e "netstat -tlpn | grep -w $porta > /dev/null || { screen -r -S 'ws$porta' -X quit; screen -dmS ws$porta $pybin $file $porta & >> /root/proxy.log ; }" >> /bin/autoboot
@@ -106,33 +106,33 @@ menu_intro() {
     tittle "SOCK PYTHON AUTOCONFIG 80 + 443"
     echo -e "\033[1;32m  Visita https://t.me/ChumoGH_ADM para detalles"
     msg -bar3
-	echo -e "\033[1;32m    SSL + ( Payload / Directo )  | by: @ChumoGH "
+	echo -e "\033[1;32m    SSL + ( PAYLOAD / DIRETO )  | POR: @CHUMOGH \033[0m"
 	msg -bar3 #echo -e "\033[1;31m———————————————————————————————————————————————————\033[1;37m"
-	echo -e "\033[1;36m        SCRIPT REESTRUCTURA y AUTOCONFIGURACION "
+	echo -e "\033[1;36m        REORGANIZAÇÃO E CONFIGURAÇÃO AUTOMÁTICA DO SCRIPT \033[0m"
 	msg -bar3 #echo -e "\033[1;31m———————————————————————————————————————————————————\033[1;37m"
-	echo -e "\033[1;37m      Requiere tener el puerto libre 443 y el 80"
+	echo -e "\033[1;37m      REQUER TER A PORTA LIVRE 443 E O 80\033[0m"
 	msg -bar3
-    echo -e "\033[0;35m [\033[0;36m1\033[0;35m]\033[0;33m${flech} ${cor[3]}Activar AUTOCONFIG (Python + SSL)"
-    echo -e "\033[0;35m [\033[0;36m2\033[0;35m]\033[0;33m${flech} ${cor[3]}Desactivar (Payload+SSL) | \033[0;35m [\033[0;36m0\033[0;35m]\033[0;31m ${flech} $(msg -bra "\033[1;41m[ REGRESAR ]\e[0m")"
+    echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m${flech} ${cor[3]}ATIVAR AUTOCONFIG (PYTHON + SSL)\033[0m"
+    echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m${flech} ${cor[3]}Desactivar (Payload+SSL) | \033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ${flech} $(msg -bra "\033[1;41m[ VOLTAR ]\e[0m")"
     msg -bar3
-    read -p "Seleccione una opción [0-2]: " opcion
+    read -p $'\033[1m'"SELECIONE UMA OPÇÃO [0-2]: "$'\033[0m' opcion
     case $opcion in
         1)
             clear
             tittle "INSTALANDO STUNNEL (SSL) + PYTHON SOCKS 80"
             fix_ssl
             # Descargar scripts
-            download_py 2 "$PY2_FILE" "https://www.dropbox.com/s/4z2aj25m2avmttk/PDirect.py"
+            download_py 2 "$PY2_FILE" "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/core/PDirect.py"
             download_py 3 "$PY3_FILE" "https://www.dropbox.com/scl/fi/2it20m8s0jopcxgvc96dq/P3Direct.py?rlkey=4blmmbifv0y40q63owe6x76uy"
 
             # Preguntar versión de Python
 			msg -bar3
-            echo "Seleccione versión de Python para ejecutar:"
+            echo $'\033[1m'"SELECIONE VERSÃO DE PYTHON PARA EXECUTAR:"$'\033[0m'
 			msg -bar3
-            echo -e "\033[0;35m [\033[0;36m1\033[0;35m]\033[0;33m${flech} ${cor[3]}Python2"
-            echo -e "\033[0;35m [\033[0;36m2\033[0;35m]\033[0;33m${flech} ${cor[3]}Python3 (Deb11+ / Ubu22+)"
+            echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m${flech} ${cor[3]}Python2\033[0m"
+            echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m${flech} ${cor[3]}Python3 (Deb11+ / Ubu22+)\033[0m"
             msg -bar3
-			read -p "Opción [1-2]: " py_opt
+			read -p $'\033[1m'"OPÇÃO [1-2]: "$'\033[0m' py_opt
             [[ $py_opt == "1" ]] && pybin="python" && pyfile="$PY2_FILE" || pybin="python3" && pyfile="$PY3_FILE"
 
             # Levantar screen
@@ -148,20 +148,20 @@ menu_intro() {
             [[ -z $(grep 'autoboot' /root/cron) ]] && echo "@reboot /bin/autoboot" >> /root/cron
             crontab /root/cron
             systemctl restart cron
-            print_center "INSTALACIÓN COMPLETADA"
+            print_center "INSTALAÇÃO CONCLUÍDA"
 			return
             ;;
         2)
-            print_center "DETENIENDO SERVICIOS Y REMOVIENDO AUTOCONFIG"
+            print_center "PARANDO SERVIÇOS E REMOVENDO AUTOCONFIG"
             pkill -f PDirect80.py
             pkill -f P3Direct80.py
             pkill -f stunnel4
             sed -i '/PDirect80.py/d;/P3Direct80.py/d;/ws80/d;/ws443/d' /bin/autoboot
             screen -wipe &>/dev/null
-            print_center "AUTOCONFIG DESACTIVADO"
+            print_center "AUTOCONFIG DESATIVADO"
             ;;
         0) return ;;
-        *) echo "Opción inválida"; sleep 2; menu_intro ;;
+        *) echo $'\033[1m'"OPÇÃO INVÁLIDA"$'\033[0m'; sleep 2; menu_intro ;;
     esac
 }
 

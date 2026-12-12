@@ -14,7 +14,7 @@ if [[ $(cat $trojdir/conf | grep "autBackup") = "" ]]; then
 fi
 unset barra
 barra="\033[0;34m•••••••••••••••••••••••••••••••••••••••••••••••••\033[0m"
-[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/msg-bar/msg)
+[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/msg)
 numero='^[0-9]+$'
 hora=$(printf '%(%H:%M:%S)T') 
 fecha=$(printf '%(%D)T')
@@ -32,82 +32,82 @@ add-apt-repository universe
 apt update -y; apt upgrade -y
 clear
 echo -e "$BARRA"
-echo -e "\033[92m        -- INSTALANDO PAQUETES NECESARIOS -- "
+echo -e "\033[1m\033[92m        -- INSTALANDO PACOTES NECESSÁRIOS -- \033[0m"
 echo -e "$BARRA"
 #bc
 [[ $(dpkg --get-selections|grep -w "bc"|head -1) ]] || apt-get install bc -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "bc"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "bc"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install bc................... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "bc"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "bc"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO BC................... $ESTATUS \033[0m"
 #jq
 [[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] || apt-get install jq -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install jq................... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "jq"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO JQ................... $ESTATUS \033[0m"
 #curl
 [[ $(dpkg --get-selections|grep -w "curl"|head -1) ]] || apt-get install curl -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "curl"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "curl"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install curl................. $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "curl"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "curl"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO CURL................. $ESTATUS \033[0m"
 #npm
 [[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] || apt-get install npm -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install npm.................. $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "npm"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO NPM.................. $ESTATUS \033[0m"
 #nodejs
 [[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] || apt-get install nodejs -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install nodejs............... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "nodejs"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO NODEJS............... $ESTATUS \033[0m"
 #socat
 [[ $(dpkg --get-selections|grep -w "socat"|head -1) ]] || apt-get install socat -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "socat"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "socat"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install socat................ $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "socat"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "socat"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO SOCAT................ $ESTATUS \033[0m"
 #netcat
 [[ $(dpkg --get-selections|grep -w "netcat"|head -1) ]] || apt-get install netcat -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "netcat"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "netcat"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install netcat............... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "netcat"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "netcat"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO NETCAT............... $ESTATUS \033[0m"
 #netcat-traditional
 [[ $(dpkg --get-selections|grep -w "netcat-traditional"|head -1) ]] || apt-get install netcat-traditional -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "netcat-traditional"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "netcat-traditional"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install netcat-traditional... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "netcat-traditional"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "netcat-traditional"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO NETCAT-TRADITIONAL... $ESTATUS \033[0m"
 #net-tools
 [[ $(dpkg --get-selections|grep -w "net-tools"|head -1) ]] || apt-get net-tools -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "net-tools"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "net-tools"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install net-tools............ $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "net-tools"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "net-tools"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO NET-TOOLS............ $ESTATUS \033[0m"
 #cowsay
 [[ $(dpkg --get-selections|grep -w "cowsay"|head -1) ]] || apt-get install cowsay -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "cowsay"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "cowsay"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install cowsay............... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "cowsay"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "cowsay"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO COWSAY............... $ESTATUS \033[0m"
 #figlet
 [[ $(dpkg --get-selections|grep -w "figlet"|head -1) ]] || apt-get install figlet -y &>/dev/null
-[[ $(dpkg --get-selections|grep -w "figlet"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "figlet"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install figlet............... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "figlet"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "figlet"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO FIGLET............... $ESTATUS \033[0m"
 #lolcat
 apt-get install lolcat -y &>/dev/null
 sudo gem install lolcat &>/dev/null
-[[ $(dpkg --get-selections|grep -w "lolcat"|head -1) ]] || ESTATUS=`echo -e "\033[91mFALLO DE INSTALACION"` &>/dev/null
-[[ $(dpkg --get-selections|grep -w "lolcat"|head -1) ]] && ESTATUS=`echo -e "\033[92mINSTALADO"` &>/dev/null
-echo -e "\033[97m  # apt-get install lolcat............... $ESTATUS "
+[[ $(dpkg --get-selections|grep -w "lolcat"|head -1) ]] || ESTATUS=`echo -e "\033[1m\033[91mFALHA DE INSTALAÇÃO\033[0m"` &>/dev/null
+[[ $(dpkg --get-selections|grep -w "lolcat"|head -1) ]] && ESTATUS=`echo -e "\033[1m\033[92mINSTALADO\033[0m"` &>/dev/null
+echo -e "\033[1m\033[97m  # INSTALANDO LOLCAT............... $ESTATUS \033[0m"
 
 echo -e "$BARRA"
-echo -e "\033[92m La instalacion de paquetes necesarios a finalizado"
+echo -e "\033[1m\033[92m A INSTALAÇÃO DE PACOTES NECESSÁRIOS A FINALIZADO\033[0m"
 echo -e "$BARRA"
-echo -e "\033[97m Si la instalacion de paquetes tiene fallas"
-echo -ne "\033[97m Puede intentar de nuevo [s/n]: "
+echo -e "\033[1m\033[97m SE A INSTALAÇÃO DE PACOTES TEM FALHAS\033[0m"
+echo -ne "\033[1m\033[97m PODE TENTAR DE NOVO [S/N]: \033[0m"
 read inst
 [[ $inst = @(s|S|y|Y) ]] && install_ini
 }
 
  
 enon(){
-echo "source <(curl -sSL https://www.dropbox.com/s/0g49zme77giypns/mod-v2ray.sh)" > /bin/troj.sh
+echo "source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/mod-v2ray.sh)" > /bin/troj.sh
 chmod +x /bin/troj.sh
 		clear
 		echo -e $barra
@@ -115,11 +115,11 @@ chmod +x /bin/troj.sh
 		echo -e $barra
 		blanco "	  Para Acceder al menu Rapido \n	     Utilize * troj.sh * !!!"
 		echo -e $barra
-		echo -e "		\033[4;31mNOTA importante\033[0m"
-		echo -e " \033[0;31mSi deseas desabilitar esta opcion, apagala"
-		echo -e " Y te recomiendo, no alterar nada en este menu, para"
-		echo -e "             Evitar Errores Futuros"
-		echo -e " y causar problemas en futuras instalaciones.\033[0m"
+		echo -e "\033[1m		\033[4;31mNOTA IMPORTANTE\033[0m"
+		echo -e " \033[1;31mSE DESEJAR DESATIVAR ESTA OPÇÃO, DESATIVE-A\033[0m"
+		echo -e "\033[1m E TE RECOMENDO, NÃO ALTERAR NADA EM ESTE menu, PARA\033[0m"
+		echo -e "\033[1m             EVITAR ERROS FUTUROS\033[0m"
+		echo -e "\033[1m E CAUSAR PROBLEMAS EM FUTURAS INSTALAÇÕES.\033[0m"
 		echo -e $barra
 		continuar
 		read foo
@@ -127,11 +127,11 @@ chmod +x /bin/troj.sh
 enoff(){
 rm -f /bin/v2r.sh
 		echo -e $barra
-		echo -e "		\033[4;31mNOTA importante\033[0m"
-		echo -e " \033[0;31mSe ha Desabilitado el menu Rapido de troj.sh"
-		echo -e " Y te recomiendo, no alterar nada en este menu, para"
-		echo -e "             Evitar Errores Futuros"
-		echo -e " y causar problemas en futuras instalaciones.\033[0m"
+		echo -e "\033[1m		\033[4;31mNOTA IMPORTANTE\033[0m"
+		echo -e " \033[1;31mFOI DESATIVADO O menu RÁPIDO DE troj.sh\033[0m"
+		echo -e "\033[1m E TE RECOMENDO, NÃO ALTERAR NADA EM ESTE menu, PARA\033[0m"
+		echo -e "\033[1m             EVITAR ERROS FUTUROS\033[0m"
+		echo -e "\033[1m E CAUSAR PROBLEMAS EM FUTURAS INSTALAÇÕES.\033[0m"
 		echo -e $barra
 		continuar
 		read foo
@@ -169,9 +169,9 @@ enttrada () {
  
 on_off_res(){
 	if [[ $(cat $trojdir/conf | grep "autBackup" | cut -d " " -f2) = "0" ]]; then
-		echo -e "\033[0;31m[off]"
+		echo -e "\033[1;31m[OFF]\033[0m"
 	else
-		echo -e "\033[1;92m[on]"
+		echo -e "\033[1;92m[ON]\033[0m"
 	fi
  }
 
@@ -186,7 +186,7 @@ blanco(){
 col(){
 
 	nom=$(printf '%-55s' "\033[0;92m${1} \033[0;31m ➣   \033[1;37m${2}")
-	echo -e "	$nom\033[0;31m${3}   \033[0;92m${4}\033[0m"
+	echo -e "	$nom\033[1;31m${3}   \033[1;92m${4}\033[0m"
 }
 
 col2(){
@@ -201,22 +201,22 @@ vacio(){
 
 cancelar(){
 
-	echo -e "\n \033[3;49;31minstalacion cancelada...\033[0m"
+	echo -e "\033[1m\n \033[3;49;31mINSTALAÇÃO CANCELADA...\033[0m"
 }
 
 continuar(){
 
-	echo -e " \033[3;49;32mEnter para continuar...\033[0m"
+	echo -e "\033[1m \033[3;49;32mENTER PARA CONTINUAR...\033[0m"
 }
 
 title2(){
 trojanports=`lsof -V -i tcp -P -n | grep -v "ESTABLISHED" |grep -v "COMMAND" | grep "LISTEN" | grep trojan | awk '{print substr($9,3); }' > /tmp/trojan.txt && echo | cat /tmp/trojan.txt | tr '\n' ' ' > /etc/adm-lite/trojanports.txt && cat /etc/adm-lite/trojanports.txt` > /dev/null 2>&1 
 	v1=$(cat /etc/adm-lite/v-local.log)
 	v2=$(cat /bin/ejecutar/v-new.log)
-	echo -e "\033[7;49;35m  =====>>►► 🐲 Menu TROJAN ChumoGH💥VPS 🐲 ◄◄<<=====    \033[0m"
+	echo -e "\033[1m\033[7;49;35m  =====>>►► 🐲 MENU TROJAN CHUMOGH💥VPS 🐲 ◄◄<<=====    \033[0m"
 	echo -e $barra
-	[[ $v1 = $v2 ]] && echo -e "        \e[97m\033[1;41mProyecto Trojan by @ChumoGH  [$v1]  \033[0m" || echo -e "   \e[97m\033[1;41mProyecto Trojan by @ChumoGH [$v1] >> \033[1;92m[$v2]  \033[0m"
-	[[ $trojanports > 0 ]] && echo -e "          \e[97m\033[1;41mPuerta Activa en menu : \033[0m \033[3;32m $trojanports\033[3;32m" ||  echo -e "        \e[97m\033[1;41mERROR A INICIAR TROJAN : \033[0m \033[3;32m FAIL\033[3;32m"
+	[[ $v1 = $v2 ]] && echo -e "\033[1m        \e[97m\033[1;41mPROJETO TROJAN POR @CHUMOGH  [$v1]  \033[0m" || echo -e "\033[1m   \e[97m\033[1;41mPROJETO TROJAN POR @CHUMOGH [$v1] >> \033[1;92m[$v2]  \033[0m"
+	[[ $trojanports > 0 ]] && echo -e "\033[1m          \e[97m\033[1;41mPORTA ATIVA EM menu : \033[0m \033[3;32m $trojanports\033[3;32m\033[0m" ||  echo -e "\033[1m        \e[97m\033[1;41mERRO A INICIAR TROJAN : \033[0m \033[3;32m FALHA\033[3;32m\033[0m"
 }
 
 title(){
@@ -249,7 +249,7 @@ autoDel
 	clear
 	nick="$(cat $config | grep ',"')"
 	users="$(cat < ${user_conf}adm) $(echo $nick|sed -e 's/[^a-z0-9 -]//ig')"
-	title "		CREAR USUARIO Trojan"
+	title "		CRIAR USUÁRIO TROJAN"
 	userDat
 	n=0
 	for i in $users
@@ -311,7 +311,7 @@ autoDel
 	killall trojan > /dev/null
 	screen -dmS trojanserv trojan /usr/local/etc/trojan/config.json
 	sleep 0.3
-	} || echo " USUARIO YA EXISTE " && sleep 1
+	} || echo $'\033[1m'" USUÁRIO JÁ EXISTE "$'\033[0m' && sleep 1
     done
 }
 
@@ -320,7 +320,7 @@ renew(){
 	do
 		unset user
 		clear
-		title "		RENOVAR USUARIOS"
+		title "		RENOVAR USUÁRIOS"
 		userDat
 		userEpx=$(cut -d " " -f1 $user_conf)
 		n=1
@@ -388,7 +388,7 @@ dell_user(){
 	clear
 	nick="$(cat $config | grep ',"')"
 	users="$(cat < ${user_conf}adm) $(echo $nick|sed -e 's/[^a-z0-9 -]//ig')"
-	title "	ELIMINAR USUARIO TROJAN"
+	title "	EXCLUIR USUÁRIO TROJAN"
 	userDat
 	n=0
 	for i in $users
@@ -487,8 +487,8 @@ clear
 		blanco "opcion" 0
 		read opcion
 		case $opcion in
-			1)[[ -e config.json ]] && cp config.json /usr/local/etc/trojan/config.json || echo "No existe Copia";;
-			2)[[ -e /usr/local/etc/trojan/config.json ]] && cp /usr/local/etc/trojan/config.json config.json || echo "No existe Copia";;
+			1)[[ -e config.json ]] && cp config.json /usr/local/etc/trojan/config.json || echo $'\033[1m'"NÃO EXISTE CÓPIA"$'\033[0m';;
+			2)[[ -e /usr/local/etc/trojan/config.json ]] && cp /usr/local/etc/trojan/config.json config.json || echo $'\033[1m'"NÃO EXISTE CÓPIA"$'\033[0m';;
 			0) break;;
 			*) blanco "\n selecione una opcion del 0 al 2" && sleep 0.3;;
 		esac
@@ -520,10 +520,10 @@ clear
 			;;
 			2)
 			[[ -e /usr/local/etc/trojan/config.json ]] && {
-			title "Fichero Interno Configurado"
+			title "ARQUIVO INTERNO CONFIGURADO"
 			killall trojan > /dev/null
 			screen -dmS trojanserv trojan /usr/local/etc/trojan/config.json && blanco "Reinicio Completado Exitosamente " || blanco "Error al Aplicar Reinicio "
-			} || echo -e  "Servicio No instalado Aun"
+			} || echo -e  "\033[1mSERVIÇO NÃO INSTALADO AINDA\033[0m"
 			;;
 			3)
 			nano /usr/local/etc/trojan/config.json
@@ -556,7 +556,7 @@ clear
 		read opcion
 		case $opcion in
 			1)
-			title "Fichero Interno Configurado"
+			title "ARQUIVO INTERNO CONFIGURADO"
 			cat /usr/local/etc/trojan/config.json
 			blanco "Fin Fichero "
 			continuar
@@ -564,11 +564,11 @@ clear
 			;;
 			2)
 			[[ -e /usr/local/etc/trojan/config.json ]] && {
-			title "Fichero Interno Configurado"
+			title "ARQUIVO INTERNO CONFIGURADO"
 			nano /usr/local/etc/trojan/config.json
 			killall trojan > /dev/null
 			screen -dmS trojanserv trojan /usr/local/etc/trojan/config.json && blanco "Reinicio Completado Exitosamente " || blanco "Error al Aplicar Reinicio "
-			} || echo -e  "Servicio No instalado Aun"
+			} || echo -e  "\033[1mSERVIÇO NÃO INSTALADO AINDA\033[0m"
 			;;
 			0) break;;
 			*) blanco "\n selecione una opcion del 0 al 2" && sleep 0.3;;
@@ -588,7 +588,7 @@ trojanport=$(cat /etc/adm-lite/trojanports.txt  | sed 's/\s\+/,/g' | cut -d , -f
 		clear
 	nick="$(cat $config | grep ',"')"
 	users="$(echo $nick|sed -e 's/[^a-z0-9 -]//ig')"
-		title "	VER USUARIO TROJAN"
+		title "	VER USUÁRIO TROJAN"
 		userDat
 
 		n=1
@@ -637,8 +637,8 @@ trojanport=$(cat /etc/adm-lite/trojanports.txt  | sed 's/\s\+/,/g' | cut -d , -f
 		done
 		let opcion--
 		addip=$(wget -qO- ifconfig.me)
-		echo -e "  PARA FINALIZAR AGREGA TU HOST SNI / HOST:Port" 
-		read -p " Host / SNI : " host
+		echo -e "\033[1m  PARA CONCLUIR ADICIONE SEU HOST SNI / HOST:PORTA\033[0m"
+		read -p $'\033[1m'" HOST / SNI : "$'\033[0m' host
 		[[ -z $host ]] && host="coloca-tu-SNI"
 			clear&&clear
 		blanco $barra
@@ -659,7 +659,7 @@ trojan_conf (){
 		col2 "Port:" "$trojanport"
 		col2 "password:" "$trojanpass"
 		[[ ! -z $host ]] && col2 "Host/SNI:" "$host"
-		echo -ne "$(msg -verd "") $(msg -verm2 " ") "&& msg -bra "\033[1;41mEn APPS como HTTP Inyector,CUSTOM,Trojan,etc"
+		echo -ne "$(msg -verd "") $(msg -verm2 " ") "&& msg -bra "\033[1;41mEM APPS COMO HTTP INJETOR,PERSONALIZADO,TROJAN,ETC"
 		echo -e "\033[3;32m trojan://$(echo $trojanpass@$addip:$trojanport?sni=$host#$trojanpass )\033[3;32m"
 
 }
@@ -672,11 +672,11 @@ main(){
 		echo -e $barra
 		blanco "	  No instalo Trojan o esta usando\n	     una vercion diferente!!!"
 		echo -e $barra
-		echo -e "		\033[4;31mNOTA importante\033[0m"
-		echo -e " \033[0;31mSi esta usando una vercion Trojan diferente"
-		echo -e " y opta por cuntinuar usando este script."
-		echo -e " Este puede; no funcionar correctamente"
-		echo -e " y causar problemas en futuras instalaciones.\033[0m"
+		echo -e "\033[1m		\033[4;31mNOTA IMPORTANTE\033[0m"
+		echo -e " \033[1;31mSE ESTIVER USANDO UMA VERSÃO TROJAN DIFERENTE\033[0m"
+		echo -e "\033[1m E OPTA POR CONTINUAR USANDO ESTE SCRIPT.\033[0m"
+		echo -e "\033[1m ESTE RECURSO PODE FALHAR\033[0m"
+		echo -e "\033[1m E CAUSAR PROBLEMAS EM FUTURAS INSTALAÇÕES.\033[0m"
 		echo -e $barra
 		continuar
 		read foo
@@ -688,7 +688,7 @@ main(){
 		[[ -e /bin/troj.sh ]] && enrap="\033[1;92m[Encendido]" || enrap="\033[0;31m[Apagado]"
 		clear
 		title2
-		title "   Ram: \033[1;32m$_usor  \033[0;31m<<< \033[1;37mMENU Trojan \033[0;31m>>>  \033[1;37mCPU: \033[1;32m$_usop"
+		title "   RAM: \033[1;32m$_usor  \033[1;31m<<< \033[1;37mMENU TROJAN \033[1;31m>>>  \033[1;37mCPU: \033[1;32m$_usop"
 		col "1)" "CREAR USUARIO "
 		col "2)" "\033[0;92mRENOVAR USUARIO "
 		col "3)" "\033[0;31mREMOVER USUARIO <->"

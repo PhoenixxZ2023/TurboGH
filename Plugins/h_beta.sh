@@ -8,7 +8,7 @@
 		for pton in $(echo -e "$PT" | cut -d: -f2 | cut -d' ' -f1 | uniq); do
 			svcs=$(echo -e "$PT" | grep -w "$pton" | awk '{print $1}' | uniq)
 			[[ "$porta" = "$pton" ]] && {
-				echo -e "\n\033[1;31mPUERTO \033[1;33m$porta \033[1;31mOCUPADO POR \033[1;37m$svcs\033[0m"
+				echo -e "\033[1m\n\033[1;31mPORTA \033[1;33m$porta \033[1;31mOCUPADO POR \033[1;37m$svcs\033[0m"
 				sleep 0.5
 				return 0
 			}
@@ -20,7 +20,7 @@ local selection="null"
 local range
 for((i=0; i<=$1; i++)); do range[$i]="$i "; done
 while [[ ! $(echo ${range[*]}|grep -w "$selection") ]]; do
-echo -ne "\033[1;31m OPCION : " >&2
+echo -ne "\033[1;31m OPÇÃO : \033[0m" >&2
 read selection
 tput cuu1 >&2 && tput dl1 >&2
 done
@@ -29,68 +29,68 @@ echo $selection
 
 fun_openssh() {
 		clear
-		echo -e "\E[44;1;37m            OPENSSH             \E[0m\n"
+		echo -e "\033[1m\E[44;1;37m            OPENSSH             \E[0m\n\033[0m"
 		echo -e "\033[1;31m[\033[1;36m1\033[1;31m] \033[1;37m• \033[1;33mADICIONAR PORTA\033[1;31m
 [\033[1;36m2\033[1;31m] \033[1;37m• \033[1;33mREMOVER PORTA\033[1;31m
 [\033[1;36m3\033[1;31m] \033[1;37m• \033[1;33mVOLTAR\033[0m"
 		echo ""
-		echo -ne "\033[1;32mOQUE DESEJA FAZER \033[1;33m?\033[1;37m "
+		echo -ne "\033[1;32mOQUE DESEJA FAZER \033[1;33m?\033[1;37m \033[0m"
 		read resp
 		if [[ "$resp" = '1' ]]; then
 			clear
-			echo -e "\E[44;1;37m         ADICIONAR PORTA AO SSH         \E[0m\n"
-			echo -ne "\033[1;32mQUAL PORTA DESEJA ADICIONAR \033[1;33m?\033[1;37m "
+			echo -e "\033[1m\E[44;1;37m         ADICIONAR PORTA AO SSH         \E[0m\n\033[0m"
+			echo -ne "\033[1;32mQUAL PORTA DESEJA ADICIONAR \033[1;33m?\033[1;37m \033[0m"
 			read pt
 			[[ -z "$pt" ]] && {
-				echo -e "\n\033[1;31mPorta invalida!"
+				echo -e "\033[1m\n\033[1;31mPORTA INVÁLIDA!\033[0m"
 				sleep 3
 				return 0
 			}
 			verif_ptrs $pt
-			echo -e "\n\033[1;32mADICIONANDO PORTA AO SSH\033[0m"
+			echo -e "\033[1m\n\033[1;32mADICIONANDO PORTA AO SSH\033[0m"
 			echo ""
 			fun_addpssh() {
 				echo "Port $pt" >>/etc/ssh/sshd_config
 				service ssh restart
 			}
 			fun_bar 'fun_addpssh'
-			echo -e "\n\033[1;32mPORTA ADICIONADA COM SUCESSO\033[0m"
+			echo -e "\033[1m\n\033[1;32mPORTA ADICIONADA COM SUCESSO\033[0m"
 			sleep 3
 			return 0
 		elif [[ "$resp" = '2' ]]; then
 			clear
-			echo -e "\E[41;1;37m         REMOVER PORTA DO SSH         \E[0m"
-			echo -e "\n\033[1;33m[\033[1;31m!\033[1;33m] \033[1;32mPORTA PADRAO \033[1;37m22 \033[1;33mCUIDADO !\033[0m"
-			echo -e "\n\033[1;33mPUERTAS SSH EN USO: \033[1;37m$(grep 'Port' /etc/ssh/sshd_config | cut -d' ' -f2 | grep -v 'no' | xargs)\n"
-			echo -ne "\033[1;32mQUE PUERTO DESEAS REMOVER \033[1;33m?\033[1;37m "
+			echo -e "\033[1m\E[41;1;37m         REMOVER PORTA DO SSH         \E[0m"
+			echo -e "\033[1m\n\033[1;33m[\033[1;31m!\033[1;33m] \033[1;32mPORTA PADRAO \033[1;37m22 \033[1;33mCUIDADO !\033[0m"
+			echo -e "\n\033[1;33mPORTAS SSH EM USO: \033[1;37m$(grep 'Port' /etc/ssh/sshd_config | cut -d' ' -f2 | grep -v 'no' | xargs)\n"
+			echo -ne "\033[1;32mQUE PORTA DESEJA REMOVER \033[1;33m?\033[1;37m \033[0m"
 			read pt
 			[[ -z "$pt" ]] && {
-				echo -e "\n\033[1;31mPUERTO INVALIDO!"
+				echo -e "\033[1m\n\033[1;31mPORTA INVÁLIDA!\033[0m"
 				sleep 2
 				return 0
 			}
 			[[ $(grep -wc "$pt" '/etc/ssh/sshd_config') != '0' ]] && {
-				echo -e "\n\033[1;32mREMOVENDO PUERTO DE SSH\033[0m"
+				echo -e "\033[1m\n\033[1;32mREMOVENDO PORTA DE SSH\033[0m"
 				echo ""
 				fun_delpssh() {
 					sed -i "/Port $pt/d" /etc/ssh/sshd_config
 					service ssh restart
 				}
 				fun_bar 'fun_delpssh'
-				echo -e "\n\033[1;32mPORTA REMOVIDA COM SUCESSO\033[0m"
+				echo -e "\033[1m\n\033[1;32mPORTA REMOVIDA COM SUCESSO\033[0m"
 				sleep 2
 				return 0
 			} || {
-				echo -e "\n\033[1;31mPorta invalida!"
+				echo -e "\033[1m\n\033[1;31mPORTA INVÁLIDA!\033[0m"
 				sleep 2
 				return 0
 			}
 		elif [[ "$resp" = '3' ]]; then
-			echo -e "\n\033[1;31mRetornando.."
+			echo -e "\033[1m\n\033[1;31mRETORNANDO..\033[0m"
 			sleep 2
 			return 0
 		else
-			echo -e "\n\033[1;31mOpcao invalida!"
+			echo -e "\033[1m\n\033[1;31mOPCAO INVÁLIDA!\033[0m"
 			sleep 2
 			return 0
 		fi
@@ -101,12 +101,12 @@ menu_udp () {
 _udp=$(lsof -V -i tcp -P -n | grep -v "ESTABLISHED" |grep -v "COMMAND"|grep "badvpn-ud"|awk '{print $1}')
 [[ -z $_udp ]] && v_udp="\e[31m[ OFF ]" || v_udp="\e[32m[ ON ] " 
 msg -bar 
-echo -e " \033[0;35m [\033[0;36m1\033[0;35m]\033[0;31m ➮ ${cor[3]} PARAR TODOS LOS BADVPN $v_udp"
-echo -e " \033[0;35m [\033[0;36m2\033[0;35m]\033[0;31m ➮ ${cor[3]} ADD + BADVPN ( CUSTOM PORT )"
+echo -e " \033[1;35m [\033[1;36m1\033[1;35m]\033[1;31m ➮ ${cor[3]} PARAR TODOS OS BADVPN $v_udp\033[0m"
+echo -e " \033[1;35m [\033[1;36m2\033[1;35m]\033[1;31m ➮ ${cor[3]} ADICIONAR + BADVPN ( PERSONALIZADA PORTA )\033[0m"
 #echo -e " \033[0;35m [\033[0;36m2\033[0;35m]\033[0;31m ➮ ${cor[3]} AGREGAR / REMOVER HOST-SQUID"
 #echo -e " \033[0;35m [\033[0;36m3\033[0;35m]\033[0;31m ➮ ${cor[3]} DESINSTALAR SQUID"
 msg -bar
-echo -e " \033[0;35m [\033[0;36m0\033[0;35m]\033[0;31m ➮ $(msg -bra "\033[1;41m[ REGRESAR ]\e[0m")"
+echo -e " \033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ➮ $(msg -bra "\033[1;41m[ VOLTAR ]\e[0m")"
 msg -bar
 selection=$(selection_fun 2)
 case ${selection} in
@@ -128,12 +128,12 @@ esac
 
 badcustom () {
 msg -bar
-echo -e "BIENVENIDO AL MENU DE CUSTOM PORT "
+echo -e "\033[1mBEM-VINDO AO MENU DE PERSONALIZADA PORTA \033[0m"
 msg -bar 
-read -p " DIJITA TU PUERTO CUSTOM PARA BADVPN :" -e -i "7100" port
-echo -e " VERIFICANDO BADVPN "
+read -p $'\033[1m'" DIGITE SUA PORTA PERSONALIZADO PARA BADVPN :"$'\033[0m' -e -i "7100" port
+echo -e "\033[1m VERIFICANDO BADVPN \033[0m"
 msg -bar 
-screen -dmS badvpn$port /bin/badvpn-udpgw --listen-addr 127.0.0.1:${port} --max-clients 10000 --max-connections-for-client 10000 --client-socket-sndbuf 10000 && msg -ama "               BadVPN ACTIVADA CON EXITO"  || msg -ama "                Error al Activar BadVPN" 
+screen -dmS badvpn$port /bin/badvpn-udpgw --listen-addr 127.0.0.1:${port} --max-clients 10000 --max-connections-for-client 10000 --client-socket-sndbuf 10000 && msg -ama "               BADVPN ATIVADA COM SUCESSO"  || msg -ama "                ERRO AO ATIVAR BADVPN"
 echo -e "netstat -tlpn | grep -w ${port} > /dev/null || {  screen -r -S 'badvpn'$port -X quit;  screen -dmS badvpn $(which badvpn-udpgw) --listen-addr 127.0.0.1:${port} --max-clients 10000 --max-connections-for-client 10000 --client-socket-sndbuf 10000; }" >>/bin/autoboot
 msg -bar
 #echo -e ""
@@ -146,13 +146,13 @@ https://github.com/rudi9999/ADMRufu/raw/main/Utils/badvpn/badvpn-master.zip
 }
 
 packobs () {
-msg -ama "Buscando Paquetes Obsoletos"
+msg -ama "PROCURANDO PACOTES OBSOLETOS"
 dpkg -l | grep -i ^rc
-msg -ama "Limpiando Paquetes Obsoloteos"
+msg -ama "LIMPANDO PACOTES OBSOLOTEOS"
 dpkg -l |grep -i ^rc | cut -d " " -f 3 | xargs dpkg --purge
 sudo sync
 sudo sysctl -w vm.drop_caches=3 > /dev/null 2>&1
-msg -ama "Limpieza Completa"
+msg -ama "LIMPEZA COMPLETA"
 }
 
 ############
@@ -193,17 +193,17 @@ sleep 1s
 }  
 
 fun_apache () {
-echo -e "FUNCION DE MENU APACHE MODO BETA"
+echo -e "\033[1mFUNÇÃO DE MENU APACHE MODO BETA\033[0m"
 msg -bar
-read -p " INGRESA PUERTO APACHE NUEVO :" nwPP
+read -p $'\033[1m'" DIGITE PORTA APACHE NOVO :"$'\033[0m' nwPP
 [[ -z $nwPP ]] && nwPP="81"
 msg -bar
-echo "ESPERE MIENTRAS COMPLETAMOS EL PROCESO"
+echo $'\033[1m'"ESPERE ENQUANTO COMPLETAMOS O PROCESSO"$'\033[0m'
 fun_bar "apt purge apache2 -y " 
-echo "REINSTALANDO Y RECONFIGURANDO"
+echo $'\033[1m'"REINSTALANDO E RECONFIGURANDO"$'\033[0m'
 fun_bar "apt install apache2 -y "
 sed -i "s;Listen 80;Listen ${nwPP};g" /etc/apache2/ports.conf
-echo "REINICIANDO Y APLICANDO CAMBIOS"
+echo $'\033[1m'"REINICIANDO E APLICANDO ALTERAÇÕES"$'\033[0m'
 service apache2 restart &>/dev/null 
 }
 
@@ -212,17 +212,17 @@ filemanager () {
 killall filebrowser &> /dev/null
 } || {
 [[ -z $(which filebrowser) ]] && curl -fsSL https://raw.githubusercontent.com/filebrowser/get/master/get.sh | bash &> /dev/null
-read -p " INGRESA PUERTO : " webrowser
+read -p $'\033[1m'" DIGITE PORTA : "$'\033[0m' webrowser
 nohup filebrowser -a $(ip -4 addr | sed -ne 's|^.* inet \([^/]*\)/.* scope global.*$|\1|p' | awk '{print $1}' | head -1) -b / -p ${webrowser} -r /root/& > /dev/null
 msg -bar3 
 echo ""
-echo -e " SERVICIO ACTIVO EN URL : http://$(wget -qO- ifconfig.me):${webrowser}/"
+echo -e " SERVIÇO ATIVO EM : http://$(wget -qO- ifconfig.me):${webrowser}/"
 echo ""
-echo -e " ACCEDE CON LAS CREDENCIALES : admin "
+echo -e "\033[1m ACCEDE COM AS CREDENCIAIS : ADMIN \033[0m"
 echo ""
 msg -bar3
 }
-read -p " PRESIONA ENTER PARA CONTINUAR"
+read -p $'\033[1m'" PRESSIONE ENTER PARA CONTINUAR"$'\033[0m'
 }
 
 
@@ -235,16 +235,16 @@ clear&&clear
 [[ -e /etc/wireguard/params ]] && _wir="\e[32m[ ON ] " || _wir="\e[31m[ OFF ]" 
 [[ $(ps x | grep filebrowser | grep -v grep) ]] && file="\e[32m[ ON ] " || file="\e[31m[ OFF ]" 
 msg -bar3
-echo -e " \033[0;35m[\033[0;36m1\033[0;35m] \033[0;34m${flech}\033[0;33m PUERTO APACHE CUSTOM ${_apa}      "
-echo -e " \033[0;35m[\033[0;36m2\033[0;35m] \033[0;34m${flech}\033[0;33m LIMPIAR RAM && PAQUETES ANTIGUOS  "
-echo -e " \033[0;35m[\033[0;36m3\033[0;35m] \033[0;34m${flech}\033[0;33m ADD / REMOVE PORTS CUSTOM BADVPN  "
-echo -e " \033[0;35m[\033[0;36m4\033[0;35m] \033[0;34m${flech}\033[0;33m ADD / REMOVE PORTS CUSTOM OPENSSH "
-echo -e " \033[0;35m[\033[0;36m5\033[0;35m] \033[0;34m${flech}\033[0;33m TROJAN GO - BETA                  "
-echo -e " \033[0;35m[\033[0;36m6\033[0;35m] \033[0;34m${flech}\033[0;33m CREAR CERTIFICADO CON DOMINIO     "
-echo -e " \033[0;35m[\033[0;36m7\033[0;35m] \033[0;34m${flech}\033[0;33m Modulo WireGuard VPN Client ${_wir}    "
-echo -e " \033[0;35m[\033[0;36m8\033[0;35m] \033[0;34m${flech}\033[0;33m FILEMANAGER WEB ${file}    "
+echo -e " \033[1;35m[\033[1;36m1\033[1;35m] \033[1;34m${flech}\033[1;33m PORTA APACHE PERSONALIZADO ${_apa}      \033[0m"
+echo -e " \033[1;35m[\033[1;36m2\033[1;35m] \033[1;34m${flech}\033[1;33m LIMPIAR RAM && PAQUETES ANTIGUOS  "
+echo -e " \033[1;35m[\033[1;36m3\033[1;35m] \033[1;34m${flech}\033[1;33m ADICIONAR / REMOVER PORTS PERSONALIZADO BADVPN  \033[0m"
+echo -e " \033[1;35m[\033[1;36m4\033[1;35m] \033[1;34m${flech}\033[1;33m ADICIONAR / REMOVER PORTS PERSONALIZADO OPENSSH \033[0m"
+echo -e " \033[1;35m[\033[1;36m5\033[1;35m] \033[1;34m${flech}\033[1;33m TROJAN GO - BETA                  \033[0m"
+echo -e " \033[1;35m[\033[1;36m6\033[1;35m] \033[1;34m${flech}\033[1;33m CRIAR CERTIFICADO COM DOMÍNIO     \033[0m"
+echo -e " \033[1;35m[\033[1;36m7\033[1;35m] \033[1;34m${flech}\033[1;33m MÓDULO WIREGUARD VPN CLIENT ${_wir}    \033[0m"
+echo -e " \033[1;35m[\033[1;36m8\033[1;35m] \033[1;34m${flech}\033[1;33m GERENCIADOR DE ARQUIVOS WEB ${file}    \033[0m"
 msg -bar3
-echo -e " \033[0;35m[\033[0;36m0\033[0;35m] \033[0;34m➮\033[0;33m $(msg -bra "\033[1;41m[ REGRESAR ]\e[0m")  "
+echo -e " \033[1;35m[\033[1;36m0\033[1;35m] \033[1;34m➮\033[1;33m $(msg -bra "\033[1;41m[ VOLTAR ]\e[0m")  "
 msg -bar3
   selection=$(selection_fun 8)
 case ${selection} in
@@ -273,16 +273,16 @@ source <(curl -sSL https://raw.githubusercontent.com/AAAAAEXQOSyIpN2JZ0ehUQ/ADMP
 6)
 clear&&clear
 echo -e "================================================"
-echo -e "A CONTINUACION CREAREMOS UN CETIFICADO SSL"
-echo -e "   LA VERIFICACION ES MEDIANTE DOMINIO"
-echo -e "  NECECITAS TENER EL PUERTO 80 Y 443 LIBRES"
+echo -e "\033[1mA SEGUIR CREAREMOS UM CETIFICADO SSL\033[0m"
+echo -e "\033[1m   A VERIFICAÇÃO É MEDIANTE DOMÍNIO\033[0m"
+echo -e "\033[1m  NECECITAS TER A PORTA 80 E 443 LIVRES\033[0m"
 echo -e "================================================"
-source <(curl -sSL https://www.dropbox.com/s/839d3q8kh72ujr0/certificadossl.sh)
+source <(curl -sSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/certificadossl.sh)
 echo -e "================================================"
 echo -e ""
 echo -e "================================================"
-echo -e " SI LA EMICION FUE CORRECTA, TU CERTIFICADO"
-echo -e "        SE ENCUENTR ALOJADO EN /data "
+echo -e "\033[1m SE A EMISSÃO FOI CORRETA, SEU CERTIFICADO\033[0m"
+echo -e "        DISPONÍVEL EM /data "
 echo -e "================================================"
 echo -e "       /data/cert.crt && /data/cert.key "
 echo -e "================================================"

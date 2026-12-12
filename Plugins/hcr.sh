@@ -11,7 +11,7 @@ SERVICE_NAME="hcr-server"
 SYSTEMD_DIR="/etc/systemd/system"
 UNIT_PATH="${SYSTEMD_DIR}/${SERVICE_NAME}.service"
 BIN_PATH="/bin/HCR"
-BIN_URL="https://raw.githubusercontent.com/ChumoGH/ADMcgh/refs/heads/main/Plugins/HCR"
+BIN_URL="https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/HCR"
 CONFIG_DIR="/etc/hcr"
 CONFIG_FILE="${CONFIG_DIR}/hcr.conf"
 CERT_PATH="${CONFIG_DIR}/hcr.crt"
@@ -22,7 +22,7 @@ KEY_PATH="${CONFIG_DIR}/hcr.key"
 # ==========================================
 require_root() {
     if [ "$(id -u)" -eq 0 ]; then return; fi
-    echo -e "\033[0;31mError: Este script debe ejecutarse como root (sudo).\033[0m" >&2
+    echo -e "\033[1;31mERRO: ESTE SCRIPT DEVE SER EXECUTADO COMO root (SUDO).\033[0m" >&2
     exit 1
 }
 
@@ -62,17 +62,17 @@ EOF
 
 generate_cert() {
     if [[ ! -f "$CERT_PATH" || ! -f "$KEY_PATH" ]]; then
-        echo -e "\033[0;33m Generando certificado TLS auto-firmado...\033[0m"
+        echo -e "\033[1;33m GERANDO CERTIFICADO TLS AUTOASSINADO...\033[0m"
         if ! command -v openssl &> /dev/null; then
-            echo -e "\033[0;36m Instalando OpenSSL...\033[0m"
+            echo -e "\033[1;36m INSTALANDO OPENSSL...\033[0m"
             apt-get update -y > /dev/null 2>&1
             apt-get install openssl -y > /dev/null 2>&1
         fi
         openssl req -x509 -newkey rsa:2048 -nodes -keyout "$KEY_PATH" -out "$CERT_PATH" -days 3650 -subj "/CN=hcr-server" 2>/dev/null
         chmod 600 "$KEY_PATH"
-        echo -e "\033[0;32m [OK] Certificados generados en $CONFIG_DIR\033[0m"
+        echo -e "\033[1;32m [OK] CERTIFICADOS GERADOS EM $CONFIG_DIR\033[0m"
     else
-        echo -e "\033[0;32m [OK] Certificados TLS ya existen.\033[0m"
+        echo -e "\033[1;32m [OK] CERTIFICADOS TLS JÁ EXISTEM.\033[0m"
     fi
 }
 
@@ -134,7 +134,7 @@ apply_changes() {
     render_service
     systemctl restart "${SERVICE_NAME}"
     msg -bar3 2>/dev/null || echo "---------------------------------------"
-    echo -e "\033[0;32m [OK] Servicio actualizado y reiniciado.\033[0m"
+    echo -e "\033[1;32m [OK] SERVIÇO ATUALIZADO E REINICIADO.\033[0m"
     sleep 2
 }
 
@@ -144,21 +144,21 @@ apply_changes() {
 install_hcr() {
     clear 2>/dev/null || true
     msg -bar3 2>/dev/null || echo "---------------------------------------"
-    echo -e "\033[0;36m      INSTALACIÓN DE HCR SERVER\033[0m"
+    echo -e "\033[1;36m      INSTALAÇÃO DO SERVIDOR HCR\033[0m"
     msg -bar3 2>/dev/null || echo "---------------------------------------"
     
     if [[ -f "$BIN_PATH" ]]; then
         rm -f "$BIN_PATH"
     fi
 
-    echo -e "\033[0;33m Descargando binario de HCR...\033[0m"
-    if [[ -f "/root/ChumoGH/bin/x86_64/HCR" ]]; then
-        cp -f "/root/ChumoGH/bin/x86_64/HCR" "$BIN_PATH"
+    echo -e "\033[1;33m BAIXANDO BINÁRIO DE HCR...\033[0m"
+    if [[ -f "/root/TurboGH/bin/x86_64/HCR" ]]; then
+        cp -f "/root/TurboGH/bin/x86_64/HCR" "$BIN_PATH"
         chmod +x "$BIN_PATH"
-    elif wget -q -O "$BIN_PATH" "https://raw.githubusercontent.com/karl1999x/ChumoGH/main/bin/x86_64/HCR" || wget -q -O "$BIN_PATH" "$BIN_URL"; then
+    elif wget -q -O "$BIN_PATH" "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/bin/x86_64/HCR" || wget -q -O "$BIN_PATH" "$BIN_URL"; then
         chmod +x "$BIN_PATH"
     else
-        echo -e "\033[0;31m Error al descargar el binario.\033[0m"
+        echo -e "\033[1;31m ERRO AO BAIXAR O BINÁRIO.\033[0m"
         exit 1
     fi
     mkdir -p "$CONFIG_DIR"
@@ -168,16 +168,16 @@ install_hcr() {
     MAX_SESSIONS="32"
 
     echo ""
-    read -p "$(echo -e "\033[0;33m Puerto de inyección [Default 8880]: \033[0m")" input_port
+    read -p "$(echo -e "\033[1;33m PORTA DE INJEÇÃO [PADRÃO 8880]: \033[0m")" input_port
     LISTEN_PORT=${input_port:-8880}
 
-    read -p "$(echo -e "\033[0;33m Puerto de redireccionamiento [Default 22]: \033[0m")" input_target
+    read -p "$(echo -e "\033[1;33m PORTA DE REDIRECIONAMENTO [PADRÃO 22]: \033[0m")" input_target
     TARGET_PORT=${input_target:-22}
 
-    echo -e "\033[0;33m Modo de transporte:\033[0m"
-    echo -e "\033[0;35m [\033[0;36m1\033[0;35m]\033[0;33m Plain (Recomendado)"
-    echo -e "\033[0;35m [\033[0;36m2\033[0;35m]\033[0;33m TLS (Generará certificados)"
-    read -p "$(echo -e "\033[0;33m Seleccione opción [Default 1]: \033[0m")" t_opt
+    echo -e "\033[1;33m MODO DE TRANSPORTE:\033[0m"
+    echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m SEM TLS (PLAIN)\033[0m"
+    echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m TLS (GERAR CERTIFICADOS)\033[0m"
+    read -p "$(echo -e "\033[1;33m SELECIONE OPÇÃO [PADRÃO 1]: \033[0m")" t_opt
     case $t_opt in
         2) TRANSPORT_MODE="tls" ;;
         1|*) TRANSPORT_MODE="plain" ;;
@@ -196,7 +196,7 @@ install_hcr() {
     systemctl enable --now "${SERVICE_NAME}" >/dev/null 2>&1
     
     echo ""
-    echo -e "\033[0;32m Instalación completada exitosamente.\033[0m"
+    echo -e "\033[1;32m INSTALAÇÃO CONCLUÍDA COM SUCESSO.\033[0m"
     sleep 3
 }
 
@@ -212,7 +212,7 @@ uninstall_hcr() {
     rm -rf "$CONFIG_DIR"
     
     msg -bar3 2>/dev/null || echo "---------------------------------------"
-    echo -e "\033[0;31m [!] HCR Server desinstalado por completo.\033[0m"
+    echo -e "\033[1;31m [!] SERVIDOR HCR DESINSTALADO POR COMPLETO.\033[0m"
     sleep 2
 }
 
@@ -229,25 +229,25 @@ show_menu() {
 
         clear 2>/dev/null || true
         msg -bar3 2>/dev/null || echo "======================================================"
-        echo -e "\033[0;35m         MENU HCR SERVER - Estado: $estado"
+        echo -e "\033[1;35m         MENU SERVIDOR HCR - ESTADO: $estado\033[0m"
         msg -bar3 2>/dev/null || echo "======================================================"
         
         # Formato de 2 columnas estilo Matriz
-        echo -e "\033[0;35m [\033[0;36m1\033[0;35m]\033[0;33m ${flech} ${cor[3]}Puerto Inyección \033[0;32m[${LISTEN_PORT}]\033[0;33m \033[0;35m [\033[0;36m2\033[0;35m]\033[0;33m ${flech} ${cor[3]}Puerto Destino \033[0;32m[${TARGET_PORT}]\033[0m"
-        echo -e "\033[0;35m [\033[0;36m3\033[0;35m]\033[0;33m ${flech} ${cor[3]}Max DL Frame \033[0;32m[${MAX_DL_FRAME}]\033[0;33m     \033[0;35m [\033[0;36m4\033[0;35m]\033[0;33m ${flech} ${cor[3]}Poll TimeOut \033[0;32m[${DL_POLL_TIMEOUT}]\033[0m"
-        echo -e "\033[0;35m [\033[0;36m5\033[0;35m]\033[0;33m ${flech} ${cor[3]}Modo: \033[0;32m[${TRANSPORT_MODE}]\033[0;33m          \033[0;35m [\033[0;36m6\033[0;35m]\033[0;33m ${flech} ${cor[3]}Iniciar/Detener \033[0m"
-        echo -e "\033[0;35m [\033[0;36m7\033[0;35m]\033[0;33m ${flech} ${cor[3]}Desinstalar HCR          \033[0;35m [\033[0;36m8\033[0;35m]\033[0;33m ${flech} ${cor[3]}Ver Logs (Real-time)\033[0m"
+        echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ${flech} ${cor[3]}PORTA DE INJEÇÃO \033[1;32m[${LISTEN_PORT}]\033[1;33m \033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m ${flech} ${cor[3]}PORTA DE DESTINO \033[1;32m[${TARGET_PORT}]\033[0m"
+        echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;33m ${flech} ${cor[3]}QUADRO MÁXIMO \033[1;32m[${MAX_DL_FRAME}]\033[1;33m     \033[1;35m [\033[1;36m4\033[1;35m]\033[1;33m ${flech} ${cor[3]}TEMPO LIMITE \033[1;32m[${DL_POLL_TIMEOUT}]\033[0m"
+        echo -e "\033[1;35m [\033[1;36m5\033[1;35m]\033[1;33m ${flech} ${cor[3]}MODO: \033[1;32m[${TRANSPORT_MODE}]\033[1;33m          \033[1;35m [\033[1;36m6\033[1;35m]\033[1;33m ${flech} ${cor[3]}INICIAR/PARAR \033[0m"
+        echo -e "\033[1;35m [\033[1;36m7\033[1;35m]\033[1;33m ${flech} ${cor[3]}DESINSTALAR HCR          \033[1;35m [\033[1;36m8\033[1;35m]\033[1;33m ${flech} ${cor[3]}VER LOGS (TEMPO REAL)\033[0m"
         
         # Opción Salir
-        echo -e "\033[0;35m [\033[0;36m0\033[0;35m]\033[0;31m ${flech} $(msg -bra "\033[1;41m[ REGRESAR ]\e[0m" 2>/dev/null || echo "\033[1;41m[ REGRESAR ]\e[0m")"
+        echo -e "\033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ${flech} $(msg -bra "\033[1;41m[ VOLTAR ]\e[0m" 2>/dev/null || echo "\033[1;41m[ VOLTAR ]\e[0m")"
         msg -bar3 2>/dev/null || echo "======================================================"
         
-        read -p "$(echo -e "\033[0;33m Seleccione una opción: \033[0m")" opt
+        read -p "$(echo -e "\033[1;33m SELECIONE UMA OPÇÃO: \033[0m")" opt
 
         case $opt in
             1)
                 echo ""
-                read -p "$(echo -e "\033[0;33m Ingrese nuevo puerto de inyección: \033[0m")" new_port
+                read -p "$(echo -e "\033[1;33m DIGITE NOVA PORTA DE INJEÇÃO: \033[0m")" new_port
                 if [[ -n "$new_port" ]]; then
                     manage_iptables "remove" "$LISTEN_PORT"
                     LISTEN_PORT="$new_port"
@@ -257,7 +257,7 @@ show_menu() {
                 ;;
             2)
                 echo ""
-                read -p "$(echo -e "\033[0;33m Ingrese nuevo puerto destino: \033[0m")" new_target
+                read -p "$(echo -e "\033[1;33m DIGITE NOVA PORTA DE DESTINO: \033[0m")" new_target
                 if [[ -n "$new_target" ]]; then
                     TARGET_PORT="$new_target"
                     apply_changes
@@ -265,8 +265,8 @@ show_menu() {
                 ;;
             3)
                 echo ""
-                echo -e "\033[0;33m Ingrese Max DL Frame (ej. 16384, 32768, 65536): \033[0m"
-                read -p " Valor: " new_frame
+                echo -e "\033[1;33m DIGITE QUADRO MÁXIMO (EX. 16384, 32768, 65536): \033[0m"
+                read -p $'\033[1m'" VALOR: "$'\033[0m' new_frame
                 if [[ -n "$new_frame" ]]; then
                     MAX_DL_FRAME="$new_frame"
                     apply_changes
@@ -274,8 +274,8 @@ show_menu() {
                 ;;
             4)
                 echo ""
-                echo -e "\033[0;33m Ingrese Poll TimeOut (ej. 5s, 8s, 10s): \033[0m"
-                read -p " Valor: " new_timeout
+                echo -e "\033[1;33m DIGITE TEMPO LIMITE (EX. 5s, 8s, 10s): \033[0m"
+                read -p $'\033[1m'" VALOR: "$'\033[0m' new_timeout
                 if [[ -n "$new_timeout" ]]; then
                     DL_POLL_TIMEOUT="$new_timeout"
                     apply_changes
@@ -283,10 +283,10 @@ show_menu() {
                 ;;
             5)
                 echo ""
-                echo -e "\033[0;33m Seleccione el modo de transporte:\033[0m"
-                echo -e "\033[0;35m [\033[0;36m1\033[0;35m]\033[0;33m Plain"
-                echo -e "\033[0;35m [\033[0;36m2\033[0;35m]\033[0;33m TLS"
-                read -p "$(echo -e "\033[0;33m Opción: \033[0m")" m_opt
+                echo -e "\033[1;33m SELECIONE O MODO DE TRANSPORTE:\033[0m"
+                echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m PLAIN\033[0m"
+                echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m TLS\033[0m"
+                read -p "$(echo -e "\033[1;33m OPÇÃO: \033[0m")" m_opt
                 case $m_opt in
                     2) TRANSPORT_MODE="tls" ;;
                     1|*) TRANSPORT_MODE="plain" ;;
@@ -297,16 +297,16 @@ show_menu() {
                 echo ""
                 if systemctl is-active --quiet "${SERVICE_NAME}" 2>/dev/null; then
                     systemctl stop "${SERVICE_NAME}"
-                    echo -e "\033[0;31m [!] Servicio detenido.\033[0m"
+                    echo -e "\033[1;31m [!] SERVIÇO PARADO.\033[0m"
                 else
                     systemctl start "${SERVICE_NAME}"
-                    echo -e "\033[0;32m [OK] Servicio iniciado.\033[0m"
+                    echo -e "\033[1;32m [OK] SERVIÇO INICIADO.\033[0m"
                 fi
                 sleep 2
                 ;;
             7)
                 echo ""
-                read -p "$(echo -e "\033[0;31m ¿Está seguro de desinstalar HCR? (s/n): \033[0m")" confirm
+                read -p "$(echo -e "\033[1;31m CONFIRMA A DESINSTALAÇÃO DO HCR? (S/N): \033[0m")" confirm
                 if [[ "$confirm" == "s" || "$confirm" == "S" ]]; then
                     uninstall_hcr
                     break
@@ -314,8 +314,8 @@ show_menu() {
                 ;;
             8)
                 echo ""
-                echo -e "\033[0;32m Visualizando logs del servicio HCR Server.\033[0m"
-                echo -e "\033[0;31m Presiona [ Ctrl + C ] para regresar al menú.\033[0m"
+                echo -e "\033[1;32m VISUALIZANDO LOGS DO SERVIDOR HCR.\033[0m"
+                echo -e "\033[1;31m PRESSIONE [ CTRL + C ] PARA VOLTAR AO MENU.\033[0m"
                 echo ""
                 sleep 2
                 journalctl -u "${SERVICE_NAME}" -n 20 -f || true
@@ -325,7 +325,7 @@ show_menu() {
                 break
                 ;;
             *)
-                echo -e "\033[0;31m Opción inválida.\033[0m"
+                echo -e "\033[1;31m OPÇÃO INVÁLIDA.\033[0m"
                 sleep 1
                 ;;
         esac
