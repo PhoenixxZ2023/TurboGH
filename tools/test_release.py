@@ -1,5 +1,6 @@
 """Testes isolados. Nunca usam contas, serviços ou binários reais."""
 import json
+import shutil
 import os
 from pathlib import Path
 import subprocess
@@ -42,6 +43,7 @@ class Release(unittest.TestCase):
         # Execute o script com um substituto isolado, inclusive nos testes como root.
         for folder in ('tools', 'core'):
             (self.root/folder).mkdir()
+        (self.root/'tools/release.json').write_text('{}')
         (self.root/'core/menu').write_text('menu')
         (self.root/'tools/deploy.py').write_text('import sys\nprint(sys.argv[1])\n')
         for script in ('install.sh', 'setup', 'setup.sh'):
@@ -55,6 +57,42 @@ class Release(unittest.TestCase):
                                        text=True,timeout=5)
                     self.assertEqual(r.returncode,status,r.stderr)
                     self.assertEqual(r.stdout.strip(),expected)
+
+    def test_direct_installer(self):
+        # A origem simulada fornece os arquivos reais, sem rede nem escrita em /etc.
+        (self.root/'install.sh').write_bytes((ROOT/'install.sh').read_bytes())
+        tools = self.root/'bin'
+        tools.mkdir()
+        for name in ('bash', 'dirname', 'python3'):
+            (tools/name).symlink_to(shutil.which(name))
+        for client in ('wget', 'curl'):
+            stub = tools/client
+            stub.write_text("""#!/bin/bash
+set -eu
+file=${!#}
+target=${@: -2:1}
+[[ $file == "https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/"* ]]
+relative=${file#*TurboGH/*/}
+[[ $relative != "$FAIL" ]] || exit 8
+/bin/cp "$SOURCE/$relative" "$target"
+if [[ $relative == "$CORRUPT" ]]; then echo bad >> "$target"; fi
+""")
+            stub.chmod(0o700)
+            for bad, fail in [('', ''), ('tools/deploy.py',''), ('tools/release.json',''),
+                              ('core/menu',''), ('','core/menu')]:
+                with self.subTest(client=client, bad=bad, fail=fail):
+                    env=dict(os.environ, PATH=str(tools), SOURCE=str(ROOT),
+                             TMPDIR=str(self.root), CORRUPT=bad, FAIL=fail)
+                    r=subprocess.run(['bash','install.sh','--check'],cwd=self.root,
+                                     env=env,stdin=subprocess.DEVNULL,capture_output=True,
+                                     text=True,timeout=15)
+                    self.assertEqual(r.returncode==0,not (bad or fail),r.stderr)
+                    if bad:
+                        self.assertIn('SHA-256 DIVERGENTE', r.stderr)
+                    if not (bad or fail):
+                        self.assertIn('ARQUIVOS LOCAIS CONFERIDOS',r.stdout)
+                    self.assertFalse(list(self.root.glob('turbogh-*')))
+            stub.unlink()
 
     def test_install(self):
         originals = ['etc/crontab','etc/resolv.conf','etc/pam.d/common-password',
