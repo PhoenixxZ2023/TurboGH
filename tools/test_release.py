@@ -49,7 +49,7 @@ class Release(unittest.TestCase):
         for script in ('install.sh', 'setup', 'setup.sh'):
             (self.root/script).write_bytes((ROOT/script).read_bytes())
             for args, status, expected in [
-                    ([], 0, 'install'), (['--check'], 0, 'check'),
+                    ([], 0, 'install'), (['--check'], 0, 'check'), (['--upgrade'], 0, 'upgrade'),
                     (['--invalid'], 2, ''), (['--check','extra'], 2, '')]:
                 with self.subTest(script=script, args=args):
                     r = subprocess.run(['bash',script,*args],cwd=self.root,
@@ -234,11 +234,16 @@ if [[ $relative == "$CORRUPT" ]]; then echo bad >> "$target"; fi
         code = (self.base/'menu').read_text().replace('/etc/adm-lite',str(self.base)).replace('(( EUID == 0 ))','true')
         accounts = self.base/'contas.py'
         accounts.write_text(accounts.read_text().replace('/etc/adm-lite',str(self.base)))
-        result = subprocess.run(['bash','-c',code],input='1\n4\n0\n5\n0\n0\n',
+        result = subprocess.run(['bash','-c',code],input='1\n4\n11\n0\n2\n0\n5\n0\n0\n',
                                 text=True,capture_output=True,timeout=3,check=True)
         self.assertEqual(result.stderr,'')
         self.assertIn('USUÁRIOS SSH',result.stdout)
         self.assertIn('BHTTP E BTUN',result.stdout)
+        for label in ('ONLINE', 'VENCIDAS', 'DISCO', 'RAM', 'INSTALADOR DE PROTOCOLOS',
+                      'PROCESSOS POR RAM', 'OPENVPN', 'CONTAS VENCIDAS'):
+            self.assertIn(label,result.stdout)
+        self.assertNotIn(r'\033',result.stdout)
+        self.assertNotIn('VPS • TESTE',result.stdout)
 
     def test_receipt(self):
         self.install()

@@ -47,7 +47,7 @@ def sessions(rows, managed):
     return counts
 
 
-def show_accounts(online=False):
+def show_accounts(online=False, expired_only=False):
     managed = {}
     for f in sorted(BASE.iterdir()):
         if not f.is_file() or f.name.startswith('.'):
@@ -58,6 +58,8 @@ def show_accounts(online=False):
             expires = date.fromisoformat(data['data'])
         except (KeyError, ValueError, OSError):
             print('CADASTRO INCONSISTENTE •', f.name)
+            continue
+        if expired_only and expires > date.today():
             continue
         managed[str(user.pw_uid)] = f.name
         if not online:
@@ -75,7 +77,72 @@ def show_accounts(online=False):
     print(f'{len(counts)} USUÁRIO(S) • {sum(counts.values())} SESSÃO(ÕES) DETECTADA(S)')
 
 
+def dashboard():
+    """Resumo local, sem consultar serviços externos ou expor credenciais."""
+    import platform
+    import shutil
+    import time
+
+    def cpu():
+        values = list(map(int, Path('/proc/stat').read_text().splitlines()[0].split()[1:9]))
+        return sum(values), sum(values[3:5])
+
+    total, idle = cpu()
+    managed, expired = {}, 0
+    for f in BASE.iterdir():
+        if not f.is_file() or f.name.startswith('.'):
+            continue
+        try:
+            user = account(f.name)
+            data = dict(line.split(': ', 1) for line in f.read_text().splitlines())
+            expired += date.fromisoformat(data['data']) <= date.today()
+            managed[str(user.pw_uid)] = f.name
+        except (KeyError, ValueError, OSError):
+            continue
+    online = '?'
+    if shutil.which('ps'):
+        rows = subprocess.run(['ps','-eww','-o','euid=,comm=,args='], capture_output=True,
+                              text=True, errors='replace')
+        if not rows.returncode:
+            online = len(sessions(rows.stdout.splitlines(), managed))
+    ports = set()
+    if shutil.which('ss'):
+        rows = subprocess.run(['ss','-Hltn'],capture_output=True,text=True)
+        for line in rows.stdout.splitlines():
+            fields = line.split()
+            if len(fields) >= 4 and fields[3].split(':')[-1].isdigit():
+                ports.add(int(fields[3].split(':')[-1]))
+    mem = {s.split(':')[0]: int(s.split()[1]) for s in Path('/proc/meminfo').read_text().splitlines()}
+    ram = round(100*(1-mem['MemAvailable']/mem['MemTotal']))
+    disk = shutil.disk_usage('/')
+    uptime = int(float(Path('/proc/uptime').read_text().split()[0])) // 60
+    system = dict(row.split('=',1) for row in Path('/etc/os-release').read_text().splitlines() if '=' in row)
+    distro = (system.get('ID','LINUX')+' '+system.get('VERSION_ID','')).replace('"','').upper()
+    ip = '—'
+    if shutil.which('hostname'):
+        ips = subprocess.run(['hostname','-I'],capture_output=True,text=True).stdout.split()
+        ip = next((x for x in ips if re.fullmatch(r'[0-9.]+',x)),ip)
+    time.sleep(.1)
+    ticks, rest = cpu()
+    usage = round(100*(1-(rest-idle)/max(1,ticks-total))) if ticks > total else 0
+    def bar(percent):
+        count = min(8,max(0,round(percent*.08)))
+        color = 31 if percent >= 90 else 33 if percent >= 75 else 32
+        return f'\033[1;{color}m'+('█'*count)+('░'*(8-count))+f' {percent:3}%\033[0m'
+    print(f'\033[1;37m {distro}  •  {platform.machine().upper()}  •  {os.cpu_count()} CPU')
+    print(f' IP LOCAL  {ip}   {uptime//1440}D {uptime//60%24:02}H {uptime%60:02}M')
+    print(f' CPU {bar(usage)}  \033[1;37mRAM {bar(ram)}')
+    print(f'\033[1;37m DISCO {disk.used//2**30}/{disk.total//2**30} GB   RAM {mem["MemTotal"]//1024} MB')
+    compact = ', '.join(map(str, sorted(ports)[:6])) or '—'
+    print(' TCP  '+compact+(f'  +{len(ports)-6}' if len(ports)>6 else ''))
+    print(f'\033[1;32m ONLINE {online}  \033[1;37mCONTAS {len(managed)}  \033[1;33mVENCIDAS {expired}\033[0m')
+
+
 def manage(op, name='', days=''):
+    if op == 'expired':
+        return show_accounts(expired_only=True)
+    if op == 'dashboard':
+        return dashboard()
     if op in ('list', 'online'):
         return show_accounts(op == 'online')
     if not re.fullmatch('[a-z_][a-z0-9_-]{0,31}', name) or name == 'root':
@@ -98,7 +165,11 @@ def manage(op, name='', days=''):
             raise
         return
     user = account(name)
-    if op == '2':
+    if op == '12':
+        print(name, '• UID', user.pw_uid)
+        run('chage', '-l', name)
+        run('passwd', '-S', name)
+    elif op == '2':
         run('userdel', name)
         record.unlink()
     elif op == '3':

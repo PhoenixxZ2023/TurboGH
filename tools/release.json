@@ -4,7 +4,7 @@
       "etc/adm-lite/menu"
     ],
     "bash": true,
-    "sha256": "23e5b35dee2e3833094b7affcc427b60637f97a9e00a1317af9e4bde8cae45a6"
+    "sha256": "86ed939d350a2b5ae802f98f1fd228e612b8deb1bfb03043090e904dba1073c2"
   },
   "core/menu-bhttp": {
     "paths": [
@@ -32,7 +32,7 @@
       "etc/adm-lite/contas.py"
     ],
     "bash": false,
-    "sha256": "c5076ea03d6daa00f1226211f157f70b3ba882a5207375ed2f299faab5ff902c"
+    "sha256": "c66b2e73a68fe7d5f670f9898fa415c443600e010a5ad58c1c48fd866f12b201"
   },
   "core/maintain.py": {
     "paths": [
@@ -67,7 +67,7 @@
       "etc/adm-lite/atualizar.py"
     ],
     "bash": false,
-    "sha256": "7e73a9b119fc7150685b0cb7adddc56afce77647ae847f2ac063caa50a75cf9b"
+    "sha256": "b30ea6653d2c8449203869b3d747d685c7a0b5d6b2de877e798df20a7458d173"
   },
   "Plugins/m_backup.sh": {
     "paths": [

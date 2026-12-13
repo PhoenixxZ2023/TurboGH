@@ -64,6 +64,34 @@ class Updates(unittest.TestCase):
         up.restore(self.state/'last',True)
         self.assertFalse(any(self.store.iterdir()))
 
+    def test_panel_upgrade(self):
+        files = deploy.payload()
+        original = files['etc/adm-lite/contas.py']
+        files['etc/adm-lite/contas.py'] += b'\n# revision\n'
+        receipt = json.loads(files[up.maintain.RECEIPT])
+        receipt['etc/adm-lite/contas.py'] = up.sha(files['etc/adm-lite/contas.py'])
+        files[up.maintain.RECEIPT] = json.dumps(receipt).encode()
+        user = self.root/'etc/adm-lite/userDIR/ana'
+        user.write_text('preservado')
+        self.state.chmod(0o700)
+        (self.state/'sequence').write_text('2')
+        old = json.loads((self.root/up.maintain.RECEIPT).read_bytes())
+        old['etc/adm-lite/menu'] = '23e5b35dee2e3833094b7affcc427b60637f97a9e00a1317af9e4bde8cae45a6'
+        with patch.object(up, 'require_root'), patch.object(up.os,'umask'), \
+                patch.object(up,'local_app',side_effect=[old, receipt]):
+            up.main('panel', files)
+        self.assertEqual((self.state/'sequence').read_text(), '2')
+        self.assertEqual(user.read_text(), 'preservado')
+        self.assertEqual((self.root/'etc/adm-lite/contas.py').read_bytes(), original+b'\n# revision\n')
+        up.restore(self.state/'last', True)
+        self.assertEqual((self.root/'etc/adm-lite/contas.py').read_bytes(), original)
+        self.assertEqual(user.read_text(), 'preservado')
+
+    def test_block_reduced_release(self):
+        with patch.object(up, 'REDUCED_MENU', up.sha((self.root/'etc/adm-lite/menu').read_bytes())):
+            with self.assertRaisesRegex(ValueError, 'MENU REDUZIDO'):
+                up.prepare('1')
+
     def test_selector(self):
         self.install('3')
         self.assertTrue((self.store/'HCR').exists())
