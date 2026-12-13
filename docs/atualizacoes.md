@@ -17,6 +17,17 @@ Use uma chave OpenPGP de assinatura dedicada ao projeto. Guarde a chave privada 
 
 As duas referências de licença vão para os manifestos públicos. Não inclua informações confidenciais nelas. O ZIP precisa corresponder ao SHA-256 fixado no fluxo. O projeto não inclui a fonte privada. Para trocar a versão, revise também os hashes por arquivo em `tools/fontes.json`. O fluxo de compilação usa o código HCR2026 e badvpn-promax em revisões fixadas. A alteração de uma fonte requer revisão do código e dos hashes.
 
+### CADASTRO AUTOMÁTICO INICIAL
+
+Em um computador Linux ou WSL de confiança, com Python 3, GnuPG 2 e GitHub CLI atual, abra a pasta do projeto. Confirme que o ambiente `producao` está restrito a uma única regra de branch `main`. Entre com a conta administradora do repositório se necessário.
+
+```bash
+gh auth login --hostname github.com --web
+python3 tools/configurar_assinatura.py
+```
+
+O programa cria uma chave Ed25519 de assinatura com validade de dois anos. Guarde a senha em um gerenciador e faça backup seguro de `~/TurboGH-assinatura` fora do projeto. Planeje a renovação antes do vencimento. O programa envia a senha e a chave protegida aos segredos do ambiente e registra a impressão digital. Confira a impressão digital com o arquivo local. **Somente turbogh-public.gpg vai para a VPS.** Em caso de falha parcial, preserve a pasta e complete os campos ausentes no GitHub com a mesma chave e senha. O programa recusa sobrescrever um cadastro encontrado e não publica versões.
+
 ## 2. GERAR UMA VERSÃO
 
 Depois da integração na main, abra [Actions → Publicar TurboGH](https://github.com/PhoenixxZ2023/TurboGH/actions/workflows/release.yml), clique em **Run workflow**, selecione **main** e escolha um perfil.
