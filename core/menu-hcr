@@ -328,7 +328,7 @@ show_menu() {
 # ==========================================
 require_root
 owned_unit "$SERVICE_NAME"
-approved HCR
+obter_modulo HCR 03
 
 if [[ ! -f "$BIN_PATH" || ! -f "$UNIT_PATH" ]]; then
     install_hcr

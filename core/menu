@@ -29,7 +29,7 @@ accounts() {
         items '01 ADICIONAR USUÁRIO' '02 REMOVER USUÁRIO' '03 ALTERAR SENHA' \
           '04 LISTAR CONTAS E VALIDADES' '05 USUÁRIOS CONECTADOS' '06 RENOVAR A PARTIR DE HOJE' \
           '07 DESBLOQUEAR USUÁRIO' '08 BLOQUEAR USUÁRIO' '09 EXPORTAR CADASTROS' \
-          '10 ACRESCENTAR DIAS' '11 CONTAS VENCIDAS' '12 CONSULTAR USUÁRIO' '00 VOLTAR'
+          '10 ACRESCENTAR DIAS' '11 BOT TELEGRAM • ADMINISTRADOR' '12 CONSULTAR USUÁRIO' '13 CONTAS VENCIDAS' '00 VOLTAR'
         pick || return
         op=${selection#0}
         case "$selection" in
@@ -37,7 +37,8 @@ accounts() {
             4|04) python3 -I contas.py list ;;
             5|05) python3 -I contas.py online ;;
             9|09) bash /etc/ADMcgh/bin/m_backup.sh ;;
-            11) python3 -I contas.py expired ;;
+            11) python3 -I artefatos.py modulo telegram ;;
+            13) python3 -I contas.py expired ;;
             1|01|2|02|3|03|6|06|7|07|8|08|10|12)
                 read -rp 'USUÁRIO ► ' name || return
                 case "$op" in
@@ -79,7 +80,7 @@ services() {
     local selection unit action
     while true; do
         page 'SERVIÇOS DA VPS'
-        for unit in ssh dropbear nginx openvpn stunnel4 fail2ban xray v2ray turbogh-udpgw bhttp hcr-server; do
+        for unit in ssh dropbear nginx openvpn stunnel4 fail2ban xray v2ray turbogh-udpgw bhttp hcr-server turbogh-python turbogh-websocket turbogh-slowdns turbogh-telegram; do
             case $(systemctl is-active "$unit" 2>/dev/null) in
                 active) printf '\033[1;32m ● %-17s ATIVO\033[0m\n' "${unit^^}" ;;
                 failed) printf '\033[1;31m ● %-17s FALHOU\033[0m\n' "${unit^^}" ;;
@@ -150,7 +151,7 @@ protocols() {
     while true; do
         page 'PROTOCOLOS E FERRAMENTAS'
         items '01 OPENSSH • DIAGNÓSTICO' '02 DROPBEAR' '03 OPENVPN' '04 SSL/TLS • STUNNEL' \
-              '06 SQUID' '08 V2RAY' '12 DNS TCP • DNSUTILS' '16 SSLH' '18 SOCKS5 • DANTE' '19 PORTAS TCP E UDP' '22 BADVPN • UDPGW LOCAL' \
+              '06 SQUID' '07 PROXY PYTHON • TCP PARA SSH' '08 V2RAY' '12 DNS TCP • DNSUTILS' '14 SLOWDNS' '16 SSLH' '17 WEBSOCKET PARA SSH' '18 SOCKS5 • DANTE' '19 PORTAS TCP E UDP' '22 BADVPN • UDPGW LOCAL' \
               '23 TCP • BBR E CONGESTÃO' '24 FAIL2BAN' '26 TESTE DE VELOCIDADE' '27 DETALHES DA VPS' \
               '29 CONSULTAR DNS' '30 NGINX' '31 REINICIAR SERVIÇO' '33 CONSULTAR FIREWALL' \
               '35 CERTIFICADO TLS DO HCR' '36 BHTTP E BTUN' '37 HCR • HTTP CUSTOM' \
@@ -164,6 +165,7 @@ protocols() {
             3|03) package_menu openvpn openvpn ;;
             4|04) package_menu stunnel4 stunnel4 ;;
             6|06) package_menu squid squid ;;
+            7|07) python3 -I artefatos.py modulo python ;;
             8|08) package_menu v2ray v2ray ;;
             12) read -rp 'DOMÍNIO PARA CONSULTA TCP ► ' domain || return
                 if [[ $domain =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}$ ]]; then
@@ -173,7 +175,12 @@ protocols() {
                         [[ $selection == [Ss] ]] && apt-get update && apt-get install --no-upgrade dnsutils
                     fi
                 else echo 'DOMÍNIO INVÁLIDO'; fi ;;
+            14) if [[ ! -f /usr/local/lib/turbogh/dnstt-server ]]; then
+                    bash ./update.sh 10 || { pause; continue; }
+                fi
+                python3 -I artefatos.py modulo slowdns ;;
             16) package_menu sslh sslh ;;
+            17) python3 -I artefatos.py modulo websocket ;;
             18) package_menu dante-server danted ;;
             19) ss -lntup ;;
             22) badvpn ;;
@@ -196,7 +203,7 @@ protocols() {
             35) openssl x509 -in /etc/ADMcgh/hcr/hcr.crt -noout -subject -dates -fingerprint -sha256 ;;
             36) bash ./menu-bhttp ;;
             37) bash ./menu-hcr ;;
-            38) for binary in HCR BHTTP BTUN badvpn-udpgw; do
+            38) for binary in HCR BHTTP BTUN badvpn-udpgw dnstt-server; do
                     if [[ -f /usr/local/lib/turbogh/$binary ]]; then python3 -I artefatos.py "$binary"
                     else echo "$binary • AUSENTE"; fi
                 done ;;

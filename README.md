@@ -75,9 +75,22 @@ sudo bash install.sh
 | **05** | **INSTALADOR DE PROTOCOLOS E FERRAMENTAS** |
 | **06** | **ATUALIZAR, VERIFICAR, RESTAURAR OU REMOVER** |
 | **07** | **BADVPN LOCAL COM DOWNLOAD PELO MENU** |
-| **08 E 09** | **GERENCIADORES BHTTP E HCR • EXIGEM BINÁRIOS COMPATÍVEIS** |
+| **08 E 09** | **BHTTP E HCR • DOWNLOAD PELO MENU** |
 
-**O PERFIL BASE PUBLICA O MENU E O BADVPN.** A opção 05 permite consultar serviços e instalar pacotes disponíveis no APT, incluindo OpenVPN, Stunnel, Squid, SSLH, Dante, V2Ray, Nginx, Dropbear e Fail2ban. A instalação depende dos repositórios do sistema. Cada pacote pode exigir configuração própria e iniciar serviços. Confira as portas antes de confirmar. A instalação de pacotes pelo APT fica fora da restauração do menu.
+**PARA ATUALIZAR UM PAINEL GERENCIADO**, use **06 → 01** e digite **ATUALIZAR**. Reabra `menu` e use **06 → 02** para baixar os binários da sua arquitetura. Confirme novamente com **ATUALIZAR**. Cada operação substitui o último backup.
+
+| ACESSO | MÓDULO |
+| --- | --- |
+| **01 → 11** | **TELEGRAM** • Bot exclusivo, sem webhook. Somente o administrador pode consultar `/status` no privado. |
+| **05 → 07** | **PROXY PYTHON** • TCP para SSH local, porta padrão 8081. |
+| **05 → 14** | **SLOWDNS** • UDP 5300. Gera chaves na VPS. A opção 07 mostra a chave pública. |
+| **05 → 17** | **WEBSOCKET** • Websockify para SSH local, porta padrão 8080. |
+| **08 → 01** | **BTUN** • Arquivo com PAM e diagnóstico em AMD64. Serviço suspenso até validação com TUN. |
+| **08 → 02 / 09** | **BHTTP / HCR** • AMD64 e ARM64. |
+
+Os três novos serviços de rede escutam em 127.0.0.1 por padrão. O acesso externo depende da interface e das regras de rede escolhidas pelo administrador. O SlowDNS também exige delegação NS e entrega de consultas DNS à porta configurada. O instalador preserva SSH, firewall e DNS do sistema. Remova os serviços que dependem do painel antes de desinstalá-lo.
+
+A opção 05 permite consultar serviços e instalar pacotes disponíveis no APT, incluindo OpenVPN, Stunnel, Squid, SSLH, Dante, V2Ray, Nginx, Dropbear e Fail2ban. A instalação depende dos repositórios do sistema. Cada pacote pode exigir configuração própria e iniciar serviços. Confira as portas antes de confirmar. A instalação de pacotes pelo APT fica fora da restauração do menu.
 
 **[CONFIGURAR ATUALIZAÇÕES COM SHA-256 E GITHUB RELEASES](docs/atualizacoes.md)**
 
@@ -87,7 +100,7 @@ sudo bash install.sh
 
 **A REMOÇÃO MANTÉM CONTAS, DADOS, DIRETÓRIOS E SERVIÇOS. PARA MANTER A PROTEÇÃO CONTRA SOBRESCRITA, A REINSTALAÇÃO NO MESMO LOCAL EXIGE REVISÃO MANUAL.**
 
-**O MENU HISTÓRICO, AUTOMAÇÕES ANTIGAS, BOT, SLOWDNS, PROXIES PYTHON, HYSTERIA E DEMAIS PLUGINS FORA DO MANIFESTO NÃO SÃO INSTALADOS. NÃO EXECUTE OS ARQUIVOS HISTÓRICOS DIRETAMENTE.**
+**O MENU HISTÓRICO, AUTOMAÇÕES ANTIGAS, HYSTERIA E DEMAIS PLUGINS FORA DO MANIFESTO NÃO SÃO INSTALADOS. NÃO EXECUTE OS ARQUIVOS HISTÓRICOS DIRETAMENTE.**
 
 **[ACOMPANHE OS 28 ITENS DA AUDITORIA E AS PENDÊNCIAS](docs/auditoria.md).**
 

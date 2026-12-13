@@ -4,28 +4,28 @@
       "etc/adm-lite/menu"
     ],
     "bash": true,
-    "sha256": "86ed939d350a2b5ae802f98f1fd228e612b8deb1bfb03043090e904dba1073c2"
+    "sha256": "58677e64e694a27240b4cbad98e4812e54ef84da6ebdda71caaf681bafcedc1e"
   },
   "core/menu-bhttp": {
     "paths": [
       "etc/adm-lite/menu-bhttp"
     ],
     "bash": true,
-    "sha256": "6cbc6f8a56385f83d7b0b869ae76d11bea32f61e5a8b9301461083ce5f2ffa75"
+    "sha256": "ef187d5ecc7788cd7a41203345c781715cf503cecb1c9773bbcb0a02f62ce3ee"
   },
   "core/menu-hcr": {
     "paths": [
       "etc/adm-lite/menu-hcr"
     ],
     "bash": true,
-    "sha256": "b9b80a1b7581d00694ff877415d1ddedbca760b6682436a74495b77b7ee3bb5b"
+    "sha256": "ad5f2f6e52cd826ce7169bfe0343aa411ce29b0a06a9e77d9e75e98a497f0402"
   },
   "core/service-guard.sh": {
     "paths": [
       "etc/adm-lite/service-guard.sh"
     ],
     "bash": true,
-    "sha256": "d84a14729ea31d7b22c02db69a240b85b7c87452d177f2971178cfbeb8762aa5"
+    "sha256": "2ad308a532e5e8314c2c4f66868c0a2f574ad9a049d55bc97c200309ea722f91"
   },
   "core/contas.py": {
     "paths": [
@@ -46,7 +46,7 @@
       "etc/adm-lite/artefatos.py"
     ],
     "bash": false,
-    "sha256": "df222c7875bd208721bee7c4dffde49c983e64fe8f5c7fba65e73e48f6546a5b"
+    "sha256": "20056afa5386eb0c19eaf1e8413cde88d93254b14b99f56a4b48968fc49d371b"
   },
   "core/menu-badvpn": {
     "paths": [
@@ -60,14 +60,21 @@
       "etc/adm-lite/update.sh"
     ],
     "bash": true,
-    "sha256": "535337bb00e54529e8db7b2e1d172d2ae209d10786e7096416800348d67cb286"
+    "sha256": "7346a79c77cb94f67ea848429d35d211f4ba615e97d288d1fd514f2d2b6f1214"
+  },
+  "core/modulos.py": {
+    "paths": [
+      "etc/adm-lite/artefatos.py"
+    ],
+    "bash": false,
+    "sha256": "144fb203da2d22b6d4ce40f1cf6176603b45631762199c002675f46e7b96a90d"
   },
   "core/atualizar.py": {
     "paths": [
       "etc/adm-lite/atualizar.py"
     ],
     "bash": false,
-    "sha256": "b30ea6653d2c8449203869b3d747d685c7a0b5d6b2de877e798df20a7458d173"
+    "sha256": "26e17d7cebb8ebd866121f96b70b3754756ed55ef85772ff1b45a4850056f1b2"
   },
   "Plugins/m_backup.sh": {
     "paths": [

@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT/'core'))
 import artefatos
 import contas
 import maintain
+import modulos as mod
 
 
 class Release(unittest.TestCase):
@@ -29,6 +30,38 @@ class Release(unittest.TestCase):
         (self.root/'usr/bin').mkdir(parents=True)
         self.files = deploy.payload()
         self.base = self.root/'etc/adm-lite'
+
+    def test_modulos(self):
+        self.install()
+        code = (self.base/'artefatos.py').read_bytes()
+        env = {'__name__':'test'}
+        exec(compile(code,'painel','exec'),env)
+        for kind in mod.KINDS:
+            unit = env['render'](kind,'127.0.0.1',5300,22,'ns.example.org')
+            self.assertIn('\nExecStart=',unit)
+            self.assertNotIn('\\n',unit)
+            self.assertIn('DynamicUser=yes',unit)
+        for invalid in ['-1','65536','22;id','']:
+            self.assertRaises(ValueError,mod.port,invalid)
+        self.assertRaises(ValueError,mod.zone,'ns.example\nExecStart=bad')
+        self.assertRaises(ValueError,mod.render,'python','127.0.0.1',22,22)
+
+    def test_bot(self):
+        msg = {'chat':{'id':4,'type':'private'},'from':{'id':4},'text':'/status'}
+        self.assertIn('\nTEMPO',mod.bot_reply({'message':msg},4))
+        self.assertIsNone(mod.bot_reply({'message':msg},3))
+        msg['chat']['type']='group'
+        self.assertIsNone(mod.bot_reply({'message':msg},4))
+
+    def test_modulo_rollback(self):
+        path=self.root/'teste.service'
+        path.write_text(mod.MARK+'antigo')
+        with patch('builtins.input',side_effect=['','','N','S']), \
+             patch.object(mod.subprocess,'call',return_value=0), \
+             patch.object(mod,'ctl') as ctl, patch.object(mod,'run',side_effect=ValueError):
+            self.assertRaises(ValueError,mod.configure,'python',path.name,path)
+            ctl.assert_called_with('start',path.name)
+        self.assertEqual(path.read_text(),mod.MARK+'antigo')
 
     def install(self):
         deploy.deploy(self.root, self.files)
@@ -234,7 +267,7 @@ if [[ $relative == "$CORRUPT" ]]; then echo bad >> "$target"; fi
         code = (self.base/'menu').read_text().replace('/etc/adm-lite',str(self.base)).replace('(( EUID == 0 ))','true')
         accounts = self.base/'contas.py'
         accounts.write_text(accounts.read_text().replace('/etc/adm-lite',str(self.base)))
-        result = subprocess.run(['bash','-c',code],input='1\n4\n11\n0\n2\n0\n5\n0\n0\n',
+        result = subprocess.run(['bash','-c',code],input='1\n4\n13\n0\n2\n0\n5\n0\n0\n',
                                 text=True,capture_output=True,timeout=3,check=True)
         self.assertEqual(result.stderr,'')
         self.assertIn('USUÁRIOS SSH',result.stdout)

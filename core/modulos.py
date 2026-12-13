@@ -1,0 +1,343 @@
+"""Extensão incorporada ao verificador para permitir atualização de painéis antigos."""
+import asyncio
+import getpass
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.parse
+import urllib.request
+
+CONFIG = Path('/etc/ADMcgh/modulos')
+UNITS = Path('/etc/systemd/system')
+KINDS = {'websocket':'WEBSOCKET', 'python':'PROXY PYTHON', 'slowdns':'SLOWDNS',
+         'telegram':'BOT TELEGRAM'}
+MARK = '# TurboGH local • módulos\n'
+PROGRAM = '/etc/adm-lite/artefatos.py'
+
+
+def port(value):
+    if not re.fullmatch('[1-9][0-9]{0,4}', str(value)) or int(value) > 65535:
+        raise ValueError('PORTA INVÁLIDA')
+    return int(value)
+
+
+def zone(value):
+    labels = value.lower().rstrip('.').split('.')
+    if len(value)>253 or len(labels)<2 or not all(
+            re.fullmatch('[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', x) for x in labels):
+        raise ValueError('SUBDOMÍNIO INVÁLIDO')
+    return '.'.join(labels)
+
+
+def bot_reply(update, owner):
+    msg = update.get('message', {})
+    chat = msg.get('chat', {})
+    if (chat.get('type') != 'private' or chat.get('id') != owner
+            or msg.get('from', {}).get('id') != owner):
+        return None
+    command = msg.get('text', '').strip().lower()
+    if command == '/status':
+        minutes = int(float(Path('/proc/uptime').read_text().split()[0]))//60
+        disk = shutil.disk_usage('/')
+        return (f'TURBOGH • VPS ONLINE\nTEMPO ATIVO {minutes//60}H {minutes%60}M'
+                f'\nCARGA {os.getloadavg()[0]:.2f} • DISCO LIVRE {disk.free//2**30} GB')
+    return 'TURBOGH • USE /status PARA CONSULTAR A VPS.'
+
+
+class DirectOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        raise ValueError('REDIRECIONAMENTO RECUSADO')
+
+
+def telegram(token, method, fields):
+    data = urllib.parse.urlencode(fields).encode()
+    url = 'https://api.telegram.org/bot'+token+'/'+method
+    with urllib.request.build_opener(DirectOnly).open(url, data, timeout=40) as response:
+        result = json.load(response)
+    if not result.get('ok'):
+        raise ValueError('TELEGRAM INDISPONÍVEL')
+    return result['result']
+
+
+def bot():
+    secret = Path(os.environ['CREDENTIALS_DIRECTORY'])/'bot'
+    token, owner = secret.read_text().splitlines()
+    offset = -1
+    while True:
+        try:
+            updates = telegram(token, 'getUpdates', dict(offset=offset, timeout=25,
+                               allowed_updates='["message"]'))
+            for update in updates:
+                offset = update['update_id']+1
+                reply = bot_reply(update, int(owner))
+                if reply:
+                    telegram(token, 'sendMessage', dict(chat_id=owner, text=reply))
+        except Exception:
+            # Erros HTTP podem conter o token na URL.
+            print('FALHA NA CONSULTA AO TELEGRAM', file=sys.stderr)
+            time.sleep(10)
+
+
+async def relay(client, writer, target):
+    upstream = None
+    async def pipe(src, dst):
+        while True:
+            data = await asyncio.wait_for(src.read(65536), 600)
+            if not data:
+                if dst.can_write_eof():
+                    dst.write_eof()
+                return
+            dst.write(data)
+            await asyncio.wait_for(dst.drain(), 30)
+    try:
+        reader, upstream = await asyncio.wait_for(asyncio.open_connection('127.0.0.1',target), 5)
+        tasks = [asyncio.create_task(pipe(client, upstream)), asyncio.create_task(pipe(reader, writer))]
+        try:
+            await asyncio.gather(*tasks)
+        finally:
+            for task in tasks:
+                task.cancel()
+    except (OSError, asyncio.TimeoutError):
+        pass
+    finally:
+        writer.close()
+        if upstream:
+            upstream.close()
+
+
+async def python_service(bind, listen, target):
+    server = await asyncio.start_server(lambda r,w: relay(r,w,target), bind, listen)
+    async with server:
+        await server.serve_forever()
+
+
+def run(*args):
+    subprocess.run(args, check=True)
+
+
+def ctl(*args):
+    run('systemctl', *args)
+
+
+def atomic(path, data, mode=0o600):
+    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as handle:
+        temp = Path(handle.name)
+        try:
+            handle.write(data)
+            os.fchmod(handle.fileno(),mode)
+            handle.flush()
+            os.replace(temp,path)
+        finally:
+            temp.unlink(missing_ok=True)
+
+
+def dns_keys():
+    key, pub = CONFIG/'server.key', CONFIG/'server.pub'
+    if key.is_symlink() or pub.is_symlink():
+        raise ValueError('CAMINHO DE CHAVE INVÁLIDO')
+    if not key.exists() and not pub.exists():
+        with tempfile.TemporaryDirectory(dir=CONFIG) as tmp:
+            a,b = Path(tmp)/'key', Path(tmp)/'pub'
+            run('/usr/local/lib/turbogh/dnstt-server','-gen-key','-privkey-file',str(a),
+                '-pubkey-file',str(b))
+            if not a.stat().st_size or not b.stat().st_size:
+                raise ValueError('CHAVES AUSENTES')
+            atomic(key,a.read_bytes())
+            atomic(pub,b.read_bytes())
+    if not all(x.is_file() and not x.is_symlink() and x.stat().st_size for x in (key,pub)):
+        raise ValueError('PAR DE CHAVES INCOMPLETO')
+    print('CHAVE PÚBLICA •',pub.read_text().strip())
+
+
+def render(kind, bind='127.0.0.1', listen=0, target=0, domain=''):
+    if kind not in KINDS or bind not in ('127.0.0.1','0.0.0.0'):
+        raise ValueError('SERVIÇO INVÁLIDO')
+    creds = []
+    if kind in ('telegram','python'):
+        creds.append('program:'+PROGRAM)
+    if kind == 'telegram':
+        creds.append('bot:'+str(CONFIG/'bot'))
+        cmd = '/usr/bin/python3 -I %d/program modulo bot'
+    else:
+        listen, target = port(listen), port(target)
+        if listen == target and kind != 'slowdns':
+            raise ValueError('ESCOLHA PORTAS DIFERENTES')
+        if kind == 'websocket':
+            cmd = f'/usr/bin/websockify {bind}:{listen} 127.0.0.1:{target}'
+        elif kind == 'python':
+            cmd = f'/usr/bin/python3 -I %d/program modulo tcp {bind} {listen} {target}'
+        else:
+            creds.append('key:'+str(CONFIG/'server.key'))
+            cmd = (f'/usr/local/lib/turbogh/dnstt-server -udp {bind}:{listen} '
+                   f'-privkey-file %d/key {zone(domain)} 127.0.0.1:{target}')
+    credentials = ''.join('LoadCredential='+c+'\n' for c in creds)
+    caps = 'CAP_NET_BIND_SERVICE' if 0 < listen < 1024 else ''
+    return MARK+f"""[Unit]
+Description=TurboGH {kind}
+After=network-online.target
+[Service]
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+CapabilityBoundingSet={caps}
+AmbientCapabilities={caps}
+LimitNOFILE=2048
+TasksMax=128
+MemoryMax=256M
+{credentials}ExecStart={cmd}
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
+"""
+
+
+def owned(name, path):
+    if (path.is_symlink() or path.exists() and (not path.is_file() or not path.read_text().startswith(MARK))
+            or any((Path(base)/(name+suffix)).exists() for base in
+                   ['/lib/systemd/system','/usr/lib/systemd/system','/run/systemd/system']
+                   for suffix in ('','.d')) or Path(str(path)+'.d').exists()):
+        raise ValueError('UNIDADE EXTERNA PRESERVADA')
+
+
+def configure(kind, name, path):
+    bind, listen, target, domain, token = '127.0.0.1', 0, 0, '', None
+    if kind == 'telegram':
+        owner = input('ID NUMÉRICO DO ADMINISTRADOR ► ').strip()
+        if not re.fullmatch('[1-9][0-9]{0,18}',owner):
+            raise ValueError('ID INVÁLIDO')
+        if not sys.stdin.isatty():
+            raise ValueError('USE UM TERMINAL PRIVADO')
+        token = getpass.getpass('TOKEN DO BOT EXCLUSIVO ► ').strip()
+        if not re.fullmatch('[0-9]+:[a-zA-Z0-9_-]{20,}',token):
+            raise ValueError('TOKEN INVÁLIDO')
+        try:
+            telegram(token,'getMe',{})
+            if telegram(token,'getWebhookInfo',{}).get('url'):
+                raise ValueError()
+        except Exception:
+            raise ValueError('CONFIRA A CONEXÃO E USE UM BOT VÁLIDO SEM WEBHOOK') from None
+        token = (token+'\n'+owner+'\n').encode()
+    else:
+        if kind == 'slowdns':
+            check('dnstt-server')
+            domain = zone(input('SUBDOMÍNIO NS ► ').strip())
+        if kind == 'websocket' and not Path('/usr/bin/websockify').is_file():
+            if input('INSTALAR WEBSOCKIFY PELO APT? [S/N] ► ').upper() != 'S':
+                return
+            run('apt-get','update')
+            run('apt-get','install','--no-upgrade','websockify')
+        default = {'websocket':8080,'python':8081,'slowdns':5300}[kind]
+        listen = port(input(f'PORTA DE ESCUTA [{default}] ► ') or default)
+        target = port(input('PORTA DO SSH LOCAL [22] ► ') or 22)
+        if input('ESCUTAR EM TODAS AS INTERFACES? [S/N] ► ').upper()=='S':
+            bind='0.0.0.0'
+        proto = 'udp' if kind=='slowdns' else 'tcp'
+        print(f'{bind}:{listen} {proto.upper()} → SSH LOCAL {target}')
+        if not path.exists():
+            run('bash','-c','source /etc/adm-lite/service-guard.sh && free_port "$1" "$2"',
+                'check',proto,str(listen))
+    unit = render(kind,bind,listen,target,domain)
+    if input('INSTALAR E INICIAR O SERVIÇO? [S/N] ► ').upper()!='S':
+        return
+    if kind=='slowdns':
+        dns_keys()
+    secret=CONFIG/'bot'
+    was_active = path.exists() and subprocess.call(['systemctl','is-active','--quiet',name])==0
+    was_enabled = path.exists() and subprocess.call(['systemctl','is-enabled','--quiet',name])==0
+    previous = {p:p.read_bytes() if p.exists() else None for p in ([path,secret] if token else [path])}
+    try:
+        if token:
+            atomic(secret,token)
+        atomic(path,unit.encode(),0o644)
+        ctl('daemon-reload')
+        ctl('restart',name)
+        if listen:
+            run('bash','-c','source /etc/adm-lite/service-guard.sh && healthy "$1" "$2"',
+                'check',name,proto+':'+str(listen))
+        else:
+            time.sleep(1)
+            ctl('is-active','--quiet',name)
+        ctl('enable',name)
+    except BaseException:
+        subprocess.call(['systemctl','stop',name])
+        if not was_enabled:
+            subprocess.call(['systemctl','disable',name])
+        for p,data in previous.items():
+            if data is None:
+                p.unlink(missing_ok=True)
+            else:
+                atomic(p,data,0o644 if p==path else 0o600)
+        ctl('daemon-reload')
+        if was_active:
+            ctl('start',name)
+        raise
+    print('SERVIÇO ATIVO')
+
+
+def manage_module(kind):
+    if kind not in KINDS or os.geteuid()!=0:
+        raise ValueError('MÓDULO INVÁLIDO OU SEM ROOT')
+    import fcntl
+    os.umask(0o077)
+    CONFIG.mkdir(mode=0o700,exist_ok=True)
+    if CONFIG.resolve()!=CONFIG or CONFIG.stat().st_uid or CONFIG.stat().st_mode & 0o077:
+        raise ValueError('PASTA INSEGURA')
+    name = 'turbogh-'+kind+'.service'
+    path = UNITS/name
+    with (CONFIG/'lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        while True:
+            owned(name,path)
+            print('\033[1;36m◆ TURBOGH • '+KINDS[kind]+'\033[0m')
+            print('\033[1m01 INSTALAR OU CONFIGURAR   02 ESTADO\n03 INICIAR   04 PARAR   05 REMOVER\n06 LOGS      00 VOLTAR\033[0m')
+            if kind=='slowdns':
+                print('07 CHAVE PÚBLICA')
+            selected=input('OPÇÃO ► ').lstrip('0')
+            if not selected:
+                return
+            if selected=='1':
+                configure(kind,name,path)
+            elif selected=='7' and kind=='slowdns' and (CONFIG/'server.pub').is_file():
+                print((CONFIG/'server.pub').read_text().strip())
+            elif not path.exists():
+                print('SERVIÇO NÃO INSTALADO')
+            elif selected=='2':
+                subprocess.call(['systemctl','--no-pager','status',name])
+            elif selected=='3':
+                if kind=='slowdns':
+                    check('dnstt-server')
+                ctl('start',name)
+            elif selected=='4':
+                ctl('stop',name)
+            elif selected=='5' and input('DIGITE REMOVER ► ')=='REMOVER':
+                ctl('disable','--now',name)
+                path.unlink()
+                ctl('daemon-reload')
+                if kind=='telegram':
+                    (CONFIG/'bot').unlink(missing_ok=True)
+                if kind=='slowdns':
+                    print('CHAVES LOCAIS PRESERVADAS')
+            elif selected=='6':
+                run('journalctl','--no-pager','-u',name,'-n','25')
+
+
+if __name__=='__main__' and sys.argv[1:2]==['modulo']:
+    try:
+        if sys.argv[2]=='bot':
+            bot()
+        elif sys.argv[2]=='tcp':
+            asyncio.run(python_service(sys.argv[3],port(sys.argv[4]),port(sys.argv[5])))
+        else:
+            manage_module(sys.argv[2])
+    except (ValueError, OSError, EOFError, subprocess.SubprocessError) as e:
+        sys.exit('MÓDULO INTERROMPIDO • '+str(e))

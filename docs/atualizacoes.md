@@ -6,15 +6,9 @@
 
 ## 1. PREPARAR A PUBLICAÇÃO
 
-Em [Settings → Environments](https://github.com/PhoenixxZ2023/TurboGH/settings/environments), mantenha o ambiente `producao` restrito à branch `main`. Apenas os perfis adicionais exigem os campos abaixo.
+Em [Settings → Environments](https://github.com/PhoenixxZ2023/TurboGH/settings/environments), mantenha o ambiente `producao` restrito à branch `main`.
 
-| Local | Nome | Valor |
-| --- | --- | --- |
-| Variável do repositório | `HCR_LICENSE` | Referência pública à licença ou autorização para redistribuir HCR |
-| Variável do repositório | `BTUN_LICENSE` | Referência pública à autorização para redistribuir BHTTP e BTUN |
-| Segredo do repositório | `BTUN_SOURCE_URL` | URL HTTPS temporária de leitura do ZIP original BTUN 1.0.44, apenas no perfil completo |
-
-As duas referências de licença vão para os manifestos públicos. Não inclua informações confidenciais nelas. O ZIP precisa corresponder ao SHA-256 fixado no fluxo. O projeto não inclui a fonte privada. Para trocar a versão, revise também os hashes por arquivo em `tools/fontes.json`. O fluxo de compilação usa o código HCR2026 e badvpn-promax em revisões fixadas. A alteração de uma fonte requer revisão do código e dos hashes.
+O perfil completo compila HCR2026, BadVPN e dnstt em versões fixadas. O fluxo verifica os executáveis BHTTP e BTUN autorizados em `prebuilt` por arquitetura e SHA-256. O ZIP de código-fonte permanece privado. Para trocar a versão, confira as fontes em `tools/fontes.json` e os hashes dos binários em `tools/stage_modules.py`.
 
 ## 2. GERAR UMA VERSÃO
 
@@ -24,7 +18,7 @@ Depois da integração na main, abra [Actions → Publicar TurboGH](https://gith
 | --- | --- |
 | **base** | Menu e BadVPN |
 | **hcr** | Menu, BadVPN e HCR |
-| **completa** | Menu, BadVPN, HCR, BHTTP e BTUN |
+| **completa** | Menu, BadVPN, HCR, BHTTP, SlowDNS e BTUN somente em AMD64 |
 
 Os dois trabalhos de compilação são nativos, em Linux AMD64 e ARM64. Quando ambas terminam, o fluxo publica a versão `turbogh-N` com os arquivos, os metadados, o manifesto `manifest.json` e seu resumo `manifest.sha256`. Preserve a sequência ao mudar o workflow. Reserve a versão mais recente do repositório para esse formato.
 
@@ -44,6 +38,7 @@ O verificador usa Python 3.9+. Para um serviço ativo também requer systemd e s
 | **07** | Conferir a instalação e o SHA-256 dos binários locais |
 | **08** | Restaurar a última alteração concluída |
 | **09** | Remover apenas os arquivos gerenciados do menu |
+| **10** | Atualizar SlowDNS com o serviço parado |
 
 O download usa a arquitetura da VPS. O SHA-256 do manifesto, os hashes dos arquivos e o formato ELF dos binários são conferidos antes da confirmação. Digite **ATUALIZAR** para aplicar. Uma versão com número inferior é recusada. Não há remoção de módulos omitidos da publicação. Apenas serviços próprios que já estavam ativos são reiniciados. O atualizador verifica o PID e a porta de escuta. A configuração de contas, portas e certificados permanece fora do pacote.
 

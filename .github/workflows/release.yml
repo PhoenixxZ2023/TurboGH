@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       perfil:
-        description: 'base: painel + BadVPN | hcr: inclui HCR | completa: inclui BHTTP e BTUN'
+        description: 'base: painel + BadVPN | hcr: inclui HCR | completa: inclui BHTTP, SlowDNS e BTUN AMD64'
         required: true
         type: choice
-        options: [base, hcr, completa]
+        options: [completa, base, hcr]
 permissions:
   contents: read
 concurrency:
@@ -48,29 +48,30 @@ jobs:
       - name: HCR
         if: inputs.perfil != 'base'
         env:
-          LICENSE_REF: ${{ vars.HCR_LICENSE }}
+          LICENSE_REF: Distribuição binária autorizada pelo titular para TurboGH
         run: |
           test -n "$LICENSE_REF"
           git clone --no-checkout https://github.com/PhoenixxZ2023/HCR2026.git hcr
           git -C hcr checkout --detach 98769b529d6313c95bfdc7096cde1e866fa1a793
           python3 tools/build_protocol.py HCR hcr/source out --license "$LICENSE_REF"
-      - name: Obter fonte privada verificada
+      - name: Compilar SlowDNS e conferir módulos autorizados
         if: inputs.perfil == 'completa'
         env:
-          SOURCE_URL: ${{ secrets.BTUN_SOURCE_URL }}
+          ARCH: ${{ matrix.arch }}
         run: |
-          test -n "$SOURCE_URL"
-          curl -fsSL --proto '=https' --proto-redir '=https' --max-filesize 1048576 -o "$RUNNER_TEMP/btun.zip" "$SOURCE_URL"
-          echo "b26fbf56401d8c6d1fc8dd0eca5de9e71f06ac63adba6cdda088561f028d38da  $RUNNER_TEMP/btun.zip" | sha256sum -c -
-      - name: BHTTP e BTUN com PAM
-        if: inputs.perfil == 'completa'
-        env:
-          LICENSE_REF: ${{ vars.BTUN_LICENSE }}
-        run: |
-          test -n "$LICENSE_REF"
-          for name in BHTTP BTUN; do
-            python3 tools/build_protocol.py "$name" "$RUNNER_TEMP/btun.zip" out --license "$LICENSE_REF"
-          done
+          export GOBIN="$RUNNER_TEMP/dns"
+          mkdir -p "$GOBIN"
+          go install www.bamsoftware.com/git/dnstt.git/dnstt-server@v1.20260501.0
+          "$GOBIN/dnstt-server" -gen-key -privkey-file "$RUNNER_TEMP/test.key" -pubkey-file "$RUNNER_TEMP/test.pub"
+          python3 tools/stage_modules.py "$ARCH" "$GOBIN/dnstt-server"
+          chmod +x out/BHTTP out/HCR
+          out/BHTTP -h
+          out/HCR --help
+          if [ "$ARCH" = amd64 ]; then
+            chmod +x out/BTUN
+            out/BTUN -version
+            ldd out/BTUN | grep libpam
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ matrix.arch }}

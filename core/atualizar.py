@@ -21,7 +21,7 @@ STATE = Path('/etc/adm-lite/updates')
 URL = 'https://github.com/PhoenixxZ2023/TurboGH/releases/'
 ARCH = os.uname().machine
 SUFFIX = {'x86_64':'amd64', 'aarch64':'arm64'}
-CHOICES = {'3':'HCR', '4':'BHTTP', '5':'BTUN', '6':'badvpn-udpgw'}
+CHOICES = {'3':'HCR', '4':'BHTTP', '5':'BTUN', '6':'badvpn-udpgw','10':'dnstt-server'}
 SERVICES = {'HCR':('hcr-server','hcr/hcr.conf','LISTEN_PORT'),
             'BHTTP':('bhttp','conf/bhttp.conf','BHTTP_PORT'),
             'badvpn-udpgw':('turbogh-udpgw','udpgw.conf','UDPGW_PORT')}
@@ -119,6 +119,10 @@ def prepare(choice):
         return tag,files
     names = manifest['modules']
     require(isinstance(names,list) and set(names)<=set(art.NAMES), 'MÓDULOS INVÁLIDOS')
+    require(isinstance(manifest.get('extra',{}),dict),'MAPA DE ARQUITETURAS INVÁLIDO')
+    extra = manifest.get('extra',{}).get(SUFFIX[ARCH],[])
+    require(isinstance(extra,list) and set(extra)<=set(art.NAMES),'MÓDULOS EXTRAS INVÁLIDOS')
+    names = names + extra
     wanted = names if choice=='2' else [CHOICES[choice]]
     require(wanted and set(wanted)<=set(names),'MÓDULO AUSENTE NESTA RELEASE')
     result = {}
@@ -215,6 +219,10 @@ def restore(folder, manual=False):
 def apply(files, tag):
     require(files and set(files)<=ALLOWED, 'PACOTE INVÁLIDO')
     if set(files)&BIN:
+        for module, unit in [('BTUN','btun'),('dnstt-server','turbogh-slowdns')]:
+            if STORE+module in files and (ROOT/'etc/systemd/system'/(unit+'.service')).exists():
+                require(subprocess.check_output(['systemctl','show',unit,'-p','ActiveState','--value'],
+                        text=True).strip() in ('inactive','failed'), 'PARE O SERVIÇO ANTES DE ATUALIZAR • '+unit)
         dest=ROOT/STORE
         if not dest.exists():
             dest.mkdir(mode=0o755)
@@ -291,7 +299,7 @@ def main(choice, panel=None):
             if current == json.loads(panel[maintain.RECEIPT]):
                 print('PAINEL JÁ ATUALIZADO')
                 return
-            require(current.get('etc/adm-lite/menu') == REDUCED_MENU,
+            require(current.get('etc/adm-lite/menu') in (REDUCED_MENU, '86ed939d350a2b5ae802f98f1fd228e612b8deb1bfb03043090e904dba1073c2'),
                     'VERSÃO DO MENU NÃO RECONHECIDA')
             require(set(current)==APP, 'INSTALAÇÃO INCOMPATÍVEL')
             apply(panel, None)
