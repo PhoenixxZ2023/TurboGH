@@ -2,7 +2,7 @@
 
 **[PHOENIXXZ2023 / TURBOGH](https://github.com/PhoenixxZ2023/TurboGH) • PORTUGUÊS DO BRASIL**
 
-> **VERSÃO DE TESTE PARA VPS NOVA E ISOLADA. RECUPERAÇÃO PARCIAL DO PAINEL ORIGINAL. NÃO ATUALIZE UMA VPS EM PRODUÇÃO COM ELA.**
+> **RECUPERAÇÃO PARCIAL DO PAINEL ORIGINAL. NÃO ATUALIZE UMA VPS EM PRODUÇÃO.**
 
 ![Exemplo do painel principal com dados ilustrativos](docs/painel.svg)
 
