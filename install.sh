@@ -37,7 +37,7 @@ import sys
 import tempfile
 
 # Atualize a revisão e os dois hashes juntos ao renovar o pacote remoto.
-revision = '2a47ec36f638c4d7694f7275070644d8fca3408a'
+revision = 'd91426b423646e804d211d28e7dc404436c7b45d'
 base = 'https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/' + revision + '/'
 if shutil.which('curl'):
     client = ['curl', '-q', '-fsSL', '--proto', '=https', '--retry', '2', '--max-time', '45', '-o']
@@ -63,9 +63,9 @@ try:
     with tempfile.TemporaryDirectory(prefix='turbogh-') as tmp:
         root = Path(tmp)
         deploy = fetch(root, 'tools/deploy.py',
-                       '42390d5ff670f3f5d6e98cf78707389c3e3437431db05f229fc99e795cd3c421')
+                       'fabdf8c296d4550753788eba20584db931203b871fa418d16f8d10308f914bf8')
         manifest = fetch(root, 'tools/release.json',
-                         'a4c6760a2c85ff0511468e4e3cfc198f985dcf57ea9b2c506c8681087c5328f8')
+                         '126799f069ac9a0291afe6442aa09380bc9f65c8ae51a6e293616e15f0f8ea5f')
         for name, entry in json.loads(manifest.read_bytes()).items():
             fetch(root, name, entry['sha256'])
         sys.exit(subprocess.call([sys.executable, '-I', str(deploy), sys.argv[1]], cwd=root))
