@@ -37,17 +37,7 @@ def badvpn(source, out):
          license='MIT',source='PhoenixxZ2023/badvpn-promax',sha256=sha(binary.read_bytes())))
 
 
-def sign(path, signature):
-    fingerprint = os.environ['SIGNER_FINGERPRINT']
-    if not re.fullmatch('[A-F0-9]{40}',fingerprint):
-        raise ValueError('IMPRESSÃO DIGITAL INVÁLIDA')
-    subprocess.run(['gpg','--batch','--no-tty','--pinentry-mode','loopback',
-                    '--passphrase-fd','0','--local-user',fingerprint,'--output',signature,
-                    '--detach-sign',path],input=(os.environ.get('SIGNING_PASSWORD','')+'\n').encode(),check=True)
-    subprocess.run(['gpg','--batch','--verify',signature,path],check=True)
-
-
-def package(inputs,out,tag,modules,signer=sign):
+def package(inputs,out,tag,modules):
     if not re.fullmatch(r'turbogh-[1-9][0-9]{0,18}',tag):
         raise ValueError('TAG INVÁLIDA')
     out.mkdir()
@@ -65,13 +55,12 @@ def package(inputs,out,tag,modules,signer=sign):
             info['tag']=tag
             meta=out/(prefix+'.json')
             dump(meta,info)
-            signer(meta,out/(prefix+'.json.sig'))
             if name=='badvpn-udpgw':
                 shutil.copyfile(folder/'LICENSE-BadVPN.txt',out/'LICENSE-BadVPN.txt')
     hashes={f.name:sha(f.read_bytes()) for f in out.iterdir()}
     manifest=out/'manifest.json'
     dump(manifest,dict(project='PhoenixxZ2023/TurboGH',tag=tag,modules=modules,files=hashes))
-    signer(manifest,out/'manifest.sig')
+    (out/'manifest.sha256').write_bytes((sha(manifest.read_bytes())+'  manifest.json\n').encode())
 
 
 if __name__=='__main__':

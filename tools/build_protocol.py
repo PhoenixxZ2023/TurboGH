@@ -47,7 +47,7 @@ def build(args):
     out.mkdir(parents=True, exist_ok=True)
     target = out / name
     meta = out / (name + '.json')
-    if any(os.path.lexists(out / (name + suffix)) for suffix in ('', '.json', '.json.sig')):
+    if any(os.path.lexists(out / (name + suffix)) for suffix in ('', '.json')):
         raise ValueError('DESTINO OCUPADO')
     go = shutil.which('go')
     if not go:
@@ -73,7 +73,7 @@ def build(args):
         target.chmod(0o755)
         with meta.open('x') as stream:
             json.dump(record, stream, indent=2)
-        print(name, arch, record['sha256'], 'AGUARDANDO ASSINATURA EXTERNA')
+        print(name, arch, record['sha256'], 'SHA-256 CALCULADO')
 
 
 if __name__ == '__main__':

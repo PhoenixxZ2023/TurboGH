@@ -1,5 +1,4 @@
 """Exercícios offline do publicador e do atualizador em árvore descartável."""
-import hashlib
 import json
 from pathlib import Path
 import sys
@@ -30,9 +29,9 @@ class Updates(unittest.TestCase):
         self.assets=self.tmp/'release'
         self.modules=['HCR','BHTTP']
         self.build()
-        for obj,key,value in [(up,'ROOT',self.root),(up,'ARCH','x86_64'),(up,'STATE',self.state),
+        for obj,key,value in [(up,'ROOT',self.root),(up,'STATE',self.state),
                 (up,'download',self.fetch),(up.art,'STORE',self.store),
-                (up.art,'trusted',lambda p:None),(up.art,'signature',self.verify)]:
+                (up.art,'trusted',lambda p:None)]:
             mock=patch.object(obj,key,value)
             mock.start()
             self.addCleanup(mock.stop)
@@ -49,16 +48,7 @@ class Updates(unittest.TestCase):
                 (folder/name).write_bytes(data)
                 publish.dump(folder/(name+'.json'),dict(name=name,arch=arch,sha256=up.sha(data),
                              license='fixture',source='fixture',version='fixture'))
-        publish.package(self.tmp/'inputs',self.assets,'turbogh-12',self.modules,self.sign)
-
-    @staticmethod
-    def sign(doc,sig):
-        sig.write_bytes(hashlib.sha512(doc.read_bytes()).digest())
-
-    @staticmethod
-    def verify(key,sig,doc):
-        if sig.read_bytes()!=hashlib.sha512(doc.read_bytes()).digest():
-            raise ValueError('ASSINATURA INVÁLIDA')
+        publish.package(self.tmp/'inputs',self.assets,'turbogh-12',self.modules)
 
     def fetch(self,url,limit):
         return (self.assets/url.rsplit('/',1)[1]).read_bytes()
@@ -81,23 +71,50 @@ class Updates(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.install('5')
 
-    def test_arm64(self):
-        with patch.object(up,'ARCH','aarch64'):
-            tag,files=up.prepare('4')
-        self.assertEqual(files[up.STORE+'BHTTP'][18:20],b'\xb7\x00')
+    def test_both_architectures(self):
+        for arch, machine in up.art.MACHINES.items():
+            with self.subTest(arch=arch), patch.object(up,'ARCH',arch):
+                tag,files=up.prepare('4')
+                self.assertEqual(files[up.STORE+'BHTTP'][18:20],machine.to_bytes(2,'little'))
 
     def test_wrong_arch(self):
         with patch.object(up,'ARCH','other'), self.assertRaises(ValueError):
             self.install()
 
-    def test_modified_signature(self):
-        (self.assets/'manifest.sig').write_bytes(b'bad')
+    def test_invalid_checksum(self):
+        (self.assets/'manifest.sha256').write_bytes(b'bad')
         with self.assertRaises(ValueError):
             self.install()
         self.assertFalse(any(self.store.iterdir()))
 
+    def test_changed_files(self):
+        for name, choice in [('manifest.json','2'), ('HCR-'+up.SUFFIX[up.ARCH]+'.json','3'), ('script.json','1')]:
+            with self.subTest(name=name):
+                path=self.assets/name
+                original=path.read_bytes()
+                path.write_bytes(original+b' ')
+                with self.assertRaisesRegex(ValueError, 'SHA-256 DIVERGENTE'):
+                    self.install(choice)
+                path.write_bytes(original)
+                self.assertFalse(any(self.store.iterdir()))
+                self.assertFalse((self.state/'last').exists())
+
+    def test_missing_checksum(self):
+        (self.assets/'manifest.sha256').unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.install()
+        self.assertFalse(any(self.store.iterdir()))
+
+    def test_local_integrity(self):
+        self.install()
+        self.assertFalse(list(self.assets.glob('*.sig')))
+        binary=self.store/'HCR'
+        binary.write_bytes(binary.read_bytes()+b'changed')
+        with self.assertRaisesRegex(ValueError, 'DIVERGENTES'):
+            up.art.check('HCR')
+
     def test_second_file_corrupt(self):
-        (self.assets/'BHTTP-amd64').write_bytes(b'changed')
+        (self.assets/('BHTTP-'+up.SUFFIX[up.ARCH])).write_bytes(b'changed')
         with self.assertRaises(ValueError):
             self.install()
         self.assertFalse(any(self.store.iterdir()))
@@ -141,7 +158,7 @@ class Updates(unittest.TestCase):
         meta=json.loads((self.store/'HCR.json').read_text())
         meta['sha256']=up.sha(data)
         raw=json.dumps(meta).encode()
-        changes={name:data,name+'.json':raw,name+'.json.sig':hashlib.sha512(raw).digest()}
+        changes={name:data,name+'.json':raw}
         with patch.object(up,'running',return_value=['HCR']), patch.object(up,'restart',side_effect=[ValueError('stop'),None]) as restart:
             with self.assertRaises(ValueError):
                 up.apply(changes,'turbogh-13')

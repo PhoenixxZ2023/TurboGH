@@ -233,8 +233,8 @@ class Release(unittest.TestCase):
             with self.assertRaises(ValueError):
                 artefatos.validate('HCR',arch,data,info)
 
-    def test_unsigned(self):
-        with patch.object(artefatos, 'STORE',self.root), patch.object(artefatos,'KEY',self.root/'key'):
+    def test_missing_or_unknown_module(self):
+        with patch.object(artefatos, 'STORE',self.root):
             with self.assertRaises((OSError, ValueError)):
                 artefatos.check('HCR')
             with self.assertRaises(ValueError):

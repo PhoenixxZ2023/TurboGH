@@ -18,7 +18,7 @@ free_port() {
     [[ -z $used ]] || fail "PORTA OCUPADA • $1 $2"
 }
 
-# A confiança vem do chaveiro externo administrado pela VPS.
+# Confere permissões, arquitetura e SHA-256 antes de iniciar o módulo.
 approved() {
     python3 -I "$(dirname -- "${BASH_SOURCE[0]}")/artefatos.py" "$1"
 }

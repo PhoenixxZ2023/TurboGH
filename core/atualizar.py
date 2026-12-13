@@ -1,4 +1,4 @@
-"""Atualizações assinadas do TurboGH. O programa não executa conteúdo baixado."""
+"""Atualizações com SHA-256 do TurboGH. O programa não executa conteúdo baixado."""
 from pathlib import Path
 import base64
 import fcntl
@@ -31,7 +31,7 @@ APP.update('usr/bin/'+x for x in ('menu','adm','cgh','bhttp','hcr'))
 APP.add('etc/ADMcgh/bin/m_backup.sh')
 OLD = APP - {'etc/adm-lite/update.sh','etc/adm-lite/atualizar.py'}
 STORE = 'usr/local/lib/turbogh/'
-BIN = {STORE+n+s for n in art.NAMES for s in ('','.json','.json.sig')}
+BIN = {STORE+n+s for n in art.NAMES for s in ('','.json')}
 ALLOWED = BIN | APP | {maintain.RECEIPT}
 
 
@@ -57,14 +57,7 @@ def download(url, limit):
         return data
 
 
-def signed(doc, sig):
-    art.trusted(art.KEY)
-    with tempfile.TemporaryDirectory(dir=STATE) as temp:
-        f = Path(temp)/'manifest.json'
-        s = Path(temp)/'manifest.sig'
-        f.write_bytes(doc)
-        s.write_bytes(sig)
-        art.signature(art.KEY, s, f)
+def metadata(doc):
     value = json.loads(doc)
     require(isinstance(value, dict), 'MANIFESTO INVÁLIDO')
     return value
@@ -103,9 +96,11 @@ def script(data):
 def prepare(choice):
     require(ARCH in SUFFIX, 'ARQUITETURA NÃO SUPORTADA')
     latest = URL+'latest/download/'
-    art.trusted(art.KEY)
     doc = download(latest+'manifest.json', 128000)
-    manifest = signed(doc,download(latest+'manifest.sig',16000))
+    checksum = download(latest+'manifest.sha256', 128)
+    require(checksum == (sha(doc)+'  manifest.json\n').encode(), 'SHA-256 DIVERGENTE • manifest.json')
+    manifest = metadata(doc)
+    require(isinstance(manifest.get('files'), dict), 'LISTA DE ARQUIVOS INVÁLIDA')
     tag = manifest['tag']
     require(manifest.get('project')=='PhoenixxZ2023/TurboGH' and
             re.fullmatch(r'turbogh-[1-9][0-9]{0,18}',tag), 'RELEASE INVÁLIDA')
@@ -127,11 +122,10 @@ def prepare(choice):
         prefix = name+'-'+SUFFIX[ARCH]
         data = asset(prefix)
         meta = asset(prefix+'.json',128000)
-        sig = asset(prefix+'.json.sig',16000)
-        info = signed(meta,sig)
+        info = metadata(meta)
         require(info.get('tag')==tag, 'VERSÃO DIVERGENTE')
         art.validate(name,ARCH,data,info)
-        for ext,content in (('',data),('.json',meta),('.json.sig',sig)):
+        for ext,content in (('',data),('.json',meta)):
             result[STORE+name+ext]=content
         print(name, ARCH, sha(data))
     return tag,result
@@ -184,7 +178,7 @@ def restart(active):
 
 def mode(name):
     if name in BIN:
-        return 0o644 if name.endswith(('.json','.sig')) else 0o755
+        return 0o644 if name.endswith('.json') else 0o755
     return 0o600 if name.endswith(('.py','.json')) else 0o700
 
 
@@ -224,7 +218,7 @@ def apply(files, tag):
         require(dest.resolve()==dest and dest.stat().st_uid==os.geteuid() and not dest.stat().st_mode&0o022 and dest.stat().st_mode&0o001,
                 'DIRETÓRIO DE BINÁRIOS INSEGURO')
         for name in art.NAMES:
-            if STORE+name in files and any(os.path.lexists(dest/(name+e)) for e in ('','.json','.json.sig')):
+            if STORE+name in files and any(os.path.lexists(dest/(name+e)) for e in ('','.json')):
                 art.check(name)
     active=running(files)
     pending=STATE/'pending'
@@ -299,6 +293,7 @@ def main(choice):
         else:
             tag,files=prepare(choice)
             print(tag, '•', len(files),'ARQUIVOS VALIDADOS')
+            print('SHA-256 VERIFICADO • A ORIGEM DEPENDE DO GITHUB RELEASES DO PROJETO')
             if input('DIGITE ATUALIZAR PARA CONFIRMAR ► ')=='ATUALIZAR':
                 apply(files,tag)
 

@@ -9,7 +9,7 @@
 | TG-01 | Par compartilhado removido. SlowDNS fora da instalação. Geração local recusa chaves antigas. | Rotacionar o par em cada servidor afetado e redistribuir a pública. O histórico ainda contém o segredo. |
 | TG-02 | Exportação TSV privada de usuário, limite quando disponível e data. | Teste de conteúdo e modo 0600. Retirar backups web antigos e trocar segredos expostos. A exportação não restaura contas. |
 | TG-03 | O instalador e os três gerenciadores ativos preservam o firewall. | Conferir as regras do provedor antes de expor serviços. |
-| TG-04 | Instalação por cópia local. Nenhum download no menu distribuído. | Conferir a revisão por canal confiável. O manifesto não é uma assinatura. |
+| TG-04 | Instalação por cópia local. Atualizações pelo menu via GitHub Releases. | Conferir a revisão por canal confiável. O manifesto não é uma assinatura. |
 | TG-05 | PAM preservado. | Conferir autenticação em VPS isolada. |
 | TG-06 | Removida a opção de sobrescrever SSH e habilitar senha root. | Confirmar acesso por chave em segunda sessão. |
 | TG-07 | Senhas tratadas por passwd. Contas antigas não são importadas. | Remover dados legados somente após rotação e revisão de dependências. |
@@ -25,11 +25,11 @@
 | TG-17 | BTUN completo suspenso. BadVPN verifica a porta TCP antes da gravação. | Testar coexistência com BadVPN real. |
 | TG-18 | TCP e UDP independentes. Sem exclusão de regras. | Testar troca com tráfego e retorno após falha. |
 | TG-19 | Unidades distribuídas usam DynamicUser. Hysteria continua excluído. | Confirmar compatibilidade e acesso às credenciais TLS em systemd. |
-| TG-20 | Arquitetura conferida pelo cabeçalho ELF e metadados assinados. | Execução em ARM64 ainda pendente. |
+| TG-20 | Arquitetura conferida pelo cabeçalho ELF e metadados com SHA-256. | Execução em ARM64 ainda pendente. |
 | TG-21 | Um gerenciador por protocolo. Confere PID e escuta. Tenta restaurar unidade e configuração em falha. | Simulações de serviço e retorno. Falta teste real. |
 | TG-22 | Modelo JSON válido e alterações via jq em temporário. | Teste de falha preserva conteúdo inicial. Hysteria segue fora do pacote. |
 | TG-23 | Quatro fontes ajustadas para Python 3. | Compilação verificada. Geradores antigos e tráfego não homologados. |
-| TG-24 | Bloqueio sem assinatura e metadados verificáveis. | Faltam binários autenticados e chaveiro externo. |
+| TG-24 | Bloqueio com SHA-256 divergente ou sem metadados. | Sem autenticação independente da publicação. |
 | TG-25 | Declarações Bash ajustadas. Servidor HTTP legado renomeado para .sh. | Verificação sintática. |
 | TG-26 | Verificador considera os componentes da distribuição local. | Compara hashes e nomes com capitalização correta. |
 | TG-27 | Documentação e menu ativo em português. | Textos históricos e saídas do sistema podem aparecer em outros idiomas. |
@@ -37,7 +37,7 @@
 
 ## ARTEFATOS OPCIONAIS
 
-**Não há chaveiro nem versões assinadas fornecidas nesta revisão.** Consulte [compilação e validação dos módulos](modulos.md) para os requisitos do chaveiro, dos arquivos e dos serviços.
+Consulte [compilação e validação dos módulos](modulos.md) para os requisitos dos arquivos e serviços.
 HCR e BHTTP escutam em todas as interfaces IPv4. Defina previamente o acesso no firewall. BadVPN fica restrito ao endereço local. Teste com console de recuperação e sem outros painéis.
 
 ## CRITÉRIO PARA INTEGRAÇÃO

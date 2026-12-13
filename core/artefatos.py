@@ -1,15 +1,12 @@
-"""Confere uma assinatura destacada e a arquitetura antes de aceitar o módulo."""
+"""Confere o SHA-256 e a arquitetura antes de aceitar o módulo."""
 from pathlib import Path
 import hashlib
 import json
 import os
-import shutil
 import stat
-import subprocess
 import sys
 
 STORE = Path('/usr/local/lib/turbogh')
-KEY = Path('/etc/turbogh/trusted.gpg')
 MACHINES = {'x86_64': 62, 'aarch64': 183}
 NAMES = ('HCR', 'BHTTP', 'badvpn-udpgw', 'BTUN')
 
@@ -21,16 +18,6 @@ def trusted(path):
             raise ValueError('PERMISSÕES INSEGURAS • ' + str(item))
     if not path.is_file():
         raise ValueError('ARQUIVO INVÁLIDO')
-
-
-def signature(key, sig, meta):
-    if shutil.which('gpgv'):
-        cmd = ['gpgv', '--keyring', key, sig, meta]
-    elif shutil.which('sqv'):
-        cmd = ['sqv', '--keyring', key, '--signature-file', sig, meta]
-    else:
-        raise ValueError('INSTALE GPGV OU SQV')
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
 
 
 def validate(name, arch, data, meta):
@@ -48,12 +35,10 @@ def check(name):
         raise ValueError('MÓDULO INDISPONÍVEL')
     binary = STORE / name
     meta = STORE / (name+'.json')
-    sig = STORE / (name+'.json.sig')
-    for path in (KEY, binary, meta, sig):
+    for path in (binary, meta):
         trusted(path)
     if not binary.stat().st_mode & stat.S_IXOTH or not STORE.stat().st_mode & stat.S_IXOTH:
         raise ValueError('BINÁRIO INACESSÍVEL AO USUÁRIO DO SERVIÇO')
-    signature(KEY, sig, meta)
     info = json.loads(meta.read_text())
     validate(name, os.uname().machine, binary.read_bytes(), info)
     print(name, info['version'], info['sha256'])
@@ -62,5 +47,5 @@ def check(name):
 if __name__ == '__main__':
     try:
         check(sys.argv[1])
-    except (OSError, ValueError, subprocess.CalledProcessError, AttributeError) as exc:
+    except (OSError, ValueError, AttributeError) as exc:
         sys.exit(f'MÓDULO BLOQUEADO • {exc}')
