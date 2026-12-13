@@ -57,6 +57,14 @@ class Updates(unittest.TestCase):
         tag,files=up.prepare(choice)
         up.apply(files,tag)
 
+    def test_arch_extra(self):
+        self.assets=self.tmp/'subset'
+        publish.package(self.tmp/'inputs',self.assets,'turbogh-13',['HCR'],{'amd64':['BHTTP']})
+        for arch in ['x86_64','aarch64']:
+            with patch.object(up,'ARCH',arch):
+                tag,files=up.prepare('2')
+                self.assertEqual(up.STORE+'BHTTP' in files,arch=='x86_64')
+
     def test_all_and_restore(self):
         self.install()
         for name in self.modules:

@@ -19,6 +19,16 @@ free_port() {
 }
 
 # Confere permissões, arquitetura e SHA-256 antes de iniciar o módulo.
+obter_modulo() {
+    local name=$1 option=$2
+    if [[ ! -f /usr/local/lib/turbogh/$name ]]; then
+        printf '\033[1;33m%s AUSENTE • BUSCANDO NA PUBLICAÇÃO DO TURBOGH\033[0m\n' "$name"
+        bash /etc/adm-lite/update.sh "$option" || return 1
+        [[ -f /usr/local/lib/turbogh/$name ]] || return 1
+    fi
+    approved "$name"
+}
+
 approved() {
     python3 -I "$(dirname -- "${BASH_SOURCE[0]}")/artefatos.py" "$1"
 }

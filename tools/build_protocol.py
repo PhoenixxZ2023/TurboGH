@@ -63,7 +63,7 @@ def build(args):
 
         run('test', '-count=1', '-timeout=60s', './...')
         env.update(GOOS='linux', GOARCH=ARCH[arch])
-        run('build', '-trimpath', '-o', 'server', './'+spec['command'])
+        run('build', '-ldflags=-s -w', '-trimpath', '-o', 'server', './'+spec['command'])
         data = (work/'server').read_bytes()
         record = dict(name=name, arch=arch, version=spec['version'], license=args.license,
                       source='PhoenixxZ2023/HCR2026' if name == 'HCR' else 'BTUN-1.0.44-servidor-source.zip',

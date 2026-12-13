@@ -33,7 +33,12 @@ def payload():
             path = Path(target)
             if path.is_absolute() or '..' in path.parts or not any(target.startswith(d+'/') for d in DIRS):
                 raise ValueError(target)
-            files[target] = data
+            # Mantenha os destinos aceitos pelo atualizador das versões 2 e 3.
+            if src == 'core/modulos.py' and target == BASE+'/artefatos.py':
+                files[target] += b'\n' + data
+                compile(files[target],target,'exec')
+            else:
+                files[target] = data
     for cmd in COMMANDS:
         mod = './menu' if cmd in COMMANDS[:3] else './menu-' + cmd
         files['usr/bin/'+cmd] = LAUNCHER.replace(b'./menu', mod.encode())

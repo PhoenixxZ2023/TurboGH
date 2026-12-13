@@ -37,7 +37,8 @@ def badvpn(source, out):
          license='MIT',source='PhoenixxZ2023/badvpn-promax',sha256=sha(binary.read_bytes())))
 
 
-def package(inputs,out,tag,modules):
+def package(inputs,out,tag,modules,extra=None):
+    extra = extra or {}
     if not re.fullmatch(r'turbogh-[1-9][0-9]{0,18}',tag):
         raise ValueError('TAG INVÁLIDA')
     out.mkdir()
@@ -46,7 +47,7 @@ def package(inputs,out,tag,modules):
     shutil.copyfile(deploy.ROOT/'LICENSE',out/'LICENSE-TurboGH.txt')
     for short,arch in [('amd64','x86_64'),('arm64','aarch64')]:
         folder=inputs/short
-        for name in modules:
+        for name in modules + extra.get(short, []):
             data=(folder/name).read_bytes()
             info=json.loads((folder/(name+'.json')).read_bytes())
             validate(name,arch,data,info)
@@ -59,7 +60,7 @@ def package(inputs,out,tag,modules):
                 shutil.copyfile(folder/'LICENSE-BadVPN.txt',out/'LICENSE-BadVPN.txt')
     hashes={f.name:sha(f.read_bytes()) for f in out.iterdir()}
     manifest=out/'manifest.json'
-    dump(manifest,dict(project='PhoenixxZ2023/TurboGH',tag=tag,modules=modules,files=hashes))
+    dump(manifest,dict(project='PhoenixxZ2023/TurboGH',tag=tag,modules=modules,extra=extra,files=hashes))
     (out/'manifest.sha256').write_bytes((sha(manifest.read_bytes())+'  manifest.json\n').encode())
 
 
@@ -68,7 +69,8 @@ if __name__=='__main__':
         badvpn(Path(sys.argv[2]),Path(sys.argv[3]))
     elif sys.argv[1]=='release':
         modules={'base':['badvpn-udpgw'],'hcr':['badvpn-udpgw','HCR'],
-                 'completa':['badvpn-udpgw','HCR','BHTTP','BTUN']}[sys.argv[2]]
-        package(Path('inputs'),Path('dist'),os.environ['TAG'],modules)
+                 'completa':['badvpn-udpgw','HCR','BHTTP','dnstt-server']}[sys.argv[2]]
+        package(Path('inputs'),Path('dist'),os.environ['TAG'],modules,
+                {'amd64':['BTUN']} if sys.argv[2]=='completa' else {})
     else:
         sys.exit(1)

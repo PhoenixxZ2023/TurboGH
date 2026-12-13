@@ -8,7 +8,7 @@ import sys
 
 STORE = Path('/usr/local/lib/turbogh')
 MACHINES = {'x86_64': 62, 'aarch64': 183}
-NAMES = ('HCR', 'BHTTP', 'badvpn-udpgw', 'BTUN')
+NAMES = ('HCR', 'BHTTP', 'badvpn-udpgw', 'BTUN', 'dnstt-server')
 
 
 def trusted(path):
@@ -44,7 +44,7 @@ def check(name):
     print(name, info['version'], info['sha256'])
 
 
-if __name__ == '__main__':
+if __name__ == '__main__' and sys.argv[1:2] != ['modulo']:
     try:
         check(sys.argv[1])
     except (OSError, ValueError, AttributeError) as exc:
