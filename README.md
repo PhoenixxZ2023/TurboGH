@@ -6,37 +6,21 @@
 
 ## INSTALAÇÃO COM WGET OU CURL • UBUNTU 22.04
 
-**[BAIXAR O PROJETO COMPLETO EM ZIP](https://github.com/PhoenixxZ2023/TurboGH/archive/0569779125e04324ccc10b6523badb1b8a6161f7.zip) • [CONFERIR A REVISÃO 0569779](https://github.com/PhoenixxZ2023/TurboGH/commit/0569779125e04324ccc10b6523badb1b8a6161f7)**
-
-**EM UMA VPS NOVA, ENTRE COMO ROOT E EXECUTE APENAS UM DOS BLOCOS ABAIXO. A INSTALAÇÃO COMEÇA AUTOMATICAMENTE APÓS A VERIFICAÇÃO.**
+**EM UMA VPS NOVA DE TESTE, ENTRE COMO ROOT E ESCOLHA UM COMANDO. USE UMA PASTA DE CONFIANÇA SEM OUTRO `install.sh`, POIS O DOWNLOAD SUBSTITUI ESSE ARQUIVO.**
 
 ### WGET
 
 ```bash
-apt-get update &&
-DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates wget unzip python3 jq &&
-pasta=$(mktemp -d) &&
-cd "$pasta" &&
-wget -O TurboGH.zip https://github.com/PhoenixxZ2023/TurboGH/archive/0569779125e04324ccc10b6523badb1b8a6161f7.zip &&
-unzip -q TurboGH.zip &&
-cd TurboGH-0569779125e04324ccc10b6523badb1b8a6161f7 &&
-python3 tools/verify_all.py &&
-bash install.sh
+wget -O install.sh https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.sh && bash install.sh
 ```
 
 ### CURL
 
 ```bash
-apt-get update &&
-DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates curl unzip python3 jq &&
-pasta=$(mktemp -d) &&
-cd "$pasta" &&
-curl -fL -o TurboGH.zip https://github.com/PhoenixxZ2023/TurboGH/archive/0569779125e04324ccc10b6523badb1b8a6161f7.zip &&
-unzip -q TurboGH.zip &&
-cd TurboGH-0569779125e04324ccc10b6523badb1b8a6161f7 &&
-python3 tools/verify_all.py &&
-bash install.sh
+curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.sh -o install.sh && bash install.sh
 ```
+
+**O INSTALADOR BAIXA OS ARQUIVOS DO MENU, CONFERE O SHA-256 E INSTALA SEM PEDIR CONFIRMAÇÃO. PARA APENAS VERIFICAR, TROQUE O ÚLTIMO COMANDO POR `bash install.sh --check`.**
 
 **APÓS A INSTALAÇÃO, DIGITE `menu` PARA ABRIR O PAINEL. A INSTALAÇÃO INICIAL MANTÉM OS SERVIÇOS OPCIONAIS DESATIVADOS.**
 
