@@ -1,93 +1,62 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="462" viewBox="0 0 720 462">
 <rect width="100%" height="100%" rx="12" fill="#121526"/>
+<rect x="24" y="29" width="672" height="396" fill="none" stroke="#55cafb" stroke-width="2"/>
+<path d="M24 381 H696" stroke="#55cafb" stroke-width="2"/>
+<path d="M24 73 H696" stroke="#55cafb" stroke-width="2"/>
 <g font-family="DejaVu Sans Mono, monospace" font-weight="bold" font-size="16" xml:space="preserve">
-<text x="20" y="35" textLength="680" lengthAdjust="spacingAndGlyphs" fill="#55cafb">┌──────────────────────────────────────────────────────────────────┐</text>
-<text x="20" y="57" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="180" y="57" textLength="360" lengthAdjust="spacingAndGlyphs" fill="#55cafb">TURBOGH  •  PROTOCOLOS E FERRAMENTAS</text>
-<text x="690" y="57" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="79" textLength="680" lengthAdjust="spacingAndGlyphs" fill="#55cafb">├──────────────────────────────────────────────────────────────────┤</text>
-<text x="20" y="101" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="101" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">01</text>
 <text x="80" y="101" textLength="210" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">OPENSSH • DIAGNÓSTICO</text>
 <text x="370" y="101" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">02</text>
 <text x="410" y="101" textLength="80" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">DROPBEAR</text>
-<text x="690" y="101" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="123" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="123" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">03</text>
 <text x="80" y="123" textLength="70" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">OPENVPN</text>
 <text x="370" y="123" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">04</text>
 <text x="410" y="123" textLength="170" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">SSL/TLS • STUNNEL</text>
-<text x="690" y="123" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="145" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="145" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">06</text>
 <text x="80" y="145" textLength="50" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">SQUID</text>
 <text x="370" y="145" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">07</text>
 <text x="410" y="145" textLength="240" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">PROXY PYTHON • SSH LOCAL</text>
-<text x="690" y="145" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="167" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="167" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">08</text>
 <text x="80" y="167" textLength="50" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">V2RAY</text>
 <text x="370" y="167" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">12</text>
 <text x="410" y="167" textLength="180" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">DNS TCP • DNSUTILS</text>
-<text x="690" y="167" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="189" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="189" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">14</text>
 <text x="80" y="189" textLength="70" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">SLOWDNS</text>
 <text x="370" y="189" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">16</text>
 <text x="410" y="189" textLength="40" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">SSLH</text>
-<text x="690" y="189" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="211" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="211" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">17</text>
 <text x="80" y="211" textLength="180" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">WEBSOCKET PARA SSH</text>
 <text x="370" y="211" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">18</text>
 <text x="410" y="211" textLength="140" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">SOCKS5 • DANTE</text>
-<text x="690" y="211" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="233" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="233" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">19</text>
 <text x="80" y="233" textLength="160" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">PORTAS TCP E UDP</text>
 <text x="370" y="233" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">22</text>
 <text x="410" y="233" textLength="200" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">BADVPN • UDPGW LOCAL</text>
-<text x="690" y="233" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="255" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="255" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">23</text>
 <text x="80" y="255" textLength="210" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">TCP • BBR E CONGESTÃO</text>
 <text x="370" y="255" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">24</text>
 <text x="410" y="255" textLength="80" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">FAIL2BAN</text>
-<text x="690" y="255" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="277" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="277" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">26</text>
 <text x="80" y="277" textLength="190" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">TESTE DE VELOCIDADE</text>
 <text x="370" y="277" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">27</text>
 <text x="410" y="277" textLength="150" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">DETALHES DA VPS</text>
-<text x="690" y="277" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="299" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="299" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">29</text>
 <text x="80" y="299" textLength="130" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">CONSULTAR DNS</text>
 <text x="370" y="299" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">30</text>
 <text x="410" y="299" textLength="50" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">NGINX</text>
-<text x="690" y="299" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="321" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="321" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">31</text>
 <text x="80" y="321" textLength="170" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">REINICIAR SERVIÇO</text>
 <text x="370" y="321" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">33</text>
 <text x="410" y="321" textLength="180" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">CONSULTAR FIREWALL</text>
-<text x="690" y="321" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="343" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="343" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">35</text>
 <text x="80" y="343" textLength="220" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">CERTIFICADO TLS DO HCR</text>
 <text x="370" y="343" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">36</text>
 <text x="410" y="343" textLength="120" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">BHTTP E BTUN</text>
-<text x="690" y="343" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="365" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="365" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">37</text>
 <text x="80" y="365" textLength="170" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">HCR • HTTP CUSTOM</text>
 <text x="370" y="365" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">38</text>
 <text x="410" y="365" textLength="160" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">VALIDAR BINÁRIOS</text>
-<text x="690" y="365" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="387" textLength="680" lengthAdjust="spacingAndGlyphs" fill="#55cafb">├──────────────────────────────────────────────────────────────────┤</text>
-<text x="20" y="409" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
 <text x="40" y="409" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#ffcc80">00</text>
 <text x="80" y="409" textLength="60" lengthAdjust="spacingAndGlyphs" fill="#ffcc80">VOLTAR</text>
-<text x="690" y="409" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
-<text x="20" y="431" textLength="680" lengthAdjust="spacingAndGlyphs" fill="#55cafb">└──────────────────────────────────────────────────────────────────┘</text>
 </g></svg>
