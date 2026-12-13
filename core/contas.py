@@ -17,6 +17,22 @@ def run(*args):
     subprocess.run(args, check=True)
 
 
+def change_password(name):
+    if not sys.stdin.isatty() or not sys.stdout.isatty():
+        raise ValueError('USE UM TERMINAL INTERATIVO')
+    print('\033[1;33mSENHA VISÍVEL ► \033[0m', end='', flush=True)
+    try:
+        line = sys.stdin.readline()
+    finally:
+        print(f'\033[2J\033[H\033[1;36m◆ TURBOGH • CONTA SSH • {name}\033[0m', flush=True)
+    if not line.endswith('\n'):
+        raise ValueError('ENTRADA INTERROMPIDA')
+    password = line[:-1]
+    if not password.strip() or not password.isprintable():
+        raise ValueError('SENHA VAZIA OU INVÁLIDA')
+    subprocess.run(['/usr/sbin/chpasswd'], input=f'{name}:{password}\n'.encode(), check=True)
+
+
 def account(name):
     record = BASE / name
     if not record.is_file() or record.is_symlink():
@@ -158,11 +174,12 @@ def manage(op, name='', days=''):
         run('useradd', '-M', '-s', '/bin/false', '-c', 'TurboGH', '-e', expires, name)
         try:
             save(pwd.getpwnam(name), expires)
-            run('passwd', name)
+            change_password(name)
         except BaseException:
             run('userdel', name)
             record.unlink(missing_ok=True)
             raise
+        print('USUÁRIO CRIADO •', name, '• VALIDADE', expires)
         return
     user = account(name)
     if op == '12':
@@ -173,7 +190,8 @@ def manage(op, name='', days=''):
         run('userdel', name)
         record.unlink()
     elif op == '3':
-        run('passwd', name)
+        change_password(name)
+        print('SENHA ALTERADA •', name)
     elif op in ('6', '10'):
         if op == '10':
             data = dict(line.split(': ', 1) for line in record.read_text().splitlines())

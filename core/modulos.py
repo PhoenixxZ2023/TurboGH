@@ -232,14 +232,14 @@ def configure(kind, name, path):
             check('dnstt-server')
             domain = zone(input('SUBDOMÍNIO NS ► ').strip())
         if kind == 'websocket' and not Path('/usr/bin/websockify').is_file():
-            if input('INSTALAR WEBSOCKIFY PELO APT? [S/N] ► ').upper() != 'S':
+            if input('INSTALAR WEBSOCKIFY PELO APT? [S/n] ► ').strip().upper() not in ('','S','SIM'):
                 return
             run('apt-get','update')
-            run('apt-get','install','--no-upgrade','websockify')
+            run('apt-get','install','-y','--no-remove','--no-upgrade','websockify')
         default = {'websocket':8080,'python':8081,'slowdns':5300}[kind]
         listen = port(input(f'PORTA DE ESCUTA [{default}] ► ') or default)
         target = port(input('PORTA DO SSH LOCAL [22] ► ') or 22)
-        if input('ESCUTAR EM TODAS AS INTERFACES? [S/N] ► ').upper()=='S':
+        if input('ESCUTAR EM TODAS AS INTERFACES? [s/N] ► ').upper()=='S':
             bind='0.0.0.0'
         proto = 'udp' if kind=='slowdns' else 'tcp'
         print(f'{bind}:{listen} {proto.upper()} → SSH LOCAL {target}')
@@ -247,7 +247,7 @@ def configure(kind, name, path):
             run('bash','-c','source /etc/adm-lite/service-guard.sh && free_port "$1" "$2"',
                 'check',proto,str(listen))
     unit = render(kind,bind,listen,target,domain)
-    if input('INSTALAR E INICIAR O SERVIÇO? [S/N] ► ').upper()!='S':
+    if input('INSTALAR E INICIAR O SERVIÇO? [S/n] ► ').strip().upper() not in ('','S','SIM'):
         return
     if kind=='slowdns':
         dns_keys()
@@ -298,6 +298,8 @@ def manage_module(kind):
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         while True:
             owned(name,path)
+            if sys.stdout.isatty():
+                print('\033[2J\033[H',end='')
             print('\033[1;36m◆ TURBOGH • '+KINDS[kind]+'\033[0m')
             print('\033[1m01 INSTALAR OU CONFIGURAR   02 ESTADO\n03 INICIAR   04 PARAR   05 REMOVER\n06 LOGS      00 VOLTAR\033[0m')
             if kind=='slowdns':
@@ -305,6 +307,13 @@ def manage_module(kind):
             selected=input('OPÇÃO ► ').lstrip('0')
             if not selected:
                 return
+            actions = {'1':'INSTALAR OU CONFIGURAR','2':'ESTADO','3':'INICIAR',
+                       '4':'PARAR','5':'REMOVER','6':'LOGS','7':'CHAVE PÚBLICA'}
+            if selected not in actions:
+                continue
+            if sys.stdout.isatty():
+                print('\033[2J\033[H',end='')
+            print('\033[1;36m◆ '+KINDS[kind]+' • '+actions[selected]+'\033[0m',flush=True)
             if selected=='1':
                 configure(kind,name,path)
             elif selected=='7' and kind=='slowdns' and (CONFIG/'server.pub').is_file():
@@ -317,18 +326,23 @@ def manage_module(kind):
                 if kind=='slowdns':
                     check('dnstt-server')
                 ctl('start',name)
+                print('SERVIÇO INICIADO')
             elif selected=='4':
                 ctl('stop',name)
-            elif selected=='5' and input('DIGITE REMOVER ► ')=='REMOVER':
+                print('SERVIÇO PARADO')
+            elif selected=='5' and input('REMOVER SERVIÇO? [s/N] ► ').strip().upper() in ('S','SIM'):
                 ctl('disable','--now',name)
                 path.unlink()
                 ctl('daemon-reload')
+                print('SERVIÇO REMOVIDO')
                 if kind=='telegram':
                     (CONFIG/'bot').unlink(missing_ok=True)
                 if kind=='slowdns':
                     print('CHAVES LOCAIS PRESERVADAS')
             elif selected=='6':
                 run('journalctl','--no-pager','-u',name,'-n','25')
+            if sys.stdin.isatty():
+                input('ENTER PARA VOLTAR ► ')
 
 
 if __name__=='__main__' and sys.argv[1:2]==['modulo']:

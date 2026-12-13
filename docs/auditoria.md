@@ -12,7 +12,7 @@
 | TG-04 | Instalação por cópia local. Atualizações pelo menu via GitHub Releases. | Conferir a revisão por canal confiável. O manifesto não é uma assinatura. |
 | TG-05 | PAM preservado. | Conferir autenticação em VPS isolada. |
 | TG-06 | Removida a opção de sobrescrever SSH e habilitar senha root. | Confirmar acesso por chave em segunda sessão. |
-| TG-07 | Senhas tratadas por passwd. Contas antigas não são importadas. | Remover dados legados somente após rotação e revisão de dependências. |
+| TG-07 | Senha SSH visível durante a digitação, enviada pela entrada padrão ao chpasswd. Contas antigas não são importadas. | Remover dados legados somente após rotação e revisão de dependências. |
 | TG-08 | Diretórios exclusivos, umask 077 e criação sem sobrescrita. | Testes de permissões, colisão e rollback. |
 | TG-09 | Cron preservado. | Teste com arquivo preexistente. |
 | TG-10 | Autoboot legado retirado. Serviços opcionais usam systemd. | Reinício real pendente. |

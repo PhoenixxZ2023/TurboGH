@@ -41,6 +41,7 @@ UNIT
 }
 
 while true; do
+    tg_screen "BADVPN • UDPGW"
     owned_unit "$unit"
     UDPGW_PORT=7300
     [[ ! -f $conf ]] || read_settings "$conf" UDPGW_PORT
@@ -49,25 +50,34 @@ while true; do
         '04  PARAR' '05  REMOVER SERVIÇO DO TURBOGH' '00  VOLTAR'
     read -rp 'OPÇÃO ► ' action || exit 0
     case $action in
+        0|00) exit 0 ;;
+        1|01) tg_screen 'CONFIGURAR BADVPN' ;;
+        2|02) tg_screen 'PORTA DO BADVPN' ;;
+        3|03) tg_screen 'INICIAR BADVPN' ;;
+        4|04) tg_screen 'PARAR BADVPN' ;;
+        5|05) tg_screen 'REMOVER BADVPN' ;;
+        *) continue ;;
+    esac
+    case $action in
         1|01)
             read -rp "PORTA LOCAL [$UDPGW_PORT] ► " port || exit 0
             port=${port:-$UDPGW_PORT}
-            valid_port "$port" || continue
-            if (( port < 1024 )); then echo 'ESCOLHA UMA PORTA DE 1024 A 65535'; continue; fi
+            valid_port "$port" || { tg_pause; continue; }
+            if (( port < 1024 )); then echo 'ESCOLHA UMA PORTA DE 1024 A 65535'; tg_pause; continue; fi
             configure "$port" ;;
-        2|02) ss -Hltnp "sport = :$UDPGW_PORT" ;;
+        2|02) echo "127.0.0.1:$UDPGW_PORT"; ss -Hltnp "sport = :$UDPGW_PORT" ;;
         3|03|4|04|5|05)
-            [[ -f $path ]] || { echo 'SERVIÇO DO TURBOGH AUSENTE'; continue; }
+            [[ -f $path ]] || { echo 'SERVIÇO DO TURBOGH AUSENTE'; tg_pause; continue; }
             case $action in
-                3|03) approved badvpn-udpgw; systemctl start "$unit"; healthy "$unit" "tcp:$UDPGW_PORT" ;;
-                4|04) systemctl stop "$unit" ;;
+                3|03) approved badvpn-udpgw; systemctl start "$unit"; healthy "$unit" "tcp:$UDPGW_PORT"; echo "BADVPN ATIVO" ;;
+                4|04) systemctl stop "$unit"; echo "BADVPN PARADO" ;;
                 5|05)
-                    read -rp 'DIGITE REMOVER ► ' answer || exit 0
-                    [[ $answer == REMOVER ]] || continue
+                    read -rp 'REMOVER BADVPN? [s/N] ► ' answer || exit 0
+                    [[ $answer == [Ss] ]] || continue
                     systemctl disable --now "$unit"
                     rm -f -- "$path" "$conf"
-                    systemctl daemon-reload ;;
+                    systemctl daemon-reload; echo "BADVPN REMOVIDO" ;;
             esac ;;
-        0|00) exit 0 ;;
     esac
+    tg_pause
 done

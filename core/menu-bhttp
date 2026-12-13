@@ -173,7 +173,8 @@ menu_bhttp() {
         msg -bar3
         read -p "$(echo -e "\033[1;33m OPÇÃO: \033[0m")" opt
 
-        case $opt in
+        [[ $opt =~ ^0?[1-5]$ ]] && tg_screen "CONFIGURAR BHTTP"
+        case ${opt#0} in
             1)
                 read -p "$(echo -e "\033[1;33m NOVA PORTA DE ESCUTA: \033[0m")" n_port
                 if [[ -n "$n_port" ]]; then
@@ -206,12 +207,14 @@ menu_bhttp() {
                 healthy bhttp tcp:$BHTTP_PORT || exit 1
                 ;;
             5)
+                read -rp 'REMOVER BHTTP? [s/N] ► ' answer || return 0
+                [[ $answer == [Ss] ]] || continue
                 systemctl stop bhttp 2>/dev/null; systemctl disable bhttp 2>/dev/null
                 rm -f /etc/systemd/system/bhttp.service "$BHTTP_CONF"
                 systemctl daemon-reload
                 msg -verm "BHTTP DESINSTALADO" && sleep 2 && break
                 ;;
-            0) break ;;
+            0|'') break ;;
         esac
     done
 }
@@ -241,7 +244,8 @@ main_menu() {
         read -p "$(echo -e "\033[1;33m SELECIONE UMA OPÇÃO: \033[0m")" m_opt
 
         case $m_opt in
-            1)
+            1|01)
+                tg_screen BTUN
                 if [[ $(uname -m) == x86_64 ]]; then
                     obter_modulo BTUN 05 || { sleep 2; continue; }
                     testar_btun || true
@@ -249,9 +253,9 @@ main_menu() {
                     msg -ama 'BTUN COM PAM DISPONÍVEL APENAS EM AMD64'
                 fi
                 read -rp 'ENTER PARA VOLTAR' _ ;;
-            2) menu_bhttp ;;
-            3) obter_modulo badvpn-udpgw 06 && bash /etc/adm-lite/menu-badvpn ;;
-            0) clear ; exit 0 ;;
+            2|02) tg_screen BHTTP; menu_bhttp ;;
+            3|03) tg_screen BADVPN; obter_modulo badvpn-udpgw 06 && bash /etc/adm-lite/menu-badvpn || tg_pause ;;
+            0|00) clear ; exit 0 ;;
             *) echo -e "\033[1;31m OPÇÃO INVÁLIDA.\033[0m" ; sleep 1 ;;
         esac
     done

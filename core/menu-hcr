@@ -233,6 +233,7 @@ show_menu() {
 
         read -p "$(echo -e "\033[1;33m SELECIONE UMA OPÇÃO: \033[0m")" opt
 
+        [[ $opt =~ ^[1-9]$ ]] && tg_screen "CONFIGURAR HCR"
         case $opt in
             1)
                 echo ""
@@ -296,7 +297,7 @@ show_menu() {
                 ;;
             7)
                 echo ""
-                read -p "$(echo -e "\033[1;31m CONFIRMA A DESINSTALAÇÃO DO HCR? (S/N): \033[0m")" confirm
+                read -p "$(echo -e "\033[1;31m CONFIRMA A DESINSTALAÇÃO DO HCR? [s/N]: \033[0m")" confirm
                 if [[ "$confirm" == "s" || "$confirm" == "S" ]]; then
                     uninstall_hcr
                     break
