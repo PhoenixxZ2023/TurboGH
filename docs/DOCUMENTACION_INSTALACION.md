@@ -1,23 +1,10 @@
 # INSTALAÇÃO DO TURBOGH
 
-> **PRÉVIA PARA REVISÃO. OS COMANDOS ABAIXO DEPENDEM DO NOVO INSTALADOR, AINDA FORA DA BRANCH** `main`**. AGUARDE A INTEGRAÇÃO ANTES DE EXECUTAR.**
+**USE UMA VPS NOVA DE TESTE.** Siga um dos [comandos com Wget ou curl](../README.md#instalação-com-wget-ou-curl--ubuntu-2204) como root. O instalador precisa do projeto completo.
 
+**A instalação começa sem confirmação.** Na pasta do projeto, `bash install.sh --check` apenas confere os arquivos e `bash install.sh` instala o menu. Os atalhos `setup` e `setup.sh` seguem o mesmo comportamento.
 
-**USE O [REPOSITÓRIO DE PHOENIXXZ2023](https://github.com/PhoenixxZ2023/TurboGH). ANTES DE CONTINUAR, CRIE UM SNAPSHOT DA VPS E CONFIRME O ACESSO PELO CONSOLE DO PROVEDOR.**
-
-## INSTALAÇÃO PELO LINK DIRETO
-
-```bash
-wget -O install.sh https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.sh && bash install.sh
-```
-
-**A OPÇÃO COM CURL ESTÁ NO [README](../README.md).**
-
-1. **DIGITE** `INSTALAR` **PARA CONFIRMAR OU PRESSIONE ENTER PARA CANCELAR. O INSTALADOR CONFERE O ACESSO ROOT E PROCURA OS ARQUIVOS DO PROJETO NA PASTA LOCAL.**
-2. **SE FALTAR A ESTRUTURA LOCAL, ELE BAIXA A BRANCH** `main` **DO GITHUB E EXTRAI O PACOTE EM UMA PASTA TEMPORÁRIA SOB** `/var/tmp`**.**
-3. **O SCRIPT** `setup` **PREPARA O SISTEMA E CHAMA** `pack_new`**. A INSTALAÇÃO PODE ALTERAR PACOTES, DNS, SERVIÇOS, ARQUIVOS DE INICIALIZAÇÃO E PORTAS.**
-4. **O INSTALADOR COPIA O NÚCLEO PARA** `/etc/adm-lite` **E OS MÓDULOS PARA** `/etc/ADMcgh/bin`**.**
-5. **CONFIRA O NOME DO SERVIDOR E DO REVENDEDOR. LEIA AS OPÇÕES SOBRE A SENHA ROOT E A REINICIALIZAÇÃO ANTES DE CONFIRMAR.**
+O instalador recusa destinos ocupados e mantém os serviços opcionais desativados. As confirmações de atualização, restauração e remoção permanecem ativas.
 
 ## VERIFICAÇÃO
 

@@ -38,9 +38,23 @@ class Release(unittest.TestCase):
         self.assertEqual(r.returncode == 0, ok, r.stderr)
         return r.stdout
 
-    def test_cancel(self):
-        r = subprocess.run(['bash','install.sh'],cwd=ROOT,input=b'\n',capture_output=True)
-        self.assertIn(b'CANCELADA', r.stderr+r.stdout)
+    def test_installer_without_input(self):
+        # Execute o script com um substituto isolado, inclusive nos testes como root.
+        for folder in ('tools', 'core'):
+            (self.root/folder).mkdir()
+        (self.root/'core/menu').write_text('menu')
+        (self.root/'tools/deploy.py').write_text('import sys\nprint(sys.argv[1])\n')
+        for script in ('install.sh', 'setup', 'setup.sh'):
+            (self.root/script).write_bytes((ROOT/script).read_bytes())
+            for args, status, expected in [
+                    ([], 0, 'install'), (['--check'], 0, 'check'),
+                    (['--invalid'], 2, ''), (['--check','extra'], 2, '')]:
+                with self.subTest(script=script, args=args):
+                    r = subprocess.run(['bash',script,*args],cwd=self.root,
+                                       stdin=subprocess.DEVNULL,capture_output=True,
+                                       text=True,timeout=5)
+                    self.assertEqual(r.returncode,status,r.stderr)
+                    self.assertEqual(r.stdout.strip(),expected)
 
     def test_install(self):
         originals = ['etc/crontab','etc/resolv.conf','etc/pam.d/common-password',
