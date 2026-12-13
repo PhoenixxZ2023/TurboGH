@@ -122,12 +122,7 @@ EOF
 }
 
 install_bhttp() {
-    clear
-    msg -bar3
-    echo -e "\033[1;36m      INSTALAÇÃO DE BHTTP\033[0m"
-    msg -bar3
-
-    echo ""
+    tg_screen 'INSTALAR BHTTP' 'PORTA DE ESCUTA|80' 'SSH LOCAL|22'
     read -p "$(echo -e "\033[1;33m PORTA DE ESCUTA (--port) [PADRÃO 80]: \033[0m")" in_port
     BHTTP_PORT=${in_port:-80}
 
@@ -157,20 +152,11 @@ menu_bhttp() {
             break
         fi
 
-        local est_bhttp="\033[0;31mPARADO\033[0m"
-        systemctl is-active --quiet bhttp && est_bhttp="\033[0;32mATIVO\033[0m"
-
-        clear
-        msg -bar3
-        echo -e "\033[1;35m      [ CONFIGURAÇÃO BHTTP ] - ESTADO: $est_bhttp\033[0m"
-        msg -bar3
-        echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ${flech} ${cor[3]}ALTERAR PORTA ESCUTA \033[1;32m[${BHTTP_PORT}]\033[0m"
-        echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m ${flech} ${cor[3]}ALTERAR PORTA SSH DEST \033[1;32m[${BHTTP_SSH}]\033[0m"
-        echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;33m ${flech} ${cor[3]}REINICIAR SERVIÇO\033[0m"
-        echo -e "\033[1;35m [\033[1;36m4\033[1;35m]\033[1;33m ${flech} ${cor[3]}INICIAR/PARAR\033[0m"
-        echo -e "\033[1;35m [\033[1;36m5\033[1;35m]\033[1;31m ${flech} ${cor[3]}DESINSTALAR BHTTP\033[0m"
-        echo -e "\033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ${flech} $(msg -bra "\033[1;41m[ VOLTAR ]\e[0m")"
-        msg -bar3
+        local est_bhttp=PARADO
+        systemctl is-active --quiet bhttp && est_bhttp=ATIVO
+        tg_screen 'BHTTP' "SERVIÇO|$est_bhttp" -- \
+            "01 PORTA DE ESCUTA|$BHTTP_PORT" "02 DESTINO SSH|$BHTTP_SSH" \
+            '03 REINICIAR SERVIÇO' '04 INICIAR OU PARAR' '05 DESINSTALAR BHTTP' '00 VOLTAR'
         read -p "$(echo -e "\033[1;33m OPÇÃO: \033[0m")" opt
 
         [[ $opt =~ ^0?[1-5]$ ]] && tg_screen "CONFIGURAR BHTTP"
@@ -226,21 +212,10 @@ main_menu() {
     require_root
     mkdir -p "$CONF_DIR"
     while true; do
-        # Evaluar Estados
-
-        local st_bhttp="\033[0;31m[OFF]\033[0m"
-        [[ -f "/usr/local/lib/turbogh/BHTTP" ]] && systemctl is-active --quiet bhttp && st_bhttp="\033[0;32m[ON]\033[0m"
-
-        clear
-        msg -bar3
-        echo -e "\033[1;36m      GERENCIADOR DE PROTOCOLOS TURBOGH\033[0m"
-        msg -bar3
-        echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ${flech} ${cor[3]}BTUN • INSTALAR BINÁRIO E TESTAR\033[0m"
-        echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m ${flech} ${cor[3]}GERENCIAR BHTTP      $st_bhttp\033[0m"
-        echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;33m ${flech} ${cor[3]}BADVPN LOCAL\033[0m"
-        echo -e "\033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ${flech} $(msg -bra "\033[1;41m[ SAIR ]\e[0m")"
-        msg -bar3
-
+        local st_bhttp=INATIVO
+        systemctl is-active --quiet bhttp && st_bhttp=ATIVO
+        tg_screen 'BHTTP E BTUN' '01 BTUN • INSTALAR BINÁRIO E TESTAR' \
+            "02 GERENCIAR BHTTP|$st_bhttp" '03 BADVPN LOCAL' '00 VOLTAR'
         read -p "$(echo -e "\033[1;33m SELECIONE UMA OPÇÃO: \033[0m")" m_opt
 
         case $m_opt in
@@ -255,7 +230,7 @@ main_menu() {
                 read -rp 'ENTER PARA VOLTAR' _ ;;
             2|02) tg_screen BHTTP; menu_bhttp ;;
             3|03) tg_screen BADVPN; obter_modulo badvpn-udpgw 06 && bash /etc/adm-lite/menu-badvpn || tg_pause ;;
-            0|00) clear ; exit 0 ;;
+            0|00) exit 0 ;;
             *) echo -e "\033[1;31m OPÇÃO INVÁLIDA.\033[0m" ; sleep 1 ;;
         esac
     done

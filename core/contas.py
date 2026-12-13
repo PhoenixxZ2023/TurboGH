@@ -81,16 +81,17 @@ def show_accounts(online=False, expired_only=False):
         if not online:
             days = (expires-date.today()).days
             status = 'VENCIDA' if days <= 0 else f'{days} DIA(S) RESTANTE(S)'
-            print(f'{f.name:<32} {expires:%d/%m/%Y}  {status}')
+            print(f'{f.name}|{expires:%d/%m/%Y} • {status}')
     if not online:
-        print('TOTAL DE CONTAS •', len(managed))
+        print('--')
+        print(f'#TOTAL DE CONTAS|{len(managed)}')
         return
     rows = subprocess.check_output(['ps','-eww','-o','euid=,comm=,args='], text=True, errors='replace')
     counts = sessions(rows.splitlines(), managed)
-    print('\033[1;36mUSUÁRIOS ONLINE • OPENSSH\033[0m')
     for name, total in sorted(counts.items()):
-        print(f'{name:<32} {total} SESSÃO(ÕES)')
-    print(f'{len(counts)} USUÁRIO(S) • {sum(counts.values())} SESSÃO(ÕES) DETECTADA(S)')
+        print(f'{name}|{total} SESSÃO(ÕES)')
+    print('--')
+    print(f'#USUÁRIOS {len(counts)}|SESSÕES {sum(counts.values())}')
 
 
 def dashboard():
@@ -141,17 +142,16 @@ def dashboard():
     time.sleep(.1)
     ticks, rest = cpu()
     usage = round(100*(1-(rest-idle)/max(1,ticks-total))) if ticks > total else 0
-    def bar(percent):
+    def meter(percent):
         count = min(8,max(0,round(percent*.08)))
-        color = 31 if percent >= 90 else 33 if percent >= 75 else 32
-        return f'\033[1;{color}m'+('█'*count)+('░'*(8-count))+f' {percent:3}%\033[0m'
-    print(f'\033[1;37m {distro}  •  {platform.machine().upper()}  •  {os.cpu_count()} CPU')
-    print(f' IP LOCAL  {ip}   {uptime//1440}D {uptime//60%24:02}H {uptime%60:02}M')
-    print(f' CPU {bar(usage)}  \033[1;37mRAM {bar(ram)}')
-    print(f'\033[1;37m DISCO {disk.used//2**30}/{disk.total//2**30} GB   RAM {mem["MemTotal"]//1024} MB')
+        return '█'*count+'░'*(8-count)+f' {percent:3}%'
+    print(f'>{distro} • {platform.machine().upper()}|{os.cpu_count()} CPU')
+    print(f'>IP {ip}|{uptime//1440}D {uptime//60%24:02}H {uptime%60:02}M')
+    print(f'>CPU {meter(usage)}|RAM {meter(ram)}')
+    print(f'>DISCO {disk.used//2**30}/{disk.total//2**30} GB|RAM {mem["MemTotal"]//1024} MB')
     compact = ', '.join(map(str, sorted(ports)[:6])) or '—'
-    print(' TCP  '+compact+(f'  +{len(ports)-6}' if len(ports)>6 else ''))
-    print(f'\033[1;32m ONLINE {online}  \033[1;37mCONTAS {len(managed)}  \033[1;33mVENCIDAS {expired}\033[0m')
+    print('>TCP|'+compact+(f'  +{len(ports)-6}' if len(ports)>6 else ''))
+    print(f'#ONLINE {online}   CONTAS {len(managed)}|VENCIDAS {expired}')
 
 
 def manage(op, name='', days=''):

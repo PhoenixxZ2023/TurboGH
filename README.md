@@ -4,6 +4,10 @@
 
 > **VERSÃO DE TESTE PARA VPS NOVA E ISOLADA. RECUPERAÇÃO PARCIAL DO PAINEL ORIGINAL. NÃO ATUALIZE UMA VPS EM PRODUÇÃO COM ELA.**
 
+![Exemplo do painel principal com dados ilustrativos](docs/painel.svg)
+
+**[VER O MENU DE PROTOCOLOS](docs/protocolos.svg)**
+
 ## INSTALAÇÃO COM WGET OU CURL • UBUNTU 22.04
 
 **EM UMA VPS NOVA DE TESTE, ENTRE COMO ROOT E ESCOLHA UM COMANDO. USE UMA PASTA DE CONFIANÇA SEM OUTRO `install.sh`, POIS O DOWNLOAD SUBSTITUI ESSE ARQUIVO.**
@@ -26,7 +30,7 @@ curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.
 
 **PARA BAIXAR O BADVPN, USE A OPÇÃO 06 DO MENU E DEPOIS 06 NO SUBMENU. CONFIRME COM ENTER OU S. A OPÇÃO 07 DO SUBMENU CONFERE A INTEGRIDADE. CONSULTE AS [VERSÕES PUBLICADAS](https://github.com/PhoenixxZ2023/TurboGH/releases).**
 
-**TELAS E CONFIRMAÇÕES** • Cada ação abre uma tela na mesma sessão SSH. Em **[S/n]**, Enter aceita. Em **[s/N]**, Enter cancela. Para excluir ou restaurar, escolha **S**.
+**TELAS E CONFIRMAÇÕES** • O painel e os submenus usam molduras que se ajustam à largura do terminal. A lista de protocolos usa duas colunas quando há espaço. Cada ação abre uma tela na mesma sessão SSH. Em **[S/n]**, Enter aceita. Em **[s/N]**, Enter cancela. Para excluir ou restaurar, escolha **S**.
 
 **SENHA SSH VISÍVEL** • Na criação e na troca, digite uma vez e pressione Enter. Evite compartilhar ou gravar a tela. O cadastro do painel não salva a senha.
 

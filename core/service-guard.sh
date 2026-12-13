@@ -2,9 +2,7 @@
 # Carregado somente pelos gerenciadores locais do TurboGH.
 umask 077
 tg_screen() {
-    if [[ -t 1 ]]; then printf '\033[2J\033[H'; fi
-    printf '\033[1;36m%s\033[0m\n' '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━' \
-        " ◆  TURBOGH  $1" '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'
+    python3 -I "$(dirname -- "${BASH_SOURCE[0]}")/artefatos.py" painel "$@"
 }
 tg_pause() {
     if [[ -t 0 ]]; then read -rp $'\n\033[1;33m ENTER PARA VOLTAR  \033[0m' _ || return 0; fi
@@ -138,7 +136,7 @@ finish_change() {
 
 restart_local() {
     local unit binary choice port
-    printf '\033[1;36m%s\033[0m\n' '01  HCR' '02  BHTTP' '03  BADVPN' '00  VOLTAR'
+    tg_screen 'REINICIAR SERVIÇO' '01  HCR' '02  BHTTP' '03  BADVPN' '00  VOLTAR'
     read -rp 'OPÇÃO ► ' choice || return
     case $choice in
         1|01)

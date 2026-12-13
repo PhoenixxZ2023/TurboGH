@@ -298,22 +298,17 @@ def manage_module(kind):
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         while True:
             owned(name,path)
-            if sys.stdout.isatty():
-                print('\033[2J\033[H',end='')
-            print('\033[1;36m◆ TURBOGH • '+KINDS[kind]+'\033[0m')
-            print('\033[1m01 INSTALAR OU CONFIGURAR   02 ESTADO\n03 INICIAR   04 PARAR   05 REMOVER\n06 LOGS      00 VOLTAR\033[0m')
+            actions = {'1':'INSTALAR OU CONFIGURAR','2':'ESTADO','3':'INICIAR',
+                       '4':'PARAR','5':'REMOVER','6':'LOGS'}
             if kind=='slowdns':
-                print('07 CHAVE PÚBLICA')
+                actions['7']='CHAVE PÚBLICA'
+            panel(KINDS[kind], *(f'0{k} {v}' for k,v in actions.items()), '00 VOLTAR')
             selected=input('OPÇÃO ► ').lstrip('0')
             if not selected:
                 return
-            actions = {'1':'INSTALAR OU CONFIGURAR','2':'ESTADO','3':'INICIAR',
-                       '4':'PARAR','5':'REMOVER','6':'LOGS','7':'CHAVE PÚBLICA'}
             if selected not in actions:
                 continue
-            if sys.stdout.isatty():
-                print('\033[2J\033[H',end='')
-            print('\033[1;36m◆ '+KINDS[kind]+' • '+actions[selected]+'\033[0m',flush=True)
+            panel(KINDS[kind], actions[selected])
             if selected=='1':
                 configure(kind,name,path)
             elif selected=='7' and kind=='slowdns' and (CONFIG/'server.pub').is_file():

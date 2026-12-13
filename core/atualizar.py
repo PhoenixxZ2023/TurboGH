@@ -299,7 +299,7 @@ def main(choice, panel=None):
             if current == json.loads(panel[maintain.RECEIPT]):
                 print('PAINEL JÁ ATUALIZADO')
                 return
-            require(current.get('etc/adm-lite/menu') in (REDUCED_MENU, '58677e64e694a27240b4cbad98e4812e54ef84da6ebdda71caaf681bafcedc1e', '86ed939d350a2b5ae802f98f1fd228e612b8deb1bfb03043090e904dba1073c2'),
+            require(current.get('etc/adm-lite/menu') in (REDUCED_MENU, 'd0552624db1b127140d8e898efdbadfb441865c4a0c3a6fd61c74e64ed756f5a', '58677e64e694a27240b4cbad98e4812e54ef84da6ebdda71caaf681bafcedc1e', '86ed939d350a2b5ae802f98f1fd228e612b8deb1bfb03043090e904dba1073c2'),
                     'VERSÃO DO MENU NÃO RECONHECIDA')
             require(set(current)==APP, 'INSTALAÇÃO INCOMPATÍVEL')
             apply(panel, None)
