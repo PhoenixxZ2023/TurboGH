@@ -26,7 +26,11 @@ curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.
 
 **PARA BAIXAR O BADVPN, USE A OPÇÃO 06 DO MENU E DEPOIS 06 NO SUBMENU. CONFIRME COM ENTER OU S. A OPÇÃO 07 DO SUBMENU CONFERE A INTEGRIDADE. CONSULTE AS [VERSÕES PUBLICADAS](https://github.com/PhoenixxZ2023/TurboGH/releases).**
 
-## ATUALIZAR O MENU REDUZIDO SEM REINSTALAR
+**TELAS E CONFIRMAÇÕES** • Cada ação abre uma tela na mesma sessão SSH. Em **[S/n]**, Enter aceita. Em **[s/N]**, Enter cancela. Para excluir ou restaurar, escolha **S**.
+
+**SENHA SSH VISÍVEL** • Na criação e na troca, digite uma vez e pressione Enter. Evite compartilhar ou gravar a tela. O cadastro do painel não salva a senha.
+
+## ATUALIZAR O PAINEL SEM REINSTALAR
 
 **SAIA DO MENU. EM UMA PASTA VAZIA E DE CONFIANÇA, EXECUTE COMO ROOT.**
 

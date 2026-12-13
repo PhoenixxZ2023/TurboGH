@@ -184,17 +184,40 @@ if [[ $relative == "$CORRUPT" ]]; then echo bad >> "$target"; fi
         with patch.object(deploy,'ROOT',self.root), self.assertRaises(ValueError):
             deploy.payload()
 
+    def test_senha_visivel(self):
+        with patch.object(contas.sys,'stdin') as terminal, patch.object(contas.sys,'stdout') as out, \
+                patch.object(contas.subprocess,'run') as command:
+            terminal.readline.return_value='teste $123!\n'
+            contas.change_password('ana')
+            terminal.readline.assert_called_once_with()
+            command.assert_called_once_with(['/usr/sbin/chpasswd'],input=b'ana:teste $123!\n',check=True)
+            self.assertNotIn('teste $123!',str(out.write.call_args_list))
+            command.reset_mock()
+            for value in ('','\n','  \n','texto\x00\n','sem-enter'):
+                terminal.readline.return_value=value
+                self.assertRaises(ValueError,contas.change_password,'ana')
+            command.assert_not_called()
+
+    def test_cancelar_senha_desfaz_criacao(self):
+        self.install()
+        user = SimpleNamespace(pw_uid=1042,pw_name='ana')
+        with patch.object(contas,'BASE',self.base/'userDIR'), patch.object(contas.pwd,'getpwnam',return_value=user), \
+                patch.object(contas,'run') as run, patch.object(contas,'change_password',side_effect=ValueError):
+            self.assertRaises(ValueError,contas.manage,'1','ana','15')
+            run.assert_called_with('userdel','ana')
+            self.assertFalse((contas.BASE/'ana').exists())
+
     def test_accounts(self):
         self.install()
         user = SimpleNamespace(pw_uid=1042,pw_name='ana',pw_shell='/bin/false',pw_gecos='TurboGH')
-        with patch.object(contas,'BASE',self.base/'userDIR'), patch.object(contas.pwd,'getpwnam',return_value=user), patch.object(contas,'run') as run:
+        with patch.object(contas,'BASE',self.base/'userDIR'), patch.object(contas.pwd,'getpwnam',return_value=user), patch.object(contas,'run') as run, patch.object(contas,'change_password') as change:
             contas.manage('1','ana','15')
             other = contas.BASE/'bia'
             other.write_text('dados')
             record = contas.BASE/'ana'
             before = record.read_text()
             contas.manage('3','ana')
-            self.assertEqual(run.call_args,call('passwd','ana'))
+            self.assertEqual(change.call_args_list,[call('ana'),call('ana')])
             self.assertEqual(record.read_text(), before)
             self.assertNotIn('senha', before)
             self.assertEqual(other.read_text(),'dados')

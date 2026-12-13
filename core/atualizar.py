@@ -314,7 +314,7 @@ def main(choice, panel=None):
         elif choice=='8':
             last=STATE/'last'
             require(last.is_dir(),'NENHUM BACKUP DISPONÍVEL')
-            if input('DIGITE RESTAURAR PARA DESFAZER A ÚLTIMA TROCA ► ')=='RESTAURAR':
+            if input('RESTAURAR A ÚLTIMA ALTERAÇÃO? [s/N] ► ').strip().upper() in ('S','SIM'):
                 restore(last,True)
                 print('RESTAURAÇÃO CONCLUÍDA')
         else:

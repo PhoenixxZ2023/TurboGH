@@ -5,7 +5,9 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 cd /etc/adm-lite || exit 1
 (( EUID == 0 )) || { echo 'REQUER ROOT'; exit 1; }
 bar() { printf '\033[1;36m%s\033[0m\n' '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'; }
+declare -A titles=()
 page() {
+    titles=()
     if [[ -t 1 ]]; then printf '\033[2J\033[H'; fi
     bar
     printf '\033[1;36m ◆  TURBOGH  \033[1;37m%s\033[0m\n' "$1"
@@ -14,12 +16,18 @@ page() {
 items() {
     local line
     for line; do
+        titles[${line%% *}]=${line#* }
         printf '\033[1;35m [\033[1;32m%s\033[1;35m] \033[1;33m› \033[1;37m%s\033[0m\n' "${line%% *}" "${line#* }"
     done
 }
 pick() {
     bar
-    read -rp $'\033[1;36m OPÇÃO ► \033[0m' selection
+    read -rp $'\033[1;36m OPÇÃO ► \033[0m' selection || return 1
+    if [[ $selection =~ ^[0-9]{1,2}$ && $selection != 0 && $selection != 00 ]]; then
+        local key
+        printf -v key '%02d' "$((10#$selection))"
+        page "${titles[$key]:-OPÇÃO}"
+    fi
 }
 pause() { if [[ -t 0 ]]; then read -rp $'\n\033[1;33m ENTER PARA VOLTAR  \033[0m' _; fi; }
 accounts() {
@@ -37,7 +45,7 @@ accounts() {
             4|04) python3 -I contas.py list ;;
             5|05) python3 -I contas.py online ;;
             9|09) bash /etc/ADMcgh/bin/m_backup.sh ;;
-            11) python3 -I artefatos.py modulo telegram ;;
+            11) python3 -I artefatos.py modulo telegram || pause; continue ;;
             13) python3 -I contas.py expired ;;
             1|01|2|02|3|03|6|06|7|07|8|08|10|12)
                 read -rp 'USUÁRIO ► ' name || return
@@ -46,8 +54,8 @@ accounts() {
                         read -rp 'VALIDADE EM DIAS ► ' days || return
                         python3 -I contas.py "$op" "$name" "$days" ;;
                     2)
-                        read -rp 'REPITA O NOME PARA REMOVER ► ' confirm || return
-                        [[ $name == "$confirm" ]] && python3 -I contas.py 2 "$name" ;;
+                        read -rp 'REMOVER ESTE USUÁRIO? [s/N] ► ' confirm || return
+                        [[ $confirm == [Ss] ]] && python3 -I contas.py 2 "$name" ;;
                     *) python3 -I contas.py "$op" "$name" ;;
                 esac ;;
             *) continue ;;
@@ -69,7 +77,7 @@ resources() {
             3|03) ps -eo pid,comm,%cpu,%mem --sort=-%mem | sed -n '1,16p' ;;
             4|04) df -h -x tmpfs -x devtmpfs ;;
             5|05) ip -s link ;;
-            6|06) read -rp 'REMOVER PACOTES OBSOLETOS DO CACHE APT? [S/N] ► ' selection || return
+            6|06) read -rp 'REMOVER PACOTES OBSOLETOS DO CACHE APT? [s/N] ► ' selection || return
                   [[ $selection == [Ss] ]] && apt-get autoclean ;;
             *) continue ;;
         esac
@@ -125,26 +133,29 @@ package_menu() {
     items '01 ESTADO DO SERVIÇO' '02 INSTALAR PACOTE DO SISTEMA' '03 VER LOGS' '00 VOLTAR'
     pick || return
     case $selection in
+        0|00) return 0 ;;
         1|01) systemctl --no-pager status "$service" ;;
         2|02)
             echo 'O PACOTE PODE INICIAR UM SERVIÇO E ABRIR PORTAS.'
             echo 'CONFIRA A CONFIGURAÇÃO DO SERVIÇO APÓS INSTALAR.'
             if [[ $pkg == dropbear ]] && ss -Hltn 'sport = :22' | grep -q .; then
                 echo 'PORTA 22 OCUPADA. ACESSO SSH PRESERVADO.'
+                pause
                 return
             fi
-            read -rp "INSTALAR $pkg VIA APT? [S/N] ► " selection || return
-            [[ $selection == [Ss] ]] && apt-get update && apt-get install --no-upgrade "$pkg" ;;
+            read -rp "INSTALAR $pkg VIA APT? [S/n] ► " selection || return
+            [[ -z $selection || $selection == [Ss] ]] && apt-get update && apt-get install -y --no-remove --no-upgrade "$pkg" ;;
         3|03) journalctl -u "$service" -n 30 --no-pager ;;
     esac
+    pause
 }
 badvpn() {
     if [[ ! -e /usr/local/lib/turbogh/badvpn-udpgw ]]; then
         echo 'BADVPN AUSENTE • BAIXANDO A VERSÃO DA SUA ARQUITETURA'
-        bash ./update.sh 06 || return
+        bash ./update.sh 06 || { pause; return; }
         [[ -f /usr/local/lib/turbogh/badvpn-udpgw ]] || return
     fi
-    bash ./menu-badvpn
+    bash ./menu-badvpn || pause
 }
 protocols() {
     local selection binary domain
@@ -161,48 +172,48 @@ protocols() {
             0|00) return ;;
             1|01) if sshd -t; then echo 'SINTAXE SSH VÁLIDA'; fi
                   systemctl --no-pager status ssh || systemctl --no-pager status sshd ;;
-            2|02) package_menu dropbear dropbear ;;
-            3|03) package_menu openvpn openvpn ;;
-            4|04) package_menu stunnel4 stunnel4 ;;
-            6|06) package_menu squid squid ;;
-            7|07) python3 -I artefatos.py modulo python ;;
-            8|08) package_menu v2ray v2ray ;;
+            2|02) package_menu dropbear dropbear; continue ;;
+            3|03) package_menu openvpn openvpn; continue ;;
+            4|04) package_menu stunnel4 stunnel4; continue ;;
+            6|06) package_menu squid squid; continue ;;
+            7|07) python3 -I artefatos.py modulo python || pause; continue ;;
+            8|08) package_menu v2ray v2ray; continue ;;
             12) read -rp 'DOMÍNIO PARA CONSULTA TCP ► ' domain || return
                 if [[ $domain =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}$ ]]; then
                     if command -v dig >/dev/null; then dig +tcp +timeout=4 +tries=1 "$domain" A
                     else
-                        read -rp 'INSTALAR DNSUTILS PELO APT? [S/N] ► ' selection || return
-                        [[ $selection == [Ss] ]] && apt-get update && apt-get install --no-upgrade dnsutils
+                        read -rp 'INSTALAR DNSUTILS PELO APT? [S/n] ► ' selection || return
+                        [[ -z $selection || $selection == [Ss] ]] && apt-get update && apt-get install -y --no-remove --no-upgrade dnsutils
                     fi
                 else echo 'DOMÍNIO INVÁLIDO'; fi ;;
             14) if [[ ! -f /usr/local/lib/turbogh/dnstt-server ]]; then
                     bash ./update.sh 10 || { pause; continue; }
                 fi
-                python3 -I artefatos.py modulo slowdns ;;
-            16) package_menu sslh sslh ;;
-            17) python3 -I artefatos.py modulo websocket ;;
-            18) package_menu dante-server danted ;;
+                python3 -I artefatos.py modulo slowdns || pause; continue ;;
+            16) package_menu sslh sslh; continue ;;
+            17) python3 -I artefatos.py modulo websocket || pause; continue ;;
+            18) package_menu dante-server danted; continue ;;
             19) ss -lntup ;;
-            22) badvpn ;;
+            22) badvpn; continue ;;
             23) sysctl net.ipv4.tcp_congestion_control net.ipv4.tcp_available_congestion_control net.core.default_qdisc ;;
-            24) package_menu fail2ban fail2ban ;;
+            24) package_menu fail2ban fail2ban; continue ;;
             26) if command -v speedtest-cli >/dev/null; then
-                    read -rp 'TESTAR DOWNLOAD E UPLOAD COM SERVIDOR EXTERNO? [S/N] ► ' selection || return
+                    read -rp 'TESTAR DOWNLOAD E UPLOAD COM SERVIDOR EXTERNO? [s/N] ► ' selection || return
                     [[ $selection == [Ss] ]] && speedtest-cli --secure --simple
                 else
-                    read -rp 'INSTALAR SPEEDTEST-CLI PELO APT? [S/N] ► ' selection || return
-                    [[ $selection == [Ss] ]] && apt-get update && apt-get install --no-upgrade speedtest-cli
+                    read -rp 'INSTALAR SPEEDTEST-CLI PELO APT? [S/n] ► ' selection || return
+                    [[ -z $selection || $selection == [Ss] ]] && apt-get update && apt-get install -y --no-remove --no-upgrade speedtest-cli
                 fi ;;
             27) uname -srmo; uptime; free -h; df -h /; ss -Hlntu ;;
             29) if command -v resolvectl >/dev/null; then resolvectl --no-pager status; else cat /etc/resolv.conf; fi ;;
-            30) package_menu nginx nginx ;;
+            30) package_menu nginx nginx; continue ;;
             31) bash ./service-guard.sh restart ;;
             33) if command -v ufw >/dev/null; then ufw status verbose
                 elif command -v nft >/dev/null; then nft list ruleset
                 else iptables-save; fi ;;
             35) openssl x509 -in /etc/ADMcgh/hcr/hcr.crt -noout -subject -dates -fingerprint -sha256 ;;
-            36) bash ./menu-bhttp ;;
-            37) bash ./menu-hcr ;;
+            36) bash ./menu-bhttp || pause; continue ;;
+            37) bash ./menu-hcr || pause; continue ;;
             38) for binary in HCR BHTTP BTUN badvpn-udpgw dnstt-server; do
                     if [[ -f /usr/local/lib/turbogh/$binary ]]; then python3 -I artefatos.py "$binary"
                     else echo "$binary • AUSENTE"; fi
@@ -235,7 +246,7 @@ while true; do
             pause
             exec bash ./menu ;;
         7|07) badvpn ;;
-        8|08) bash ./menu-bhttp ;;
-        9|09) bash ./menu-hcr ;;
+        8|08) bash ./menu-bhttp || pause ;;
+        9|09) bash ./menu-hcr || pause ;;
     esac
 done

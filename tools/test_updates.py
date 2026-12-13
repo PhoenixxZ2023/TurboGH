@@ -85,6 +85,14 @@ class Updates(unittest.TestCase):
             up.main('2')
         apply.assert_not_called()
 
+    def test_restauracao_exige_sim(self):
+        (self.state/'last').mkdir()
+        for answer in ('','n','N','S','s','sim'):
+            with patch.object(up,'require_root'), patch('builtins.input',return_value=answer), \
+                    patch.object(up,'restore') as restore:
+                up.main('8')
+                self.assertEqual(restore.called,answer.lower() in ('s','sim'))
+
     def test_panel_upgrade(self):
         files = deploy.payload()
         original = files['etc/adm-lite/contas.py']

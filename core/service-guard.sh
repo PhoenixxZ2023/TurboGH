@@ -1,6 +1,14 @@
 #!/bin/bash
 # Carregado somente pelos gerenciadores locais do TurboGH.
 umask 077
+tg_screen() {
+    if [[ -t 1 ]]; then printf '\033[2J\033[H'; fi
+    printf '\033[1;36m%s\033[0m\n' '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━' \
+        " ◆  TURBOGH  $1" '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'
+}
+tg_pause() {
+    if [[ -t 0 ]]; then read -rp $'\n\033[1;33m ENTER PARA VOLTAR  \033[0m' _ || return 0; fi
+}
 fail() { printf '\033[1;31m%s\033[0m\n' "$*" >&2; return 1; }
 
 valid_port() {
@@ -149,7 +157,7 @@ restart_local() {
     esac
     [[ -f /etc/systemd/system/$unit.service ]] || return 1
     owned_unit "$unit" && approved "$binary" || return 1
-    read -rp "REINICIAR $unit? [S/N] ► " choice || return
+    read -rp "REINICIAR $unit? [s/N] ► " choice || return
     [[ $choice == [Ss] ]] || return 0
     systemctl restart "$unit" && healthy "$unit" "tcp:$port" && echo 'SERVIÇO ATIVO'
 }
