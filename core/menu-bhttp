@@ -44,7 +44,7 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/service-guard.sh" || exit 1
 testar_btun() {
     local binary=/usr/local/lib/turbogh/BTUN
     msg -verd 'BTUN INSTALADO • BINÁRIO VERIFICADO'
-    msg -ama 'O SERVIÇO PERMANENTE AINDA NÃO ESTÁ DISPONÍVEL NESTA VERSÃO.'
+    msg -ama 'TESTE TEMPORÁRIO • NÃO ALTERA O SERVIÇO PERMANENTE.'
     [[ -c /dev/net/tun ]] || { fail 'DISPOSITIVO TUN AUSENTE • CONSULTE O PROVEDOR DA VPS'; return 1; }
     [[ -f /etc/pam.d/login ]] || { fail 'CONFIGURAÇÃO PAM LOGIN AUSENTE'; return 1; }
     msg -verd 'TUN E CONFIGURAÇÃO PAM PRESENTES'
@@ -206,35 +206,16 @@ menu_bhttp() {
 }
 
 # ==========================================
-# Menú Principal (Hub de Entrada)
-# ==========================================
+# O comando bhttp e o painel abrem o mesmo gerenciador.
 main_menu() {
     require_root
     mkdir -p "$CONF_DIR"
-    while true; do
-        local st_bhttp=INATIVO
-        systemctl is-active --quiet bhttp && st_bhttp=ATIVO
-        tg_screen 'BHTTP E BTUN' '01 BTUN • INSTALAR BINÁRIO E TESTAR' \
-            "02 GERENCIAR BHTTP|$st_bhttp" '03 BADVPN LOCAL' '00 VOLTAR'
-        read -p "$(echo -e "\033[1;33m SELECIONE UMA OPÇÃO: \033[0m")" m_opt
-
-        case $m_opt in
-            1|01)
-                tg_screen BTUN
-                if [[ $(uname -m) == x86_64 ]]; then
-                    obter_modulo BTUN 05 || { sleep 2; continue; }
-                    testar_btun || true
-                else
-                    msg -ama 'BTUN COM PAM DISPONÍVEL APENAS EM AMD64'
-                fi
-                read -rp 'ENTER PARA VOLTAR' _ ;;
-            2|02) tg_screen BHTTP; menu_bhttp ;;
-            3|03) tg_screen BADVPN; obter_modulo badvpn-udpgw 06 && bash /etc/adm-lite/menu-badvpn || tg_pause ;;
-            0|00) exit 0 ;;
-            *) echo -e "\033[1;31m OPÇÃO INVÁLIDA.\033[0m" ; sleep 1 ;;
-        esac
-    done
+    if [[ ${1:-} == teste-btun ]]; then
+        obter_modulo BTUN 05
+        testar_btun
+        tg_pause
+        return
+    fi
+    menu_bhttp
 }
-
-# Iniciar
-main_menu
+main_menu "$@"

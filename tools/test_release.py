@@ -40,11 +40,41 @@ class Release(unittest.TestCase):
             unit = env['render'](kind,'127.0.0.1',5300,22,'ns.example.org')
             self.assertIn('\nExecStart=',unit)
             self.assertNotIn('\\n',unit)
-            self.assertIn('DynamicUser=yes',unit)
+            self.assertIn('User=turbogh-btun' if kind=='btun' else 'DynamicUser=yes',unit)
         for invalid in ['-1','65536','22;id','']:
             self.assertRaises(ValueError,mod.port,invalid)
         self.assertRaises(ValueError,mod.zone,'ns.example\nExecStart=bad')
         self.assertRaises(ValueError,mod.render,'python','127.0.0.1',22,22)
+
+    def test_local_protocols(self):
+        for kind in ('xhttp','btun'):
+            self.assertRaises(ValueError,mod.render,kind,'0.0.0.0',8443,22)
+            self.assertRaises(ValueError,mod.render,kind,'127.0.0.1','22;id',22)
+        unit=mod.render('xhttp','127.0.0.1',8443,22)
+        self.assertIn('-listen= -xhttp-listen 127.0.0.1:8443',unit)
+        self.assertIn('-tls-cert %d/cert -tls-key %d/key',unit)
+        unit=mod.render('btun','127.0.0.1',7301)
+        self.assertIn('-auth pam -pam-service turbogh-btun',unit)
+        self.assertIn('-udp-listen 127.0.0.1:7301',unit)
+        self.assertNotIn('CAP_NET_ADMIN',unit)
+        with patch.object(mod,'btun_ready',side_effect=ValueError), patch.object(mod,'run') as run:
+            self.assertRaises(ValueError,mod.verify_module,'btun',True)
+            run.assert_not_called()
+
+    def test_unified_menu(self):
+        import re
+        menu=(ROOT/'core/menu').read_text()
+        main=menu.split("page 'PAINEL PRINCIPAL'")[1]
+        for name in ('BHTTP','BADVPN','HCR','BTUN'):
+            self.assertNotIn(name,main)
+        self.assertIn('05 CONEXÕES E PROTOCOLOS',main)
+        for title in ('CONEXÕES E PROTOCOLOS','FERRAMENTAS E DIAGNÓSTICOS'):
+            body=menu.split("page '"+title+"'")[1].split('esac')[0]
+            codes=re.findall(r"'(\d\d) ",body.split('pick ||')[0])
+            self.assertEqual(len(codes),len(set(codes)))
+            for code in codes:
+                self.assertIn(code+')',body)
+            self.assertIn('00',codes)
 
     def test_bot(self):
         msg = {'chat':{'id':4,'type':'private'},'from':{'id':4},'text':'/status'}
@@ -290,7 +320,7 @@ if [[ $relative == "$CORRUPT" ]]; then echo bad >> "$target"; fi
         for columns in [20,24,32,40,42,56,65,70,72,80,120]:
             rows = ['01 USUÁRIOS SSH','02 VENCIDAS','03 ATUALIZAR TODOS OS BINÁRIOS PUBLICADOS',
                     '04 CONEXÕES','05 ENDEREÇO|127.0.0.1:65535','00 VOLTAR']
-            for title in ('PAINEL PRINCIPAL','PROTOCOLOS E FERRAMENTAS','RECURSOS DA VPS'):
+            for title in ('PAINEL PRINCIPAL','CONEXÕES E PROTOCOLOS','RECURSOS DA VPS'):
                 frame = artefatos.frame(title,rows,columns)
                 lines = re.sub(r'\x1b\[[0-9;]*m','',frame).splitlines()
                 self.assertTrue(lines[0].startswith('┌') and lines[-1].endswith('┘'))
@@ -304,12 +334,14 @@ if [[ $relative == "$CORRUPT" ]]; then echo bad >> "$target"; fi
         code = (self.base/'menu').read_text().replace('/etc/adm-lite',str(self.base)).replace('(( EUID == 0 ))','true')
         accounts = self.base/'contas.py'
         accounts.write_text(accounts.read_text().replace('/etc/adm-lite',str(self.base)))
-        result = subprocess.run(['bash','-c',code],input='1\n4\n13\n0\n2\n0\n5\n0\n0\n',
+        result = subprocess.run(['bash','-c',code],input='1\n4\n13\n0\n2\n0\n5\n39\n0\n0\n0\n',
                                 text=True,capture_output=True,timeout=10,check=True)
         self.assertEqual(result.stderr,'')
         self.assertIn('USUÁRIOS SSH',result.stdout)
-        self.assertIn('BHTTP E BTUN',result.stdout)
-        for label in ('ONLINE', 'VENCIDAS', 'DISCO', 'RAM', 'INSTALADOR DE PROTOCOLOS',
+        self.assertNotIn('BHTTP',result.stdout.split('OPÇÃO')[0].split('USUÁRIOS SSH')[0])
+        for label in ('BHTTP','BTUN','HCR','BADVPN','SSH_XHTTP','XRAY','SHADOWSOCKS','HYSTERIA','VALIDAR BINÁRIOS'):
+            self.assertIn(label,result.stdout)
+        for label in ('ONLINE', 'VENCIDAS', 'DISCO', 'RAM', 'CONEXÕES E PROTOCOLOS',
                       'PROCESSOS POR RAM', 'OPENVPN', 'CONTAS VENCIDAS'):
             self.assertIn(label,result.stdout)
         self.assertNotIn(r'\033',result.stdout)
@@ -404,7 +436,7 @@ unit=turbogh-udpgw''')
                 ('menu-bhttp','load_bhttp_conf; render_bhttp_service','bhttp'),
                 ('menu-badvpn','configure 7300','turbogh-udpgw')]:
             body = (self.base/module).read_text()
-            end = {'menu-hcr':'\nrequire_root\n','menu-bhttp':'\nmain_menu\n',
+            end = {'menu-hcr':'\nrequire_root\n','menu-bhttp':'\nmain_menu ',
                    'menu-badvpn':'\nwhile true; do'}[module]
             body = body.split(end)[0].replace('(( EUID == 0 ))','true')
             body = body.replace('/etc/systemd/system',str(units)).replace('/etc/ADMcgh',str(self.root/'etc/ADMcgh'))

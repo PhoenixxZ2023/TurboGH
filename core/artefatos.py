@@ -86,8 +86,8 @@ def frame(title, rows, columns):
         if split or row.startswith('00 '):
             lines.append(rule('├','┤'))
         split = False
-        # A lista de protocolos tem 26 itens. Só pareie opções que caibam inteiras.
-        if name == 'PROTOCOLOS E FERRAMENTAS' and pending and inside >= 60:
+        # Só pareie opções que caibam inteiras.
+        if name == 'CONEXÕES E PROTOCOLOS' and pending and inside >= 60:
             other = clean(pending[-1]).strip()
             cell = (inside-2)//2
             if ('|' not in row+other and other[:2].isdigit() and not other.startswith('00 ') and

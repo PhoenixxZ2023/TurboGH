@@ -15,7 +15,7 @@ import urllib.request
 
 CONFIG = Path('/etc/ADMcgh/modulos')
 UNITS = Path('/etc/systemd/system')
-KINDS = {'websocket':'WEBSOCKET', 'python':'PROXY PYTHON', 'slowdns':'SLOWDNS',
+KINDS = {'xhttp':'SSH_XHTTP • TLS LOCAL', 'btun':'BTUN • TUN E PAM', 'websocket':'WEBSOCKET', 'python':'PROXY PYTHON', 'slowdns':'SLOWDNS',
          'telegram':'BOT TELEGRAM'}
 MARK = '# TurboGH local • módulos\n'
 PROGRAM = '/etc/adm-lite/artefatos.py'
@@ -155,20 +155,87 @@ def dns_keys():
     print('CHAVE PÚBLICA •',pub.read_text().strip())
 
 
+def local_tls():
+    import ssl
+    crt, key = CONFIG/'xhttp.crt', CONFIG/'xhttp.key'
+    if crt.is_symlink() or key.is_symlink():
+        raise ValueError('CAMINHO TLS INVÁLIDO')
+    if not crt.exists() and not key.exists():
+        with tempfile.TemporaryDirectory(dir=CONFIG) as tmp:
+            a,b = Path(tmp)/'cert', Path(tmp)/'key'
+            run('openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','365',
+                '-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1,DNS:localhost',
+                '-keyout',str(b),'-out',str(a))
+            atomic(crt,a.read_bytes())
+            atomic(key,b.read_bytes())
+    if not crt.is_file() or not key.is_file() or key.stat().st_mode & 0o077:
+        raise ValueError('VERIFIQUE O CERTIFICADO E A CHAVE PRIVADA DO SSH_XHTTP')
+    ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(crt,key,password='')
+    run('openssl','x509','-in',str(crt),'-noout','-checkend','0','-fingerprint','-sha256')
+
+
+def btun_ready():
+    import pwd
+    if os.uname().machine != 'x86_64' or not Path('/dev/net/tun').is_char_device():
+        raise ValueError('BTUN EXIGE AMD64 E DISPOSITIVO TUN')
+    if not Path('/etc/pam.d/turbogh-btun').is_file():
+        raise ValueError('FALTA O PERFIL PAM DEDICADO /etc/pam.d/turbogh-btun')
+    trusted(Path('/etc/pam.d/turbogh-btun'))
+    try:
+        uid = pwd.getpwnam('turbogh-btun').pw_uid
+    except KeyError:
+        raise ValueError('FALTA A CONTA DE SERVIÇO turbogh-btun') from None
+    owner = Path('/sys/class/net/tgbtun0/owner')
+    if not uid or not owner.is_file() or owner.read_text().strip()!=str(uid):
+        raise ValueError('TUN tgbtun0 DEVE SER PERSISTENTE E PERTENCER AO SERVIÇO')
+    info = json.loads(subprocess.check_output(['ip','-j','-4','addr','show','dev','tgbtun0']))
+    if not info or 'UP' not in info[0]['flags'] or not any(
+            a.get('local')=='10.77.0.1' and a.get('prefixlen')==16 for a in info[0]['addr_info']):
+        raise ValueError('TUN tgbtun0 EXIGE ENDEREÇO 10.77.0.1/16 E INTERFACE ATIVA')
+
+
+def verify_module(kind, install=False):
+    modules = {'xhttp':('BHTTP','04'), 'btun':('BTUN','05'), 'slowdns':('dnstt-server','10')}
+    if kind not in modules:
+        return
+    binary, option = modules[kind]
+    if kind=='btun':
+        btun_ready()
+    if install and not (STORE/binary).exists():
+        run('bash','/etc/adm-lite/update.sh',option)
+    check(binary)
+    if kind=='xhttp':
+        local_tls()
+
+
 def render(kind, bind='127.0.0.1', listen=0, target=0, domain=''):
     if kind not in KINDS or bind not in ('127.0.0.1','0.0.0.0'):
         raise ValueError('SERVIÇO INVÁLIDO')
     creds = []
     if kind in ('telegram','python'):
         creds.append('program:'+PROGRAM)
-    if kind == 'telegram':
+    identity = 'DynamicUser=yes'
+    devices = 'PrivateDevices=yes'
+    if kind in ('xhttp','btun') and bind!='127.0.0.1':
+        raise ValueError('SOMENTE ESCUTA LOCAL')
+    if kind == 'btun':
+        listen = port(listen)
+        identity = 'User=turbogh-btun'
+        devices = 'DevicePolicy=closed\nDeviceAllow=/dev/net/tun rw'
+        cmd = (f'/usr/local/lib/turbogh/BTUN -tcp-listen {bind}:{listen} -udp-listen {bind}:{listen} '
+               '-tun tgbtun0 -subnet 10.77.0.0/16 -auth pam -pam-service turbogh-btun -stats-file=')
+    elif kind == 'telegram':
         creds.append('bot:'+str(CONFIG/'bot'))
         cmd = '/usr/bin/python3 -I %d/program modulo bot'
     else:
         listen, target = port(listen), port(target)
         if listen == target and kind != 'slowdns':
             raise ValueError('ESCOLHA PORTAS DIFERENTES')
-        if kind == 'websocket':
+        if kind == 'xhttp':
+            creds.extend(['cert:'+str(CONFIG/'xhttp.crt'),'key:'+str(CONFIG/'xhttp.key')])
+            cmd = (f'/usr/local/lib/turbogh/BHTTP -listen= -xhttp-listen {bind}:{listen} '
+                   f'-target 127.0.0.1:{target} -tls-cert %d/cert -tls-key %d/key')
+        elif kind == 'websocket':
             cmd = f'/usr/bin/websockify {bind}:{listen} 127.0.0.1:{target}'
         elif kind == 'python':
             cmd = f'/usr/bin/python3 -I %d/program modulo tcp {bind} {listen} {target}'
@@ -182,10 +249,10 @@ def render(kind, bind='127.0.0.1', listen=0, target=0, domain=''):
 Description=TurboGH {kind}
 After=network-online.target
 [Service]
-DynamicUser=yes
+{identity}
 NoNewPrivileges=yes
 PrivateTmp=yes
-PrivateDevices=yes
+{devices}
 ProtectSystem=strict
 ProtectHome=yes
 CapabilityBoundingSet={caps}
@@ -211,7 +278,16 @@ def owned(name, path):
 
 def configure(kind, name, path):
     bind, listen, target, domain, token = '127.0.0.1', 0, 0, '', None
-    if kind == 'telegram':
+    if kind == 'btun':
+        btun_ready()
+        listen = port(input('PORTA LOCAL TCP E UDP [7301] ► ') or 7301)
+        proto = 'tcp'
+        print(f'127.0.0.1:{listen} TCP E UDP • tgbtun0 • PAM DEDICADO')
+        if not path.exists():
+            for protocol in ('tcp','udp'):
+                run('bash','-c','source /etc/adm-lite/service-guard.sh && free_port "$1" "$2"',
+                    'check',protocol,str(listen))
+    elif kind == 'telegram':
         owner = input('ID NUMÉRICO DO ADMINISTRADOR ► ').strip()
         if not re.fullmatch('[1-9][0-9]{0,18}',owner):
             raise ValueError('ID INVÁLIDO')
@@ -236,10 +312,10 @@ def configure(kind, name, path):
                 return
             run('apt-get','update')
             run('apt-get','install','-y','--no-remove','--no-upgrade','websockify')
-        default = {'websocket':8080,'python':8081,'slowdns':5300}[kind]
+        default = {'xhttp':8443,'websocket':8080,'python':8081,'slowdns':5300}[kind]
         listen = port(input(f'PORTA DE ESCUTA [{default}] ► ') or default)
         target = port(input('PORTA DO SSH LOCAL [22] ► ') or 22)
-        if input('ESCUTAR EM TODAS AS INTERFACES? [s/N] ► ').upper()=='S':
+        if kind!='xhttp' and input('ESCUTAR EM TODAS AS INTERFACES? [s/N] ► ').upper()=='S':
             bind='0.0.0.0'
         proto = 'udp' if kind=='slowdns' else 'tcp'
         print(f'{bind}:{listen} {proto.upper()} → SSH LOCAL {target}')
@@ -249,6 +325,8 @@ def configure(kind, name, path):
     unit = render(kind,bind,listen,target,domain)
     if input('INSTALAR E INICIAR O SERVIÇO? [S/n] ► ').strip().upper() not in ('','S','SIM'):
         return
+    if kind in ('btun','xhttp'):
+        verify_module(kind,True)
     if kind=='slowdns':
         dns_keys()
     secret=CONFIG/'bot'
@@ -264,6 +342,9 @@ def configure(kind, name, path):
         if listen:
             run('bash','-c','source /etc/adm-lite/service-guard.sh && healthy "$1" "$2"',
                 'check',name,proto+':'+str(listen))
+            if kind=='btun':
+                run('bash','-c','source /etc/adm-lite/service-guard.sh && healthy "$1" "$2"',
+                    'check',name,'udp:'+str(listen))
         else:
             time.sleep(1)
             ctl('is-active','--quiet',name)
@@ -300,9 +381,12 @@ def manage_module(kind):
             owned(name,path)
             actions = {'1':'INSTALAR OU CONFIGURAR','2':'ESTADO','3':'INICIAR',
                        '4':'PARAR','5':'REMOVER','6':'LOGS'}
+            actions.update({'8':'ATIVAR NO INÍCIO','9':'DESATIVAR NO INÍCIO','10':'REINICIAR'})
+            if kind=='btun':
+                actions['7']='TESTE TEMPORÁRIO EM REDE ISOLADA'
             if kind=='slowdns':
                 actions['7']='CHAVE PÚBLICA'
-            panel(KINDS[kind], *(f'0{k} {v}' for k,v in actions.items()), '00 VOLTAR')
+            panel(KINDS[kind], *(f'{int(k):02} {v}' for k,v in actions.items()), '00 VOLTAR')
             selected=input('OPÇÃO ► ').lstrip('0')
             if not selected:
                 return
@@ -311,17 +395,22 @@ def manage_module(kind):
             panel(KINDS[kind], actions[selected])
             if selected=='1':
                 configure(kind,name,path)
+            elif selected=='7' and kind=='btun':
+                run('bash','/etc/adm-lite/menu-bhttp','teste-btun')
+                continue
             elif selected=='7' and kind=='slowdns' and (CONFIG/'server.pub').is_file():
                 print((CONFIG/'server.pub').read_text().strip())
             elif not path.exists():
                 print('SERVIÇO NÃO INSTALADO')
             elif selected=='2':
                 subprocess.call(['systemctl','--no-pager','status',name])
-            elif selected=='3':
-                if kind=='slowdns':
-                    check('dnstt-server')
-                ctl('start',name)
-                print('SERVIÇO INICIADO')
+            elif selected in ('3','8','9','10'):
+                if selected!='9':
+                    verify_module(kind)
+                ctl({'3':'start','8':'enable','9':'disable','10':'restart'}[selected],name)
+                if selected in ('3','10'):
+                    ctl('is-active','--quiet',name)
+                print('OPERAÇÃO CONCLUÍDA')
             elif selected=='4':
                 ctl('stop',name)
                 print('SERVIÇO PARADO')
