@@ -42,7 +42,7 @@ curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.
 wget -O painel.sh https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.sh && bash painel.sh --upgrade && menu
 ```
 
-**ESSA OPÇÃO SERVE PARA A INSTALAÇÃO DE TESTE COM SEIS OPÇÕES E MANIFESTO VÁLIDO.** A troca preserva os cadastros e substitui o último backup do atualizador. Para desfazer, acesse **06 → 08** antes de fazer outra atualização. Arquivos alterados localmente bloqueiam a troca.
+**USE EM INSTALAÇÕES COM MANIFESTO VÁLIDO E VERSÃO RECONHECIDA, INCLUSIVE O PAINEL COM MOLDURAS.** A troca preserva os cadastros e substitui o último backup do atualizador. Para desfazer, acesse **06 → 08** antes de fazer outra atualização. Arquivos alterados localmente bloqueiam a troca.
 
 ## VERIFICAÇÃO LOCAL COM GIT
 
@@ -80,23 +80,27 @@ sudo bash install.sh
 | **02** | **MEMÓRIA, SWAP, PROCESSOS, DISCO, TRÁFEGO E CACHE DO APT** |
 | **03** | **CONTADOR DE USUÁRIOS ONLINE** |
 | **04** | **ESTADO, LOGS E INICIALIZAÇÃO DE SERVIÇOS** |
-| **05** | **INSTALADOR DE PROTOCOLOS E FERRAMENTAS** |
+| **05** | **CONEXÕES E PROTOCOLOS** |
 | **06** | **ATUALIZAR, VERIFICAR, RESTAURAR OU REMOVER** |
-| **07** | **BADVPN LOCAL COM DOWNLOAD PELO MENU** |
-| **08 E 09** | **BHTTP E HCR • DOWNLOAD PELO MENU** |
 
-**PARA ATUALIZAR UM PAINEL GERENCIADO**, use **06 → 01** e confirme com **Enter** ou **S** (na versão antiga, digite **ATUALIZAR**). Reabra `menu` e use **06 → 02** para baixar os binários da sua arquitetura. Confirme com **Enter** ou **S**. Use **N** para cancelar. Cada operação substitui o último backup.
+**ATUALIZAÇÃO DO PAINEL** • Use o comando com `--upgrade` acima. A opção **06 → 01** consulta as publicações e recusa pacotes anteriores à unificação das conexões. A opção **06 → 02** atualiza os binários. Pare SSH_XHTTP antes de substituir BHTTP e pare BTUN antes de atualizar o respectivo binário. Cada atualização substitui o último backup.
 
 | ACESSO | MÓDULO |
 | --- | --- |
 | **01 → 11** | **TELEGRAM** • Bot exclusivo, sem webhook. Somente o administrador pode consultar `/status` no privado. |
+| **05 → 05** | **SSH_XHTTP** • TLS local em 127.0.0.1, porta padrão 8443. Usa o executável BHTTP sem abrir a porta do BHTTP. |
 | **05 → 07** | **PROXY PYTHON** • TCP para SSH local, porta padrão 8081. |
+| **05 → 09** | **XRAY** • Controla uma unidade `xray.service` já instalada. |
+| **05 → 10** | **SHADOWSOCKS** • Pacote `shadowsocks-libev` do APT. |
+| **05 → 11** | **HYSTERIA UDP** • Controla uma unidade `hysteria-server.service` já instalada. |
+| **05 → 13** | **BTUN** • Serviço local AMD64 para VPS com TUN e PAM preparados. A opção 07 mantém o teste isolado. |
 | **05 → 14** | **SLOWDNS** • UDP 5300. Gera chaves na VPS. A opção 07 mostra a chave pública. |
 | **05 → 17** | **WEBSOCKET** • Websockify para SSH local, porta padrão 8080. |
-| **08 → 01** | **BTUN** • Instala o binário AMD64 e oferece teste temporário de TUN, TCP e UDP em rede isolada. Não testa login PAM nem ativa o serviço permanente. |
-| **08 → 02 / 09** | **BHTTP / HCR** • AMD64 e ARM64. |
+| **05 → 22** | **BADVPN** • UDPGW local. |
+| **05 → 36 / 37** | **BHTTP / HCR** • AMD64 e ARM64. |
+| **05 → 39** | **FERRAMENTAS E DIAGNÓSTICOS** • Portas, DNS, firewall, certificado, integridade e manutenção. |
 
-Os três novos serviços de rede escutam em 127.0.0.1 por padrão. O acesso externo depende da interface e das regras de rede escolhidas pelo administrador. O SlowDNS também exige delegação NS e entrega de consultas DNS à porta configurada. O instalador preserva SSH, firewall e DNS do sistema. Remova os serviços que dependem do painel antes de desinstalá-lo.
+O Proxy Python, o WebSocket e o SlowDNS escutam em 127.0.0.1 por padrão. O acesso externo depende da interface e das regras de rede escolhidas pelo administrador. O SlowDNS também exige delegação NS e entrega de consultas DNS à porta configurada. O instalador preserva SSH, firewall e DNS do sistema. Remova os serviços que dependem do painel antes de desinstalá-lo.
 
 A opção 05 permite consultar serviços e instalar pacotes disponíveis no APT, incluindo OpenVPN, Stunnel, Squid, SSLH, Dante, V2Ray, Nginx, Dropbear e Fail2ban. A instalação depende dos repositórios do sistema. Cada pacote pode exigir configuração própria e iniciar serviços. Confira as portas antes de confirmar. A instalação de pacotes pelo APT fica fora da restauração do menu.
 
@@ -104,7 +108,7 @@ A opção 05 permite consultar serviços e instalar pacotes disponíveis no APT,
 
 **[COMPILAÇÃO E TESTES DE HCR E BHTTP](docs/modulos.md)**
 
-**O BTUN COMPLETO SEGUE SUSPENSO. O MENU CONFERE SHA-256, PERMISSÕES E ARQUITETURA PARA INICIAR PROTOCOLOS.**
+**SSH_XHTTP E BTUN ESCUTAM APENAS EM 127.0.0.1.** Confira os [pré-requisitos dos serviços locais](docs/modulos.md). A instalação do painel não cria interfaces nem configura o PAM, o roteamento ou o firewall.
 
 **A REMOÇÃO MANTÉM CONTAS, DADOS, DIRETÓRIOS E SERVIÇOS. PARA MANTER A PROTEÇÃO CONTRA SOBRESCRITA, A REINSTALAÇÃO NO MESMO LOCAL EXIGE REVISÃO MANUAL.**
 

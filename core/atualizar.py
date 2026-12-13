@@ -116,6 +116,8 @@ def prepare(choice):
         files = script(asset('script.json',4000000))
         require(sha(files['etc/adm-lite/menu']) != REDUCED_MENU,
                 'PUBLICAÇÃO COM MENU REDUZIDO • PAINEL ATUAL PRESERVADO')
+        require('CONEXÕES E PROTOCOLOS'.encode() in files['etc/adm-lite/menu'],
+                'PUBLICAÇÃO SEM MENU UNIFICADO • USE install.sh --upgrade')
         return tag,files
     names = manifest['modules']
     require(isinstance(names,list) and set(names)<=set(art.NAMES), 'MÓDULOS INVÁLIDOS')
@@ -219,7 +221,7 @@ def restore(folder, manual=False):
 def apply(files, tag):
     require(files and set(files)<=ALLOWED, 'PACOTE INVÁLIDO')
     if set(files)&BIN:
-        for module, unit in [('BTUN','btun'),('dnstt-server','turbogh-slowdns')]:
+        for module, unit in [('BHTTP','turbogh-xhttp'), ('BTUN','turbogh-btun'), ('BTUN','btun'),('dnstt-server','turbogh-slowdns')]:
             if STORE+module in files and (ROOT/'etc/systemd/system'/(unit+'.service')).exists():
                 require(subprocess.check_output(['systemctl','show',unit,'-p','ActiveState','--value'],
                         text=True).strip() in ('inactive','failed'), 'PARE O SERVIÇO ANTES DE ATUALIZAR • '+unit)
@@ -299,7 +301,7 @@ def main(choice, panel=None):
             if current == json.loads(panel[maintain.RECEIPT]):
                 print('PAINEL JÁ ATUALIZADO')
                 return
-            require(current.get('etc/adm-lite/menu') in (REDUCED_MENU, 'd0552624db1b127140d8e898efdbadfb441865c4a0c3a6fd61c74e64ed756f5a', '58677e64e694a27240b4cbad98e4812e54ef84da6ebdda71caaf681bafcedc1e', '86ed939d350a2b5ae802f98f1fd228e612b8deb1bfb03043090e904dba1073c2'),
+            require(current.get('etc/adm-lite/menu') in (REDUCED_MENU, '16eced23f0cb37cba9742ff6d425ea50343a2184f3b6bbe6b7dd3ef30cdd5cf9', 'd0552624db1b127140d8e898efdbadfb441865c4a0c3a6fd61c74e64ed756f5a', '58677e64e694a27240b4cbad98e4812e54ef84da6ebdda71caaf681bafcedc1e', '86ed939d350a2b5ae802f98f1fd228e612b8deb1bfb03043090e904dba1073c2'),
                     'VERSÃO DO MENU NÃO RECONHECIDA')
             require(set(current)==APP, 'INSTALAÇÃO INCOMPATÍVEL')
             apply(panel, None)

@@ -87,7 +87,7 @@ services() {
     local selection unit action
     while true; do
         page 'SERVIÇOS DA VPS'
-        for unit in ssh dropbear nginx openvpn stunnel4 fail2ban xray v2ray turbogh-udpgw bhttp hcr-server turbogh-python turbogh-websocket turbogh-slowdns turbogh-telegram; do
+        for unit in ssh dropbear nginx openvpn stunnel4 fail2ban xray v2ray turbogh-xhttp turbogh-btun turbogh-udpgw bhttp hcr-server turbogh-python turbogh-websocket turbogh-slowdns turbogh-telegram; do
             case $(systemctl is-active "$unit" 2>/dev/null) in
                 active) rows+=("${unit^^}|ATIVO") ;;
                 failed) rows+=("${unit^^}|FALHOU") ;;
@@ -160,16 +160,46 @@ badvpn() {
     fi
     bash ./menu-badvpn || pause
 }
+existing_service() {
+    local unit=$1 selection state action
+    while true; do
+        state=$(systemctl show "$unit" -p LoadState --value) || { pause; return; }
+        if [[ $state != loaded ]]; then
+            echo "SERVIÇO AUSENTE OU INDISPONÍVEL • $unit"
+            pause
+            return
+        fi
+        page "${unit^^}"
+        items '01 ESTADO' '02 INICIAR' '03 PARAR' '04 REINICIAR' '05 ATIVAR NO INÍCIO' '06 DESATIVAR NO INÍCIO' '00 VOLTAR'
+        pick || return
+        case $selection in
+            0|00) return ;;
+            1|01) systemctl --no-pager status "$unit"; pause; continue ;;
+            2|02) action=start ;;
+            3|03) action=stop ;;
+            4|04) action=restart ;;
+            5|05) action=enable ;;
+            6|06) action=disable ;;
+            *) continue ;;
+        esac
+        read -rp "ALTERAR O SERVIÇO $unit? [s/N] ► " selection || return
+        if [[ $selection == [Ss] ]]; then
+            systemctl "$action" "$unit" && systemctl show "$unit" -p ActiveState -p UnitFileState
+            pause
+        fi
+    done
+}
 protocols() {
     local selection binary domain
     while true; do
-        page 'PROTOCOLOS E FERRAMENTAS'
+        page 'CONEXÕES E PROTOCOLOS'
         items '01 OPENSSH • DIAGNÓSTICO' '02 DROPBEAR' '03 OPENVPN' '04 SSL/TLS • STUNNEL' \
-              '06 SQUID' '07 PROXY PYTHON • SSH LOCAL' '08 V2RAY' '12 DNS TCP • DNSUTILS' '14 SLOWDNS' '16 SSLH' '17 WEBSOCKET PARA SSH' '18 SOCKS5 • DANTE' '19 PORTAS TCP E UDP' '22 BADVPN • UDPGW LOCAL' \
-              '23 TCP • BBR E CONGESTÃO' '24 FAIL2BAN' '26 TESTE DE VELOCIDADE' '27 DETALHES DA VPS' \
-              '29 CONSULTAR DNS' '30 NGINX' '31 REINICIAR SERVIÇO' '33 CONSULTAR FIREWALL' \
-              '35 CERTIFICADO TLS DO HCR' '36 BHTTP E BTUN' '37 HCR • HTTP CUSTOM' \
-              '38 VALIDAR BINÁRIOS' '00 VOLTAR'
+              '05 SSH_XHTTP • TLS LOCAL' '06 SQUID' '07 PROXY PYTHON' '08 V2RAY' \
+              '09 XRAY • SERVIÇO EXISTENTE' '10 SHADOWSOCKS' '11 HYSTERIA • UDP EXISTENTE' \
+              '13 BTUN • TUN E PAM' '14 SLOWDNS' '16 SSLH' '17 WEBSOCKET SSH' '18 SOCKS5 • DANTE' \
+              '22 BADVPN • UDPGW LOCAL' '30 NGINX' '36 BHTTP' '37 HCR • HTTP CUSTOM'
+        bar
+        items '39 FERRAMENTAS E DIAGNÓSTICOS' '00 VOLTAR'
         pick || return
         case $selection in
             0|00) return ;;
@@ -178,9 +208,42 @@ protocols() {
             2|02) package_menu dropbear dropbear; continue ;;
             3|03) package_menu openvpn openvpn; continue ;;
             4|04) package_menu stunnel4 stunnel4; continue ;;
+            5|05) python3 -I artefatos.py modulo xhttp || pause; continue ;;
             6|06) package_menu squid squid; continue ;;
             7|07) python3 -I artefatos.py modulo python || pause; continue ;;
             8|08) package_menu v2ray v2ray; continue ;;
+            9|09) existing_service xray.service; continue ;;
+            10) package_menu shadowsocks-libev shadowsocks-libev; continue ;;
+            11) existing_service hysteria-server.service; continue ;;
+            13) python3 -I artefatos.py modulo btun || pause; continue ;;
+            39) tools_menu; continue ;;
+            14) if [[ ! -f /usr/local/lib/turbogh/dnstt-server ]]; then
+                    bash ./update.sh 10 || { pause; continue; }
+                fi
+                python3 -I artefatos.py modulo slowdns || pause; continue ;;
+            16) package_menu sslh sslh; continue ;;
+            17) python3 -I artefatos.py modulo websocket || pause; continue ;;
+            18) package_menu dante-server danted; continue ;;
+            22) badvpn; continue ;;
+            30) package_menu nginx nginx; continue ;;
+            36) bash ./menu-bhttp bhttp || pause; continue ;;
+            37) bash ./menu-hcr || pause; continue ;;
+            *) continue ;;
+        esac
+        pause
+    done
+}
+tools_menu() {
+    local selection binary domain
+    while true; do
+        page 'FERRAMENTAS E DIAGNÓSTICOS'
+        items '12 DNS TCP • DNSUTILS' '19 PORTAS TCP E UDP' '23 TCP • BBR E CONGESTÃO' \
+              '24 FAIL2BAN' '26 TESTE DE VELOCIDADE' '27 DETALHES DA VPS' '29 CONSULTAR DNS' \
+              '31 REINICIAR SERVIÇO' '33 CONSULTAR FIREWALL' '35 CERTIFICADO TLS DO HCR' \
+              '38 VALIDAR BINÁRIOS' '00 VOLTAR'
+        pick || return
+        case $selection in
+            0|00) return ;;
             12) read -rp 'DOMÍNIO PARA CONSULTA TCP ► ' domain || return
                 if [[ $domain =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}$ ]]; then
                     if command -v dig >/dev/null; then dig +tcp +timeout=4 +tries=1 "$domain" A
@@ -189,15 +252,7 @@ protocols() {
                         [[ -z $selection || $selection == [Ss] ]] && apt-get update && apt-get install -y --no-remove --no-upgrade dnsutils
                     fi
                 else echo 'DOMÍNIO INVÁLIDO'; fi ;;
-            14) if [[ ! -f /usr/local/lib/turbogh/dnstt-server ]]; then
-                    bash ./update.sh 10 || { pause; continue; }
-                fi
-                python3 -I artefatos.py modulo slowdns || pause; continue ;;
-            16) package_menu sslh sslh; continue ;;
-            17) python3 -I artefatos.py modulo websocket || pause; continue ;;
-            18) package_menu dante-server danted; continue ;;
             19) ss -lntup ;;
-            22) badvpn; continue ;;
             23) sysctl net.ipv4.tcp_congestion_control net.ipv4.tcp_available_congestion_control net.core.default_qdisc ;;
             24) package_menu fail2ban fail2ban; continue ;;
             26) if command -v speedtest-cli >/dev/null; then
@@ -209,14 +264,11 @@ protocols() {
                 fi ;;
             27) uname -srmo; uptime; free -h; df -h /; ss -Hlntu ;;
             29) if command -v resolvectl >/dev/null; then resolvectl --no-pager status; else cat /etc/resolv.conf; fi ;;
-            30) package_menu nginx nginx; continue ;;
             31) bash ./service-guard.sh restart ;;
             33) if command -v ufw >/dev/null; then ufw status verbose
                 elif command -v nft >/dev/null; then nft list ruleset
                 else iptables-save; fi ;;
             35) openssl x509 -in /etc/ADMcgh/hcr/hcr.crt -noout -subject -dates -fingerprint -sha256 ;;
-            36) bash ./menu-bhttp || pause; continue ;;
-            37) bash ./menu-hcr || pause; continue ;;
             38) for binary in HCR BHTTP BTUN badvpn-udpgw dnstt-server; do
                     if [[ -f /usr/local/lib/turbogh/$binary ]]; then python3 -I artefatos.py "$binary"
                     else echo "$binary • AUSENTE"; fi
@@ -234,9 +286,8 @@ while true; do
     bar
     items '01 GERENCIAR USUÁRIOS SSH' '02 RECURSOS E MANUTENÇÃO DA VPS' \
           '03 CONTADOR DE USUÁRIOS ONLINE' '04 SERVIÇOS E INICIALIZAÇÃO' \
-          '05 INSTALADOR DE PROTOCOLOS' '06 ATUALIZAR, RESTAURAR OU REMOVER'
-    bar
-    items '07 BADVPN • UDPGW' '08 BHTTP E BTUN' '09 HCR • HTTP CUSTOM' '00 SAIR'
+          '05 CONEXÕES E PROTOCOLOS' '06 ATUALIZAR, RESTAURAR OU REMOVER'
+    items '00 SAIR'
     pick || exit 0
     case "$selection" in
         0|00) exit 0 ;;
@@ -249,8 +300,5 @@ while true; do
             [[ -f ./menu ]] || exit 0
             pause
             exec bash ./menu ;;
-        7|07) badvpn ;;
-        8|08) bash ./menu-bhttp || pause ;;
-        9|09) bash ./menu-hcr || pause ;;
     esac
 done

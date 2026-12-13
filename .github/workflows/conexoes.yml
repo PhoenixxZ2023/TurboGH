@@ -1,0 +1,19 @@
+name: Conferir conexões no Ubuntu 22.04
+on:
+  push:
+    branches: [integracao/conexoes]
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar instalador, navegação e reversão em diretórios temporários
+        run: |
+          bash install.sh --check
+          python3 -B tools/test_release.py
+          python3 -B tools/test_updates.py
