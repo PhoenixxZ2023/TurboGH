@@ -24,7 +24,7 @@ curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.
 
 **APÓS A INSTALAÇÃO, DIGITE `menu` PARA ABRIR O PAINEL. A INSTALAÇÃO INICIAL MANTÉM OS SERVIÇOS OPCIONAIS DESATIVADOS.**
 
-**PARA BAIXAR O BADVPN, USE A OPÇÃO 06 DO MENU E DEPOIS 06 NO SUBMENU. CONFIRME COM `ATUALIZAR`. A OPÇÃO 07 DO SUBMENU CONFERE A INTEGRIDADE. CONSULTE AS [VERSÕES PUBLICADAS](https://github.com/PhoenixxZ2023/TurboGH/releases).**
+**PARA BAIXAR O BADVPN, USE A OPÇÃO 06 DO MENU E DEPOIS 06 NO SUBMENU. CONFIRME COM ENTER OU S. A OPÇÃO 07 DO SUBMENU CONFERE A INTEGRIDADE. CONSULTE AS [VERSÕES PUBLICADAS](https://github.com/PhoenixxZ2023/TurboGH/releases).**
 
 ## ATUALIZAR O MENU REDUZIDO SEM REINSTALAR
 
@@ -77,7 +77,7 @@ sudo bash install.sh
 | **07** | **BADVPN LOCAL COM DOWNLOAD PELO MENU** |
 | **08 E 09** | **BHTTP E HCR • DOWNLOAD PELO MENU** |
 
-**PARA ATUALIZAR UM PAINEL GERENCIADO**, use **06 → 01** e digite **ATUALIZAR**. Reabra `menu` e use **06 → 02** para baixar os binários da sua arquitetura. Confirme novamente com **ATUALIZAR**. Cada operação substitui o último backup.
+**PARA ATUALIZAR UM PAINEL GERENCIADO**, use **06 → 01** e confirme com **Enter** ou **S** (na versão antiga, digite **ATUALIZAR**). Reabra `menu` e use **06 → 02** para baixar os binários da sua arquitetura. Confirme com **Enter** ou **S**. Use **N** para cancelar. Cada operação substitui o último backup.
 
 | ACESSO | MÓDULO |
 | --- | --- |
@@ -85,7 +85,7 @@ sudo bash install.sh
 | **05 → 07** | **PROXY PYTHON** • TCP para SSH local, porta padrão 8081. |
 | **05 → 14** | **SLOWDNS** • UDP 5300. Gera chaves na VPS. A opção 07 mostra a chave pública. |
 | **05 → 17** | **WEBSOCKET** • Websockify para SSH local, porta padrão 8080. |
-| **08 → 01** | **BTUN** • Arquivo com PAM e diagnóstico em AMD64. Serviço suspenso até validação com TUN. |
+| **08 → 01** | **BTUN** • Instala o binário AMD64 e oferece teste temporário de TUN, TCP e UDP em rede isolada. Não testa login PAM nem ativa o serviço permanente. |
 | **08 → 02 / 09** | **BHTTP / HCR** • AMD64 e ARM64. |
 
 Os três novos serviços de rede escutam em 127.0.0.1 por padrão. O acesso externo depende da interface e das regras de rede escolhidas pelo administrador. O SlowDNS também exige delegação NS e entrega de consultas DNS à porta configurada. O instalador preserva SSH, firewall e DNS do sistema. Remova os serviços que dependem do painel antes de desinstalá-lo.

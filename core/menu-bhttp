@@ -11,7 +11,6 @@ DEST="/etc/ADMcgh/bin"
 CONF_DIR="/etc/ADMcgh/conf"
 
 
-BTUN_CONF="${CONF_DIR}/btun.conf"
 BHTTP_CONF="${CONF_DIR}/bhttp.conf"
 
 # Variables visuales (Fallbacks por si se ejecuta fuera de la matriz)
@@ -41,146 +40,41 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/service-guard.sh" || exit 1
 # ==========================================
 # Módulo: BTUN
 # ==========================================
-load_btun_conf() {
-    if [[ -f "$BTUN_CONF" ]]; then
-        read_settings "$BTUN_CONF" BTUN_TCP BTUN_UDP
-    else
-        BTUN_TCP="7301"
-        BTUN_UDP="7301"
+# Roda somente em uma rede descartável, sem rota externa.
+testar_btun() {
+    local binary=/usr/local/lib/turbogh/BTUN
+    msg -verd 'BTUN INSTALADO • BINÁRIO VERIFICADO'
+    msg -ama 'O SERVIÇO PERMANENTE AINDA NÃO ESTÁ DISPONÍVEL NESTA VERSÃO.'
+    [[ -c /dev/net/tun ]] || { fail 'DISPOSITIVO TUN AUSENTE • CONSULTE O PROVEDOR DA VPS'; return 1; }
+    [[ -f /etc/pam.d/login ]] || { fail 'CONFIGURAÇÃO PAM LOGIN AUSENTE'; return 1; }
+    msg -verd 'TUN E CONFIGURAÇÃO PAM PRESENTES'
+    local reply
+    read -rp 'TESTAR INICIALIZAÇÃO EM REDE ISOLADA? [S/n] ► ' reply || return 0
+    case "$reply" in ''|s|S|sim|SIM) ;; *) return 0 ;; esac
+    if ! timeout -k 2 12 unshare --net --pid --fork --kill-child /bin/bash -eu -s -- "$binary" <<'PROBE'
+ip link set lo up
+"$1" -tun tgcheck0 -auth pam -pam-service login -stats-file= \
+    -tcp-listen 127.0.0.1:7301 -udp-listen 127.0.0.1:7301 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+for attempt in {1..30}; do
+    kill -0 "$server" 2>/dev/null || exit 1
+    if ip link show dev tgcheck0 &>/dev/null &&
+       [[ -n $(ss -Hltn 'sport = :7301') && -n $(ss -Hlun 'sport = :7301') ]]; then
+        exit 0
     fi
+    sleep 0.1
+done
+exit 1
+PROBE
+    then
+        fail 'TESTE NÃO CONCLUÍDO • CONFIRA O ERRO ACIMA. A VPS PODE RESTRINGIR REDES ISOLADAS OU TUN.'
+        return 1
+    fi
+    msg -verd 'TESTE CONCLUÍDO • TUN CRIADO E TCP/UDP EM ESCUTA NA REDE ISOLADA'
+    msg -ama 'TESTE ENCERRADO • LOGIN PAM E TRÁFEGO EXTERNO NÃO TESTADOS'
 }
 
-save_btun_conf() {
-    cat <<EOF > "$BTUN_CONF"
-BTUN_TCP="$BTUN_TCP"
-BTUN_UDP="$BTUN_UDP"
-EOF
-}
-
-render_btun_service() {
-    cat <<EOF > "/etc/systemd/system/btun.service"
-# TurboGH local
-[Unit]
-Description=BTUN Service
-Wants=network-online.target
-After=network-online.target
-
-[Service]
-Type=simple
-DynamicUser=yes
-NoNewPrivileges=yes
-PrivateTmp=yes
-ProtectSystem=strict
-ProtectHome=yes
-CapabilityBoundingSet=CAP_NET_BIND_SERVICE
-AmbientCapabilities=CAP_NET_BIND_SERVICE
-ExecStart=/usr/local/lib/turbogh/BTUN -tcp-listen 0.0.0.0:${BTUN_TCP} -udp-listen 0.0.0.0:${BTUN_UDP}
-Restart=always
-RestartSec=3
-LimitNOFILE=4096
-
-[Install]
-WantedBy=multi-user.target
-EOF
-    systemctl daemon-reload
-}
-
-install_btun() {
-    clear
-    msg -bar3
-    echo -e "\033[1;36m      INSTALAÇÃO DE BTUN\033[0m"
-    msg -bar3
-    echo ""
-    read -p "$(echo -e "\033[1;33m PORTA TCP [PADRÃO 7301]: \033[0m")" in_tcp
-    BTUN_TCP=${in_tcp:-7301}
-
-    read -p "$(echo -e "\033[1;33m PORTA UDP [PADRÃO 7301]: \033[0m")" in_udp
-    BTUN_UDP=${in_udp:-7301}
-
-    free_port tcp "$BTUN_TCP"
-    free_port udp "$BTUN_UDP"
-    begin_change btun "$BTUN_CONF"
-    save_btun_conf
-    render_btun_service
-
-    systemctl enable --now btun || exit 1
-    healthy btun tcp:$BTUN_TCP udp:$BTUN_UDP || exit 1
-    finish_change
-    msg -verd " INSTALAÇÃO DE BTUN CONCLUÍDA."
-    sleep 2
-}
-
-menu_btun() {
-    owned_unit btun
-    fail "BTUN COMPLETO SUSPENSO • TUN E PAM PENDENTES DE VALIDAÇÃO"
-    return 1
-    while true; do
-        load_btun_conf
-        if [[ ! -f "/usr/local/lib/turbogh/BTUN" || ! -f "/etc/systemd/system/btun.service" ]]; then
-            install_btun
-            break
-        fi
-
-        local est_btun="\033[0;31mPARADO\033[0m"
-        systemctl is-active --quiet btun && est_btun="\033[0;32mATIVO\033[0m"
-
-        clear
-        msg -bar3
-        echo -e "\033[1;35m       [ CONFIGURAÇÃO BTUN ] - ESTADO: $est_btun\033[0m"
-        msg -bar3
-        echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ${flech} ${cor[3]}ALTERAR PORTA TCP \033[1;32m[${BTUN_TCP}]\033[0m"
-        echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m ${flech} ${cor[3]}ALTERAR PORTA UDP \033[1;32m[${BTUN_UDP}]\033[0m"
-        echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;33m ${flech} ${cor[3]}REINICIAR SERVIÇO\033[0m"
-        echo -e "\033[1;35m [\033[1;36m4\033[1;35m]\033[1;33m ${flech} ${cor[3]}INICIAR/PARAR\033[0m"
-        echo -e "\033[1;35m [\033[1;36m5\033[1;35m]\033[1;31m ${flech} ${cor[3]}DESINSTALAR BTUN\033[0m"
-        echo -e "\033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ${flech} $(msg -bra "\033[1;41m[ VOLTAR ]\e[0m")"
-        msg -bar3
-        read -p "$(echo -e "\033[1;33m OPÇÃO: \033[0m")" opt
-
-        case $opt in
-            1)
-                read -p "$(echo -e "\033[1;33m NOVO TCP: \033[0m")" n_tcp
-                if [[ -n "$n_tcp" ]]; then
-                    free_port tcp "$n_tcp" || continue
-                    BTUN_TCP="$n_tcp"
-                    begin_change btun "$BTUN_CONF"
-                    save_btun_conf && render_btun_service && systemctl restart btun || exit 1
-                    healthy btun tcp:$BTUN_TCP udp:$BTUN_UDP || exit 1
-                    finish_change
-                fi
-                ;;
-            2)
-                read -p "$(echo -e "\033[1;33m NOVO UDP: \033[0m")" n_udp
-                if [[ -n "$n_udp" ]]; then
-                    free_port udp "$n_udp" || continue
-                    BTUN_UDP="$n_udp"
-                    begin_change btun "$BTUN_CONF"
-                    save_btun_conf && render_btun_service && systemctl restart btun || exit 1
-                    healthy btun tcp:$BTUN_TCP udp:$BTUN_UDP || exit 1
-                    finish_change
-                fi
-                ;;
-            3)
-                systemctl restart btun || exit 1
-                healthy btun tcp:$BTUN_TCP udp:$BTUN_UDP || exit 1
-                ;;
-            4)
-                if systemctl is-active --quiet btun; then systemctl stop btun; continue; fi
-                systemctl start btun || exit 1
-                healthy btun tcp:$BTUN_TCP udp:$BTUN_UDP || exit 1
-                ;;
-            5)
-                systemctl stop btun 2>/dev/null; systemctl disable btun 2>/dev/null
-                rm -f /etc/systemd/system/btun.service "$BTUN_CONF"
-                systemctl daemon-reload
-                msg -verm "BTUN DESINSTALADO" && sleep 2 && break
-                ;;
-            0) break ;;
-        esac
-    done
-}
-
-# ==========================================
 # Módulo: BHTTP (Bilola)
 # ==========================================
 load_bhttp_conf() {
@@ -330,8 +224,6 @@ main_menu() {
     mkdir -p "$CONF_DIR"
     while true; do
         # Evaluar Estados
-        local st_btun="\033[0;31m[OFF]\033[0m"
-        [[ -f "/usr/local/lib/turbogh/BTUN" ]] && systemctl is-active --quiet btun && st_btun="\033[0;32m[ON]\033[0m"
 
         local st_bhttp="\033[0;31m[OFF]\033[0m"
         [[ -f "/usr/local/lib/turbogh/BHTTP" ]] && systemctl is-active --quiet bhttp && st_bhttp="\033[0;32m[ON]\033[0m"
@@ -340,7 +232,7 @@ main_menu() {
         msg -bar3
         echo -e "\033[1;36m      GERENCIADOR DE PROTOCOLOS TURBOGH\033[0m"
         msg -bar3
-        echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ${flech} ${cor[3]}BTUN • BINÁRIO E DIAGNÓSTICO\033[0m"
+        echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ${flech} ${cor[3]}BTUN • INSTALAR BINÁRIO E TESTAR\033[0m"
         echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m ${flech} ${cor[3]}GERENCIAR BHTTP      $st_bhttp\033[0m"
         echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;33m ${flech} ${cor[3]}BADVPN LOCAL\033[0m"
         echo -e "\033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ${flech} $(msg -bra "\033[1;41m[ SAIR ]\e[0m")"
@@ -352,9 +244,7 @@ main_menu() {
             1)
                 if [[ $(uname -m) == x86_64 ]]; then
                     obter_modulo BTUN 05 || { sleep 2; continue; }
-                    [[ -c /dev/net/tun ]] && echo 'TUN PRESENTE' || echo 'TUN AUSENTE'
-                    [[ -f /etc/pam.d/login ]] && echo 'PAM LOGIN PRESENTE' || echo 'PAM LOGIN AUSENTE'
-                    msg -ama 'SERVIÇO BTUN SUSPENSO • REDE E AUTENTICAÇÃO AINDA EM VALIDAÇÃO'
+                    testar_btun || true
                 else
                     msg -ama 'BTUN COM PAM DISPONÍVEL APENAS EM AMD64'
                 fi
