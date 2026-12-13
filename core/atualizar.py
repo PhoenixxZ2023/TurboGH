@@ -29,6 +29,7 @@ APP = {'etc/adm-lite/'+x for x in ('menu','menu-hcr','menu-bhttp','menu-badvpn',
        'service-guard.sh','artefatos.py','contas.py','maintain.py','update.sh','atualizar.py')}
 APP.update('usr/bin/'+x for x in ('menu','adm','cgh','bhttp','hcr'))
 APP.add('etc/ADMcgh/bin/m_backup.sh')
+REDUCED_MENU = '23e5b35dee2e3833094b7affcc427b60637f97a9e00a1317af9e4bde8cae45a6'
 OLD = APP - {'etc/adm-lite/update.sh','etc/adm-lite/atualizar.py'}
 STORE = 'usr/local/lib/turbogh/'
 BIN = {STORE+n+s for n in art.NAMES for s in ('','.json')}
@@ -112,7 +113,10 @@ def prepare(choice):
         return data
     if choice=='1':
         local_app()
-        return tag,script(asset('script.json',4000000))
+        files = script(asset('script.json',4000000))
+        require(sha(files['etc/adm-lite/menu']) != REDUCED_MENU,
+                'PUBLICAÇÃO COM MENU REDUZIDO • PAINEL ATUAL PRESERVADO')
+        return tag,files
     names = manifest['modules']
     require(isinstance(names,list) and set(names)<=set(art.NAMES), 'MÓDULOS INVÁLIDOS')
     wanted = names if choice=='2' else [CHOICES[choice]]
@@ -251,7 +255,8 @@ def apply(files, tag):
         if maintain.RECEIPT in files:
             local_app()
         restart(active)
-        replace(STATE/'sequence',tag[8:].encode(),0o600)
+        if tag is not None:
+            replace(STATE/'sequence',tag[8:].encode(),0o600)
     except BaseException:
         restore(pending)
         raise
@@ -259,15 +264,19 @@ def apply(files, tag):
     if last.exists():
         shutil.rmtree(last)
     pending.rename(last)
-    print('ATUALIZAÇÃO CONCLUÍDA •',tag)
+    print('ATUALIZAÇÃO CONCLUÍDA •',tag or 'PAINEL PRINCIPAL')
 
 
-def main(choice):
+def require_root():
     require(os.geteuid()==0,'REQUER ROOT')
+
+
+def main(choice, panel=None):
+    require_root()
     require((ROOT/maintain.RECEIPT).is_file(),'INSTALE PRIMEIRO A VERSÃO COM MANIFESTO')
     os.umask(0o077)
     STATE.mkdir(mode=0o700,exist_ok=True)
-    require(STATE.resolve()==STATE and STATE.stat().st_uid==0 and not STATE.stat().st_mode&0o077,
+    require(STATE.resolve()==STATE and STATE.stat().st_uid==os.geteuid() and not STATE.stat().st_mode&0o077,
             'DIRETÓRIO DE ESTADO INSEGURO')
     with (STATE/'lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -276,7 +285,17 @@ def main(choice):
             restore(pending)
             print('OPERAÇÃO INTERROMPIDA DESFEITA. REPITA A OPÇÃO.')
             return
-        if choice=='7':
+        if panel is not None:
+            current = local_app()
+            require(set(panel) == APP | {maintain.RECEIPT}, 'PACOTE INCOMPLETO')
+            if current == json.loads(panel[maintain.RECEIPT]):
+                print('PAINEL JÁ ATUALIZADO')
+                return
+            require(current.get('etc/adm-lite/menu') == REDUCED_MENU,
+                    'VERSÃO DO MENU NÃO RECONHECIDA')
+            require(set(current)==APP, 'INSTALAÇÃO INCOMPATÍVEL')
+            apply(panel, None)
+        elif choice=='7':
             local_app()
             print('SCRIPT VERIFICADO')
             for name in art.NAMES:

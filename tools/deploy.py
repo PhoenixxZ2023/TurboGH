@@ -77,6 +77,13 @@ if __name__ == '__main__':
     files = payload()
     if sys.argv[1:] == ['check']:
         print('ARQUIVOS LOCAIS CONFERIDOS')
+    elif sys.argv[1:] == ['upgrade'] and os.geteuid() == 0:
+        sys.path.insert(0, str(ROOT/'core'))
+        import atualizar
+        try:
+            atualizar.main('panel', files)
+        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+            sys.exit(f'ATUALIZAÇÃO INTERROMPIDA • {exc}')
     elif sys.argv[1:] == ['install'] and os.geteuid() == 0:
         if not os.path.samefile('/bin', '/usr/bin'):
             sys.exit('REQUER /bin UNIFICADO COM /usr/bin')

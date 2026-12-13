@@ -2,7 +2,7 @@
 
 **[PHOENIXXZ2023 / TURBOGH](https://github.com/PhoenixxZ2023/TurboGH) • PORTUGUÊS DO BRASIL**
 
-> **VERSÃO DE TESTE PARA VPS NOVA E ISOLADA. ESTA REVISÃO REDUZ O CONJUNTO DE MÓDULOS INSTALADOS. NÃO ATUALIZE UMA VPS EM PRODUÇÃO COM ELA.**
+> **VERSÃO DE TESTE PARA VPS NOVA E ISOLADA. RECUPERAÇÃO PARCIAL DO PAINEL ORIGINAL. NÃO ATUALIZE UMA VPS EM PRODUÇÃO COM ELA.**
 
 ## INSTALAÇÃO COM WGET OU CURL • UBUNTU 22.04
 
@@ -25,6 +25,16 @@ curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.
 **APÓS A INSTALAÇÃO, DIGITE `menu` PARA ABRIR O PAINEL. A INSTALAÇÃO INICIAL MANTÉM OS SERVIÇOS OPCIONAIS DESATIVADOS.**
 
 **PARA BAIXAR O BADVPN, USE A OPÇÃO 06 DO MENU E DEPOIS 06 NO SUBMENU. CONFIRME COM `ATUALIZAR`. A OPÇÃO 07 DO SUBMENU CONFERE A INTEGRIDADE. CONSULTE AS [VERSÕES PUBLICADAS](https://github.com/PhoenixxZ2023/TurboGH/releases).**
+
+## ATUALIZAR O MENU REDUZIDO SEM REINSTALAR
+
+**SAIA DO MENU. EM UMA PASTA VAZIA E DE CONFIANÇA, EXECUTE COMO ROOT.**
+
+```bash
+wget -O painel.sh https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.sh && bash painel.sh --upgrade && menu
+```
+
+**ESSA OPÇÃO SERVE PARA A INSTALAÇÃO DE TESTE COM SEIS OPÇÕES E MANIFESTO VÁLIDO.** A troca preserva os cadastros e substitui o último backup do atualizador. Para desfazer, acesse **06 → 08** antes de fazer outra atualização. Arquivos alterados localmente bloqueiam a troca.
 
 ## VERIFICAÇÃO LOCAL COM GIT
 
@@ -59,9 +69,15 @@ sudo bash install.sh
 | OPÇÃO | FUNÇÃO |
 | --- | --- |
 | **01** | **CONTAS SSH, DIAS ADICIONAIS, VALIDADE E EXPORTAÇÃO DE METADADOS** |
-| **02 A 04** | **MEMÓRIA, USUÁRIOS ONLINE E ESTADO DOS SERVIÇOS** |
-| **05** | **DIAGNÓSTICOS, BADVPN LOCAL, BHTTP E HCR COM VERIFICAÇÃO SHA-256** |
-| **06** | **ATUALIZAR SCRIPT E BINÁRIOS, VERIFICAR, RESTAURAR OU REMOVER** |
+| **02** | **MEMÓRIA, SWAP, PROCESSOS, DISCO, TRÁFEGO E CACHE DO APT** |
+| **03** | **CONTADOR DE USUÁRIOS ONLINE** |
+| **04** | **ESTADO, LOGS E INICIALIZAÇÃO DE SERVIÇOS** |
+| **05** | **INSTALADOR DE PROTOCOLOS E FERRAMENTAS** |
+| **06** | **ATUALIZAR, VERIFICAR, RESTAURAR OU REMOVER** |
+| **07** | **BADVPN LOCAL COM DOWNLOAD PELO MENU** |
+| **08 E 09** | **GERENCIADORES BHTTP E HCR • EXIGEM BINÁRIOS COMPATÍVEIS** |
+
+**O PERFIL BASE PUBLICA O MENU E O BADVPN.** A opção 05 permite consultar serviços e instalar pacotes disponíveis no APT, incluindo OpenVPN, Stunnel, Squid, SSLH, Dante, V2Ray, Nginx, Dropbear e Fail2ban. A instalação depende dos repositórios do sistema. Cada pacote pode exigir configuração própria e iniciar serviços. Confira as portas antes de confirmar. A instalação de pacotes pelo APT fica fora da restauração do menu.
 
 **[CONFIGURAR ATUALIZAÇÕES COM SHA-256 E GITHUB RELEASES](docs/atualizacoes.md)**
 

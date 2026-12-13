@@ -6,8 +6,10 @@ if (( $# == 0 )); then
     action=install
 elif (( $# == 1 )) && [[ $1 == --check ]]; then
     action=check
+elif (( $# == 1 )) && [[ $1 == --upgrade ]]; then
+    action=upgrade
 else
-    printf '%s\n' 'USO: bash install.sh [--check]' >&2
+    printf '%s\n' 'USO: bash install.sh [--check|--upgrade]' >&2
     exit 2
 fi
 
@@ -15,12 +17,12 @@ fi
 if [[ -s tools/deploy.py && -s core/menu && -s tools/release.json ]]; then
     exec python3 -I tools/deploy.py "$action"
 fi
-if [[ $action == install && $EUID != 0 ]]; then
+if [[ $action != check && $EUID != 0 ]]; then
     echo 'EXECUTE COMO ROOT OU USE --check' >&2
     exit 1
 fi
 if ! command -v python3 >/dev/null; then
-    [[ $action == install ]] || { echo 'INSTALE PYTHON 3' >&2; exit 1; }
+    [[ $action != check ]] || { echo 'INSTALE PYTHON 3' >&2; exit 1; }
     apt-get update
     DEBIAN_FRONTEND=noninteractive apt-get install -y python3 ca-certificates
 fi
@@ -35,7 +37,7 @@ import sys
 import tempfile
 
 # Atualize a revisão e os dois hashes juntos ao renovar o pacote remoto.
-revision = 'c7fa3f43a05db2a4cd309d26f2e0ebed92dbe3cd'
+revision = '2a47ec36f638c4d7694f7275070644d8fca3408a'
 base = 'https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/' + revision + '/'
 if shutil.which('curl'):
     client = ['curl', '-q', '-fsSL', '--proto', '=https', '--retry', '2', '--max-time', '45', '-o']
@@ -61,9 +63,9 @@ try:
     with tempfile.TemporaryDirectory(prefix='turbogh-') as tmp:
         root = Path(tmp)
         deploy = fetch(root, 'tools/deploy.py',
-                       '0ca5ee18437f98bb672963b4d459479c772308a84b33cb6fc53eda978ceb2f3f')
+                       '42390d5ff670f3f5d6e98cf78707389c3e3437431db05f229fc99e795cd3c421')
         manifest = fetch(root, 'tools/release.json',
-                         '2f1d61dd612be15c94d20974dd583d4f7e092b4b7c9e64efacb3168508061e9a')
+                         'a4c6760a2c85ff0511468e4e3cfc198f985dcf57ea9b2c506c8681087c5328f8')
         for name, entry in json.loads(manifest.read_bytes()).items():
             fetch(root, name, entry['sha256'])
         sys.exit(subprocess.call([sys.executable, '-I', str(deploy), sys.argv[1]], cwd=root))
