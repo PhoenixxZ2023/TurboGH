@@ -6,24 +6,20 @@
 
 ## INSTALAÇÃO COM WGET OU CURL • UBUNTU 22.04
 
-**[BAIXAR O PROJETO COMPLETO EM ZIP](https://github.com/PhoenixxZ2023/TurboGH/archive/2d651f29f79c9640d197544cfde2c99baca4ac0e.zip) • [CONFERIR A REVISÃO 2D651F2](https://github.com/PhoenixxZ2023/TurboGH/commit/2d651f29f79c9640d197544cfde2c99baca4ac0e)**
+**[BAIXAR O PROJETO COMPLETO EM ZIP](https://github.com/PhoenixxZ2023/TurboGH/archive/0569779125e04324ccc10b6523badb1b8a6161f7.zip) • [CONFERIR A REVISÃO 0569779](https://github.com/PhoenixxZ2023/TurboGH/commit/0569779125e04324ccc10b6523badb1b8a6161f7)**
 
-**EM UMA VPS NOVA, ENTRE COMO ROOT E PREPARE AS DEPENDÊNCIAS.**
-
-```bash
-apt-get update && apt-get install -y ca-certificates wget curl unzip python3 jq
-```
-
-**ESCOLHA APENAS UMA OPÇÃO. O INSTALADOR PRECISA DA PASTA COMPLETA.**
+**EM UMA VPS NOVA, ENTRE COMO ROOT E EXECUTE APENAS UM DOS BLOCOS ABAIXO. A INSTALAÇÃO COMEÇA AUTOMATICAMENTE APÓS A VERIFICAÇÃO.**
 
 ### WGET
 
 ```bash
+apt-get update &&
+DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates wget unzip python3 jq &&
 pasta=$(mktemp -d) &&
 cd "$pasta" &&
-wget -O TurboGH.zip https://github.com/PhoenixxZ2023/TurboGH/archive/2d651f29f79c9640d197544cfde2c99baca4ac0e.zip &&
+wget -O TurboGH.zip https://github.com/PhoenixxZ2023/TurboGH/archive/0569779125e04324ccc10b6523badb1b8a6161f7.zip &&
 unzip -q TurboGH.zip &&
-cd TurboGH-2d651f29f79c9640d197544cfde2c99baca4ac0e &&
+cd TurboGH-0569779125e04324ccc10b6523badb1b8a6161f7 &&
 python3 tools/verify_all.py &&
 bash install.sh
 ```
@@ -31,16 +27,18 @@ bash install.sh
 ### CURL
 
 ```bash
+apt-get update &&
+DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates curl unzip python3 jq &&
 pasta=$(mktemp -d) &&
 cd "$pasta" &&
-curl -fL -o TurboGH.zip https://github.com/PhoenixxZ2023/TurboGH/archive/2d651f29f79c9640d197544cfde2c99baca4ac0e.zip &&
+curl -fL -o TurboGH.zip https://github.com/PhoenixxZ2023/TurboGH/archive/0569779125e04324ccc10b6523badb1b8a6161f7.zip &&
 unzip -q TurboGH.zip &&
-cd TurboGH-2d651f29f79c9640d197544cfde2c99baca4ac0e &&
+cd TurboGH-0569779125e04324ccc10b6523badb1b8a6161f7 &&
 python3 tools/verify_all.py &&
 bash install.sh
 ```
 
-**DIGITE `INSTALAR` PARA CONFIRMAR E `menu` PARA ABRIR O PAINEL. A INSTALAÇÃO INICIAL MANTÉM OS SERVIÇOS OPCIONAIS DESATIVADOS.**
+**APÓS A INSTALAÇÃO, DIGITE `menu` PARA ABRIR O PAINEL. A INSTALAÇÃO INICIAL MANTÉM OS SERVIÇOS OPCIONAIS DESATIVADOS.**
 
 **PARA BAIXAR O BADVPN, USE A OPÇÃO 06 DO MENU E DEPOIS 06 NO SUBMENU. CONFIRME COM `ATUALIZAR`. A OPÇÃO 07 DO SUBMENU CONFERE A INTEGRIDADE. CONSULTE AS [VERSÕES PUBLICADAS](https://github.com/PhoenixxZ2023/TurboGH/releases).**
 
@@ -68,7 +66,7 @@ bash install.sh --check
 sudo bash install.sh
 ```
 
-**DIGITE** `INSTALAR` **PARA CONFIRMAR. PRESSIONE ENTER PARA CANCELAR. O INSTALADOR RECUSA DIRETÓRIOS E COMANDOS EXISTENTES. ELE NÃO MIGRA DADOS.**
+**USE `--check` PARA APENAS VERIFICAR. SEM ARGUMENTOS, A INSTALAÇÃO É AUTOMÁTICA. O INSTALADOR RECUSA DIRETÓRIOS E COMANDOS EXISTENTES. ELE NÃO MIGRA DADOS.**
 
 ## MENU
 
