@@ -25,5 +25,23 @@
       "internal/xhttp/server.go": "c399d8b5b9bc01fa3530f38fde27fbf0e2b0fab0d701d3eea63ce7ca5ae3baa2",
       "internal/xhttp/server_test.go": "e7cb3bf12f884d04988856f4ee2dc4151508dad702976de568694be834a531a6"
     }
+  },
+  "BTUN": {
+    "version": "1.0.44",
+    "command": "cmd/btun-server",
+    "files": {
+      "go.mod": "c793cae95aff27174e655d9eec2af53bd0b82e08b05a8ed36204c3d1aee5b2bf",
+      "cmd/btun-server/main.go": "e98c659308cfd07d72b0006196f5190861d0cb992f4bbbaa0db10693b1fc2ed4",
+      "internal/btun/auth.go": "a9ee8443d81d27205d7570f198974fb7e47c55e53be4a47aa114b6d0039a4d1e",
+      "internal/btun/auth_pam_linux.go": "cca58f978934fea965e0a97535a0a948ce9f676f118e7ec59fb4232c0e4ab602",
+      "internal/btun/auth_pam_stub.go": "0f00d32429f12aa6756f7a7b84474c00e349fd30a21ba583bf06270d391f3c0e",
+      "internal/btun/pool.go": "c4b513157a545f54e7c3c70eb515b49fe00446d334dbb65f1acfa9322baf4ecc",
+      "internal/btun/protocol.go": "8e33fd4c124ce5a6fc4d816acf13317bc4abc0a1dc81c1d02a311c147b29a538",
+      "internal/btun/protocol_test.go": "71bb538135e7220376461593d0ea0a5345accedabf9f8fa020ab9af2e8e86d30",
+      "internal/btun/server.go": "b7fb1ad6077692a52e1b390487cff144fdde2331b9a5d85a32ee7b4a98fd36a7",
+      "internal/btun/server_test.go": "c510d3cc6fb92f63d94ddfb55d1e6818bb0c6cfafbe9c2196e174e274c6939f4",
+      "internal/btun/tun_linux.go": "ba1fd9098746e13408561a7f7461c609412798256f148178f475ff90827d9bd4",
+      "internal/btun/tun_stub.go": "6d2096fe5b0539df353bae083e3bd1de2fe9bf352f2fbca10aea9895fce62e46"
+    }
   }
 }

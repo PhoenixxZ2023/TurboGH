@@ -139,8 +139,8 @@ class Release(unittest.TestCase):
         self.shell('read_settings <(echo BTUN_TCP=7301) BTUN_TCP && [[ $BTUN_TCP == 7301 ]]')
         self.shell('read_settings <(echo BTUN_TCP=bad) BTUN_TCP',False)
 
-    def test_blocked_btun(self):
-        self.shell('approved BTUN',False)
+    def test_unknown_binary(self):
+        self.shell('approved DESCONHECIDO',False)
 
     def test_service(self):
         mocks = 'sleep(){ :; }; systemctl(){ echo 345; }; ss(){ echo "pid=345,"; }; '
@@ -233,12 +233,12 @@ class Release(unittest.TestCase):
             with self.assertRaises(ValueError):
                 artefatos.validate('HCR',arch,data,info)
 
-    def test_unsigned(self):
-        with patch.object(artefatos, 'STORE',self.root), patch.object(artefatos,'KEY',self.root/'key'):
+    def test_missing_or_unknown_module(self):
+        with patch.object(artefatos, 'STORE',self.root):
             with self.assertRaises((OSError, ValueError)):
                 artefatos.check('HCR')
             with self.assertRaises(ValueError):
-                artefatos.check('BTUN')
+                artefatos.check('DESCONHECIDO')
 
     def test_source_filter(self):
         src = self.root/'source'
