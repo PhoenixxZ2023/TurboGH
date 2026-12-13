@@ -72,6 +72,19 @@ class Updates(unittest.TestCase):
         up.restore(self.state/'last',True)
         self.assertFalse(any(self.store.iterdir()))
 
+    def test_confirmacao_curta(self):
+        for answer in ('','s','S','sim','ATUALIZAR','N','n','qualquer'):
+            with self.subTest(answer=answer), patch.object(up,'require_root'), \
+                    patch('builtins.input',return_value=answer), patch.object(up,'apply') as apply:
+                up.main('2')
+                self.assertEqual(apply.called,answer not in ('N','n','qualquer'))
+
+    def test_eof_nao_atualiza(self):
+        with patch.object(up,'require_root'), patch('builtins.input',side_effect=EOFError), \
+                patch.object(up,'apply') as apply, self.assertRaises(EOFError):
+            up.main('2')
+        apply.assert_not_called()
+
     def test_panel_upgrade(self):
         files = deploy.payload()
         original = files['etc/adm-lite/contas.py']

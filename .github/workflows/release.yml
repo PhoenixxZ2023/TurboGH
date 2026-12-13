@@ -71,6 +71,13 @@ jobs:
             chmod +x out/BTUN
             out/BTUN -version
             ldd out/BTUN | grep libpam
+            if [ -c /dev/net/tun ]; then
+              sed -n '/^testar_btun() {/,/^}/p' core/menu-bhttp > "$RUNNER_TEMP/test-btun.sh"
+              sed -i 's|local binary=/usr/local/lib/turbogh/BTUN|local binary="$PWD/out/BTUN"|' "$RUNNER_TEMP/test-btun.sh"
+              sudo bash -ec 'source "$1"; msg() { echo "$2"; }; fail() { echo "$1"; return 1; }; testar_btun' bash "$RUNNER_TEMP/test-btun.sh" <<< S
+            else
+              echo "::warning::Sem dispositivo TUN para testar o BTUN"
+            fi
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
