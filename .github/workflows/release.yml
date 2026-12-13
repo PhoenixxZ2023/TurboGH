@@ -44,7 +44,7 @@ jobs:
           git clone --no-checkout https://github.com/PhoenixxZ2023/badvpn-promax.git bad
           git -C bad checkout --detach fc448e42caa5a8a343f466042b4668838ce1fd8b
           (cd bad && cargo test --locked && cargo build --release --locked)
-          python3 tools/publish.py bad out
+          python3 tools/publish.py bad ./bad out
       - name: HCR
         if: inputs.perfil != 'base'
         env:
