@@ -4,7 +4,47 @@
 
 > **VERSÃO DE TESTE PARA VPS NOVA E ISOLADA. ESTA REVISÃO REDUZ O CONJUNTO DE MÓDULOS INSTALADOS. NÃO ATUALIZE UMA VPS EM PRODUÇÃO COM ELA.**
 
-## VERIFICAÇÃO LOCAL
+## INSTALAÇÃO COM WGET OU CURL • UBUNTU 22.04
+
+**[BAIXAR O PROJETO COMPLETO EM ZIP](https://github.com/PhoenixxZ2023/TurboGH/archive/2d651f29f79c9640d197544cfde2c99baca4ac0e.zip) • [CONFERIR A REVISÃO 2D651F2](https://github.com/PhoenixxZ2023/TurboGH/commit/2d651f29f79c9640d197544cfde2c99baca4ac0e)**
+
+**EM UMA VPS NOVA, ENTRE COMO ROOT E PREPARE AS DEPENDÊNCIAS.**
+
+```bash
+apt-get update && apt-get install -y ca-certificates wget curl unzip python3 jq
+```
+
+**ESCOLHA APENAS UMA OPÇÃO. O INSTALADOR PRECISA DA PASTA COMPLETA.**
+
+### WGET
+
+```bash
+pasta=$(mktemp -d) &&
+cd "$pasta" &&
+wget -O TurboGH.zip https://github.com/PhoenixxZ2023/TurboGH/archive/2d651f29f79c9640d197544cfde2c99baca4ac0e.zip &&
+unzip -q TurboGH.zip &&
+cd TurboGH-2d651f29f79c9640d197544cfde2c99baca4ac0e &&
+python3 tools/verify_all.py &&
+bash install.sh
+```
+
+### CURL
+
+```bash
+pasta=$(mktemp -d) &&
+cd "$pasta" &&
+curl -fL -o TurboGH.zip https://github.com/PhoenixxZ2023/TurboGH/archive/2d651f29f79c9640d197544cfde2c99baca4ac0e.zip &&
+unzip -q TurboGH.zip &&
+cd TurboGH-2d651f29f79c9640d197544cfde2c99baca4ac0e &&
+python3 tools/verify_all.py &&
+bash install.sh
+```
+
+**DIGITE `INSTALAR` PARA CONFIRMAR E `menu` PARA ABRIR O PAINEL. A INSTALAÇÃO INICIAL MANTÉM OS SERVIÇOS OPCIONAIS DESATIVADOS.**
+
+**PARA BAIXAR O BADVPN, USE A OPÇÃO 06 DO MENU E DEPOIS 06 NO SUBMENU. CONFIRME COM `ATUALIZAR`. A OPÇÃO 07 DO SUBMENU CONFERE A INTEGRIDADE. CONSULTE AS [VERSÕES PUBLICADAS](https://github.com/PhoenixxZ2023/TurboGH/releases).**
+
+## VERIFICAÇÃO LOCAL COM GIT
 
 **USE UMA CÓPIA COMPLETA DE UMA REVISÃO CONFERIDA. VERIFIQUE O IDENTIFICADOR DO COMMIT NO GITHUB ANTES DE EXECUTAR QUALQUER ARQUIVO.**
 
