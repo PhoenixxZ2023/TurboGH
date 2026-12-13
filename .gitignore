@@ -36,3 +36,7 @@ lista*
 *.pem
 id_rsa*
 token.sh
+
+# O par do SlowDNS pertence exclusivamente à VPS
+/Plugins/server.key
+/Plugins/server.pub

@@ -11,8 +11,6 @@ _check3=$7
 _check4=$8
 _check5=$9
 
-archivo_local="/bin/ejecutar/msg"
-archivo_remoto="https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/styles/styles.cpp"
 
 show_quit(){
 
@@ -233,36 +231,6 @@ del(){
   done
 }
 
-# Verificar si la configuración ya ha sido aplicada
-if [[ $(sysctl -n net.ipv6.conf.all.disable_ipv6) -eq 1 &&
-      $(sysctl -n net.ipv6.conf.default.disable_ipv6) -eq 1 &&
-      $(sysctl -n net.ipv6.conf.lo.disable_ipv6) -eq 1 ]]; then
-	  clear&&clear
-else
-# Desactivar la configuración IPv6
-    sysctl -w net.ipv6.conf.all.disable_ipv6=1 \
-           -w net.ipv6.conf.default.disable_ipv6=1 \
-           -w net.ipv6.conf.lo.disable_ipv6=1 &> /dev/null
-fi
-
-
-if [[ -n "$archivo_remoto" ]]; then
-	hash_remoto=$(wget -q -T 5 -O - "$archivo_remoto" 2>/dev/null | md5sum | awk '{print $1}')
-else
-    hash_remoto="null"
-fi
-
-if [[ -n "$archivo_local" ]]; then
-    hash_local=$(md5sum "$archivo_local" 2>/dev/null | awk '{print $1}')
-else
-    hash_local="null"
-fi
-
-
-if [ "$hash_local" != "$hash_remoto" ]; then
-    echo -e "=== LOCAL ${hash_local} ==== \n === ONLINE ${hash_remoto} ==== \n ========================\n" >> /root/stilos.log
-    #curl -o "$archivo_local" "$archivo_remoto" &> /dev/null
-fi
 
 
 cor[0]="\033[0m"

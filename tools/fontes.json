@@ -1,0 +1,29 @@
+{
+  "HCR": {
+    "version": "98769b529d6313c95bfdc7096cde1e866fa1a793",
+    "command": "cmd/hcr-server",
+    "files": {
+      "go.mod": "c793cae95aff27174e655d9eec2af53bd0b82e08b05a8ed36204c3d1aee5b2bf",
+      "cmd/hcr-server/main.go": "139a8fb8179dd1783cdc16d9130364b0b754a5987302c3fa1c7b7dc58a1663f3",
+      "internal/hcr/protocol.go": "d190dd557a40f8b0e1778161e4a80bcae3802043b9a1fe31cd37b831fe57af10",
+      "internal/hcr/protocol_test.go": "dc63b019437d711747c7fd4b03d89bd2b52e444726f126c6da32efce661bbac5",
+      "internal/hcr/server.go": "8b542c08a5814ecb22da945237071a4e4114054ce5ba1aa218cbc48625c270b0",
+      "internal/hcr/server_limits_test.go": "31d25948d8b527fbf4e327efaf7f4831bddee7a7e209bfe93b7283f28b1ca313"
+    }
+  },
+  "BHTTP": {
+    "version": "1.0.44",
+    "command": "cmd/bilola-server",
+    "files": {
+      "go.mod": "c793cae95aff27174e655d9eec2af53bd0b82e08b05a8ed36204c3d1aee5b2bf",
+      "cmd/bilola-server/main.go": "a8f7ee8f45616d86403efa1975c12085efc0adea8a0fdde96e31ed83debda1bd",
+      "internal/bhttp/protocol.go": "a513d1bdab5d94d5068567028cb31f6fe96e57bc9f1c05ab15008ca07fc83e81",
+      "internal/bhttp/protocol_test.go": "93c07a4cb8431d56cded7fdf10daf6dae39d6033b4b798f00805de82a8eddf13",
+      "internal/bhttp/server.go": "dd2cc343574c17e9bda7525c0a23bed1cd6e39fb215634193837e28d45814447",
+      "internal/bhttp/session.go": "69897e7c7b1b16e2435ba4325d17243c65a5793e29f020902b567b70a7b317e8",
+      "internal/bhttp/v2_test.go": "89f76c648234781c9881bbe84716a68c846d203dda6767de0e09a1e0c9092510",
+      "internal/xhttp/server.go": "c399d8b5b9bc01fa3530f38fde27fbf0e2b0fab0d701d3eea63ce7ca5ae3baa2",
+      "internal/xhttp/server_test.go": "e7cb3bf12f884d04988856f4ee2dc4151508dad702976de568694be834a531a6"
+    }
+  }
+}

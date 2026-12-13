@@ -11,9 +11,8 @@ export PATH
 SERVICE_NAME="hcr-server"
 SYSTEMD_DIR="/etc/systemd/system"
 UNIT_PATH="${SYSTEMD_DIR}/${SERVICE_NAME}.service"
-BIN_PATH="/bin/HCR"
-BIN_URL="https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/Plugins/HCR"
-CONFIG_DIR="/etc/hcr"
+BIN_PATH=/usr/local/lib/turbogh/HCR
+CONFIG_DIR="/etc/ADMcgh/hcr"
 CONFIG_FILE="${CONFIG_DIR}/hcr.conf"
 CERT_PATH="${CONFIG_DIR}/hcr.crt"
 KEY_PATH="${CONFIG_DIR}/hcr.key"
@@ -27,21 +26,11 @@ require_root() {
     exit 1
 }
 
-manage_iptables() {
-    local action=$1
-    local port=$2
-    
-    # Limpiamos reglas duplicadas previas
-    while iptables -D INPUT -p tcp -m tcp --dport "$port" -j ACCEPT 2>/dev/null; do true; done
-    
-    if [[ "$action" == "add" ]]; then
-        iptables -A INPUT -p tcp -m tcp --dport "$port" -j ACCEPT
-    fi
-}
+source "$(dirname -- "${BASH_SOURCE[0]}")/service-guard.sh" || exit 1
 
 load_config() {
     if [[ -f "$CONFIG_FILE" ]]; then
-        source "$CONFIG_FILE"
+        read_settings "$CONFIG_FILE" LISTEN_PORT TARGET_PORT TRANSPORT_MODE MAX_DL_FRAME DL_POLL_TIMEOUT MAX_SESSIONS
     else
         # Valores por defecto solicitados
         LISTEN_PORT="8880"
@@ -70,9 +59,7 @@ generate_cert() {
         echo -e "\033[1;33m GERANDO CERTIFICADO TLS AUTOASSINADO...\033[0m"
         # Verificar si openssl está instalado
         if ! command -v openssl &> /dev/null; then
-            echo -e "\033[1;36m INSTALANDO OPENSSL...\033[0m"
-            apt-get update -y > /dev/null 2>&1
-            apt-get install openssl -y > /dev/null 2>&1
+            fail "INSTALE OPENSSL ANTES DE ATIVAR TLS"
         fi
         openssl req -x509 -newkey rsa:2048 -nodes -keyout "$KEY_PATH" -out "$CERT_PATH" -days 3650 -subj "/CN=hcr-server" 2>/dev/null
         chmod 600 "$KEY_PATH"
@@ -83,12 +70,15 @@ generate_cert() {
 }
 
 render_service() {
-    local tls_args=""
-    if [[ "$TRANSPORT_MODE" == "tls" || "$TRANSPORT_MODE" == "auto" ]]; then
-        tls_args=" --tls-cert ${CERT_PATH} --tls-key ${KEY_PATH}"
+    local tls_args="" credential_lines=""
+    if [[ "$TRANSPORT_MODE" == tls || "$TRANSPORT_MODE" == auto ]]; then
+        credential_lines="LoadCredential=cert:$CERT_PATH
+LoadCredential=key:$KEY_PATH"
+        tls_args=" --tls-cert %d/cert --tls-key %d/key"
     fi
 
     cat <<EOF > "$UNIT_PATH"
+# TurboGH local
 [Unit]
 Description=HCR relay
 Wants=network-online.target
@@ -98,10 +88,11 @@ StartLimitBurst=3
 
 [Service]
 Type=exec
-User=root
-Group=root
-WorkingDirectory=${CONFIG_DIR}
-ExecStart=${BIN_PATH} --listen 0.0.0.0:${LISTEN_PORT} --target 127.0.0.1:${TARGET_PORT} --transport ${TRANSPORT_MODE}${tls_args} --max-sessions-per-ip 32 --max-connections 2048  --max-download-frame ${MAX_DL_FRAME} --download-poll-timeout ${DL_POLL_TIMEOUT} 
+DynamicUser=yes
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+${credential_lines}
+ExecStart=${BIN_PATH} --listen 0.0.0.0:${LISTEN_PORT} --target 127.0.0.1:${TARGET_PORT} --transport ${TRANSPORT_MODE}${tls_args} --max-sessions-per-ip 32 --max-connections 2048  --max-download-frame ${MAX_DL_FRAME} --download-poll-timeout ${DL_POLL_TIMEOUT}
 Restart=on-failure
 RestartSec=5s
 TimeoutStopSec=15s
@@ -133,12 +124,15 @@ EOF
 }
 
 apply_changes() {
+    begin_change "$SERVICE_NAME" "$CONFIG_FILE"
     save_config
     if [[ "$TRANSPORT_MODE" == "tls" || "$TRANSPORT_MODE" == "auto" ]]; then
         generate_cert
     fi
     render_service
-    systemctl restart "${SERVICE_NAME}"
+    systemctl restart "${SERVICE_NAME}" || exit 1
+    healthy "${SERVICE_NAME}" tcp:$LISTEN_PORT || exit 1
+    finish_change
     msg -bar3 2>/dev/null || echo "---------------------------------------"
     echo -e "\033[1;32m [OK] SERVIÇO ATUALIZADO E REINICIADO.\033[0m"
     sleep 2
@@ -152,19 +146,9 @@ install_hcr() {
     msg -bar3 2>/dev/null || echo "---------------------------------------"
     echo -e "\033[1;36m      INSTALAÇÃO DO SERVIDOR HCR\033[0m"
     msg -bar3 2>/dev/null || echo "---------------------------------------"
-    
-    if [[ -f "$BIN_PATH" ]]; then
-        rm -f "$BIN_PATH"
-    fi
 
-    echo -e "\033[1;33m BAIXANDO BINÁRIO DE HCR...\033[0m"
-    if ! wget -q -O "$BIN_PATH" "$BIN_URL"; then
-        echo -e "\033[1;31m ERRO AO BAIXAR O BINÁRIO.\033[0m"
-        exit 1
-    fi
-    chmod +x "$BIN_PATH"
     mkdir -p "$CONFIG_DIR"
-    
+
     # Configuración de variables (Valores por defecto del prompt)
     MAX_DL_FRAME="16384"
     DL_POLL_TIMEOUT="8s"
@@ -186,6 +170,9 @@ install_hcr() {
         1|*) TRANSPORT_MODE="plain" ;;
     esac
 
+    free_port tcp "$LISTEN_PORT"
+    valid_port "$TARGET_PORT"
+    begin_change "$SERVICE_NAME" "$CONFIG_FILE"
     save_config
 
     if [[ "$TRANSPORT_MODE" == "tls" ]]; then
@@ -194,10 +181,11 @@ install_hcr() {
     fi
 
     render_service
-    manage_iptables "add" "$LISTEN_PORT"
 
-    systemctl enable --now "${SERVICE_NAME}" >/dev/null 2>&1
-    
+    systemctl enable --now "${SERVICE_NAME}" || exit 1
+    healthy "${SERVICE_NAME}" tcp:$LISTEN_PORT || exit 1
+    finish_change
+
     echo ""
     echo -e "\033[1;32m INSTALAÇÃO CONCLUÍDA COM SUCESSO.\033[0m"
     sleep 3
@@ -205,15 +193,13 @@ install_hcr() {
 
 uninstall_hcr() {
     load_config
-    systemctl stop "${SERVICE_NAME}" 2>/dev/null || true
-    systemctl disable "${SERVICE_NAME}" 2>/dev/null || true
+    systemctl stop "${SERVICE_NAME}"
+    systemctl disable "${SERVICE_NAME}"
     rm -f "$UNIT_PATH"
     systemctl daemon-reload
-    
-    rm -f "$BIN_PATH"
-    manage_iptables "remove" "${LISTEN_PORT:-8880}"
-    rm -rf "$CONFIG_DIR"
-    
+
+    rm -f "$CONFIG_FILE" "$CERT_PATH" "$KEY_PATH"
+
     msg -bar3 2>/dev/null || echo "---------------------------------------"
     echo -e "\033[1;31m [!] SERVIDOR HCR DESINSTALADO POR COMPLETO.\033[0m"
     sleep 2
@@ -225,26 +211,26 @@ uninstall_hcr() {
 show_menu() {
     while true; do
         load_config
-        local estado="\033[0;31mDetenido\033[0m"
-        if systemctl is-active --quiet "${SERVICE_NAME}" 2>/dev/null; then 
-            estado="\033[0;32mActivo\033[0m"
+        local estado="\033[0;31mPARADO\033[0m"
+        if systemctl is-active --quiet "${SERVICE_NAME}" 2>/dev/null; then
+            estado="\033[0;32mATIVO\033[0m"
         fi
 
         clear
         msg -bar3 2>/dev/null || echo "======================================================"
         echo -e "\033[1;35m         MENU SERVIDOR HCR - ESTADO: $estado\033[0m"
         msg -bar3 2>/dev/null || echo "======================================================"
-        
+
         # Formato de 2 columnas estilo Matriz
         echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ${flech} ${cor[3]}PORTA DE INJEÇÃO \033[1;32m[${LISTEN_PORT}]\033[1;33m \033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m ${flech} ${cor[3]}PORTA DE DESTINO \033[1;32m[${TARGET_PORT}]\033[0m"
         echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;33m ${flech} ${cor[3]}QUADRO MÁXIMO \033[1;32m[${MAX_DL_FRAME}]\033[1;33m     \033[1;35m [\033[1;36m4\033[1;35m]\033[1;33m ${flech} ${cor[3]}TEMPO LIMITE \033[1;32m[${DL_POLL_TIMEOUT}]\033[0m"
         echo -e "\033[1;35m [\033[1;36m5\033[1;35m]\033[1;33m ${flech} ${cor[3]}MODO: \033[1;32m[${TRANSPORT_MODE}]\033[1;33m          \033[1;35m [\033[1;36m6\033[1;35m]\033[1;33m ${flech} ${cor[3]}INICIAR/PARAR \033[0m"
         echo -e "\033[1;35m [\033[1;36m7\033[1;35m]\033[1;33m ${flech} ${cor[3]}DESINSTALAR HCR          \033[1;35m [\033[1;36m8\033[1;35m]\033[1;33m ${flech} ${cor[3]}VER LOGS (TEMPO REAL)\033[0m"
-        
+
         # Opción Salir
         echo -e "\033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ${flech} $(msg -bra "\033[1;41m[ VOLTAR ]\e[0m" 2>/dev/null || echo "\033[1;41m[ VOLTAR ]\e[0m")"
         msg -bar3 2>/dev/null || echo "======================================================"
-        
+
         read -p "$(echo -e "\033[1;33m SELECIONE UMA OPÇÃO: \033[0m")" opt
 
         case $opt in
@@ -252,9 +238,8 @@ show_menu() {
                 echo ""
                 read -p "$(echo -e "\033[1;33m NOVA PORTA DE INJEÇÃO: \033[0m")" new_port
                 if [[ -n "$new_port" && "$new_port" =~ ^[0-9]+$ ]]; then
-                    manage_iptables "remove" "$LISTEN_PORT"
+                    free_port tcp "$new_port" || continue
                     LISTEN_PORT="$new_port"
-                    manage_iptables "add" "$LISTEN_PORT"
                     apply_changes
                 fi
                 ;;
@@ -262,6 +247,7 @@ show_menu() {
                 echo ""
                 read -p "$(echo -e "\033[1;33m NOVA PORTA DE REDIRECIONAMENTO: \033[0m")" new_target
                 if [[ -n "$new_target" && "$new_target" =~ ^[0-9]+$ ]]; then
+                    valid_port "$new_target" || continue
                     TARGET_PORT="$new_target"
                     apply_changes
                 fi
@@ -269,7 +255,7 @@ show_menu() {
             3)
                 echo ""
                 read -p "$(echo -e "\033[1;33m NOVO TAMANHO MÁXIMO DO QUADRO DE DOWNLOAD (EX. 16384): \033[0m")" new_max
-                if [[ -n "$new_max" && "$new_max" =~ ^[0-9]+$ ]]; then
+                if [[ -n "$new_max" && "$new_max" =~ ^[1-9][0-9]{0,8}$ ]]; then
                     MAX_DL_FRAME="$new_max"
                     apply_changes
                 fi
@@ -277,7 +263,7 @@ show_menu() {
             4)
                 echo ""
                 read -p "$(echo -e "\033[1;33m NOVO TEMPO LIMITE DE ESPERA PELO DOWNLOAD (EX. 8s): \033[0m")" new_timeout
-                if [[ -n "$new_timeout" ]]; then
+                if [[ "$new_timeout" =~ ^[1-9][0-9]{0,4}(ms|s)$ ]]; then
                     DL_POLL_TIMEOUT="$new_timeout"
                     apply_changes
                 fi
@@ -285,8 +271,8 @@ show_menu() {
             5)
                 echo ""
                 echo -e "\033[1;33m MODO ATUAL:\033[1;32m $TRANSPORT_MODE \033[0m"
-                echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ALTERAR A PLAIN\033[0m"
-                echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m ALTERAR A TLS (GENERARÁ CERTS SE NÃO EXISTEM)\033[0m"
+                echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ALTERAR PARA SEM TLS\033[0m"
+                echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m ALTERAR PARA TLS (GERAR CERTIFICADOS SE NECESSÁRIO)\033[0m"
                 read -p "$(echo -e "\033[1;33m SELECIONE UMA OPÇÃO: \033[0m")" trans_opt
                 if [[ "$trans_opt" == "1" ]]; then
                     TRANSPORT_MODE="plain"
@@ -302,7 +288,8 @@ show_menu() {
                     systemctl stop "${SERVICE_NAME}"
                     echo -e "\033[1;31m [!] SERVIÇO PARADO.\033[0m"
                 else
-                    systemctl start "${SERVICE_NAME}"
+                    systemctl start "${SERVICE_NAME}" || exit 1
+                    healthy "${SERVICE_NAME}" tcp:$LISTEN_PORT || exit 1
                     echo -e "\033[1;32m [OK] SERVIÇO INICIADO.\033[0m"
                 fi
                 sleep 2
@@ -340,6 +327,8 @@ show_menu() {
 # Ejecución Principal
 # ==========================================
 require_root
+owned_unit "$SERVICE_NAME"
+approved HCR
 
 if [[ ! -f "$BIN_PATH" || ! -f "$UNIT_PATH" ]]; then
     install_hcr
