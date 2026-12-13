@@ -9,9 +9,12 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch, call
 
+import hashlib
+import build_protocol
 import deploy
 from deploy import ROOT
 sys.path.insert(0, str(ROOT/'core'))
+import artefatos
 import contas
 import maintain
 
@@ -136,8 +139,8 @@ class Release(unittest.TestCase):
         self.shell('read_settings <(echo BTUN_TCP=7301) BTUN_TCP && [[ $BTUN_TCP == 7301 ]]')
         self.shell('read_settings <(echo BTUN_TCP=bad) BTUN_TCP',False)
 
-    def test_arm(self):
-        self.shell('uname(){ echo aarch64; }; approved HCR',False)
+    def test_blocked_btun(self):
+        self.shell('approved BTUN',False)
 
     def test_service(self):
         mocks = 'sleep(){ :; }; systemctl(){ echo 345; }; ss(){ echo "pid=345,"; }; '
@@ -177,8 +180,11 @@ class Release(unittest.TestCase):
     def test_menu(self):
         self.install()
         code = (self.base/'menu').read_text().replace('/etc/adm-lite',str(self.base)).replace('(( EUID == 0 ))','true')
+        accounts = self.base/'contas.py'
+        accounts.write_text(accounts.read_text().replace('/etc/adm-lite',str(self.base)))
         result = subprocess.run(['bash','-c',code],input='1\n4\n0\n5\n0\n0\n',
                                 text=True,capture_output=True,timeout=3,check=True)
+        self.assertEqual(result.stderr,'')
         self.assertIn('USUÁRIOS SSH',result.stdout)
         self.assertIn('BHTTP E BTUN',result.stdout)
 
@@ -190,6 +196,114 @@ class Release(unittest.TestCase):
         with self.assertRaises(ValueError):
             maintain.verify(self.root,True)
         self.assertTrue(target.exists())
+
+    def test_online(self):
+        rows = ['1002 sshd sshd: ana@notty', '1002 sshd-session sshd-session: ana@pts/1',
+                '0 sshd sshd: ana [priv]', '1002 bash sshd: ana@notty',
+                '1011 sshd sshd: ana@pts/0', '1002 sshd sshd: ana2@notty',
+                '1011 sshd sshd: bia@pts/1', '1003 sshd sshd: outro@pts/3']
+        self.assertEqual(contas.sessions(rows, {'1002':'ana','1011':'bia'}), {'ana':2,'bia':1})
+
+    def test_extend(self):
+        self.install()
+        user = SimpleNamespace(pw_uid=1005,pw_name='ana',pw_shell='/bin/false',pw_gecos='TurboGH')
+        with patch.object(contas,'BASE',self.base/'userDIR'), patch.object(contas.pwd,'getpwnam',return_value=user), patch.object(contas,'run') as run:
+            contas.save(user,'2090-01-10')
+            contas.manage('10','ana','3')
+            run.assert_called_once_with('chage','-E','2090-01-13','ana')
+            contas.save(user,'2000-01-01')
+            contas.manage('10','ana','5')
+            target = str(contas.date.today()+contas.timedelta(days=5))
+            self.assertEqual(run.call_args,call('chage','-E',target,'ana'))
+
+    def test_architecture(self):
+        for arch, machine in artefatos.MACHINES.items():
+            data = bytearray(64)
+            data[:6] = b'\x7fELF\x02\x01'
+            data[18:20] = machine.to_bytes(2,'little')
+            info = dict(name='HCR',arch=arch,source='mock',version='1',license='test',
+                        sha256=hashlib.sha256(data).hexdigest())
+            artefatos.validate('HCR',arch,data,info)
+            with self.assertRaises(ValueError):
+                artefatos.validate('HCR',arch,data+b'x',info)
+            with self.assertRaises(ValueError):
+                artefatos.validate('BHTTP',arch,data,info)
+            data[18]=1
+            info['sha256']=hashlib.sha256(data).hexdigest()
+            with self.assertRaises(ValueError):
+                artefatos.validate('HCR',arch,data,info)
+
+    def test_unsigned(self):
+        with patch.object(artefatos, 'STORE',self.root), patch.object(artefatos,'KEY',self.root/'key'):
+            with self.assertRaises((OSError, ValueError)):
+                artefatos.check('HCR')
+            with self.assertRaises(ValueError):
+                artefatos.check('BTUN')
+
+    def test_source_filter(self):
+        src = self.root/'source'
+        src.mkdir()
+        (src/'go.mod').write_bytes(b'fixture')
+        (src/'extra.go').write_text('unused')
+        spec = {'files':{'go.mod':hashlib.sha256(b'fixture').hexdigest()}}
+        with patch.dict(build_protocol.SOURCES, {'fixture':spec}):
+            build_protocol.stage('fixture',src,self.root/'build')
+            self.assertFalse((self.root/'build/extra.go').exists())
+            (src/'go.mod').write_bytes(b'other')
+            with self.assertRaises(ValueError):
+                build_protocol.stage('fixture',src,self.root/'build2')
+
+    def test_bad_port_busy(self):
+        self.install()
+        script = (self.base/'menu-badvpn').read_text()
+        script = script.replace('(( EUID == 0 ))','true').replace('/etc/ADMcgh',str(self.root/'etc/ADMcgh'))
+        script = script.replace('unit=turbogh-udpgw', '''ss(){ echo busy; }
+systemctl(){ touch unexpected; return 1; }
+owned_unit(){ :; }
+unit=turbogh-udpgw''')
+        (self.base/'sim').write_text(script)
+        r = subprocess.run(['bash','sim'], cwd=self.base,input='1\n7300\n',text=True,capture_output=True)
+        self.assertNotEqual(r.returncode,0)
+        self.assertIn('PORTA OCUPADA', r.stderr)
+        self.assertFalse((self.base/'unexpected').exists())
+        self.assertFalse((self.root/'etc/ADMcgh/udpgw.conf').exists())
+
+    def test_unit_generation(self):
+        self.install()
+        units = self.root/'units'
+        units.mkdir()
+        for module, command, name in [
+                ('menu-hcr', 'load_config; TRANSPORT_MODE=tls; render_service', 'hcr-server'),
+                ('menu-bhttp','load_bhttp_conf; render_bhttp_service','bhttp'),
+                ('menu-badvpn','configure 7300','turbogh-udpgw')]:
+            body = (self.base/module).read_text()
+            end = {'menu-hcr':'\nrequire_root\n','menu-bhttp':'\nmain_menu\n',
+                   'menu-badvpn':'\nwhile true; do'}[module]
+            body = body.split(end)[0].replace('(( EUID == 0 ))','true')
+            body = body.replace('/etc/systemd/system',str(units)).replace('/etc/ADMcgh',str(self.root/'etc/ADMcgh'))
+            (self.base/'generate').write_text(body+"""
+systemctl(){ :; }
+approved(){ :; }
+free_port(){ :; }
+begin_change(){ :; }
+healthy(){ :; }
+finish_change(){ :; }
+"""+command+'\n')
+            subprocess.run(['bash','generate'],cwd=self.base,check=True,capture_output=True)
+            unit = (units/(name+'.service')).read_text()
+            self.assertIn('DynamicUser=yes', unit)
+            self.assertIn('ExecStart=/usr/local/lib/turbogh/',unit)
+            self.assertNotIn('User=root',unit)
+            if name=='turbogh-udpgw':
+                self.assertIn('--listen-addr 127.0.0.1:7300',unit)
+                self.assertNotIn('0.0.0.0',unit)
+            elif name=='hcr-server':
+                self.assertIn('LoadCredential=key:',unit)
+                self.assertIn('--tls-key %d/key',unit)
+
+    def test_incomplete_settings(self):
+        self.shell("read_settings <(echo BHTTP_PORT=80) BHTTP_PORT BHTTP_SSH",False)
+        self.shell("read_settings <(printf 'BHTTP_PORT=80\\nBHTTP_PORT=81\\n') BHTTP_PORT",False)
 
     def test_no_remote_code(self):
         for data in self.files.values():

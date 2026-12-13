@@ -22,10 +22,10 @@
 | TG-14 | Publicação automática do site retirada. | Nginx existente preservado. |
 | TG-15 | Remoção limitada ao manifesto com hashes e lista permitida. | Arquivo alterado bloqueia remoção. Dados e serviços permanecem. |
 | TG-16 | Operações usam o nome e conferem UID, shell e identificação. | Teste com duas contas simuladas. Troca de senha preserva validade. |
-| TG-17 | BTUN propõe 7301. Consulta de ocupação antes da gravação. | Testar coexistência com BadVPN real. |
+| TG-17 | BTUN completo suspenso. BadVPN verifica a porta TCP antes da gravação. | Testar coexistência com BadVPN real. |
 | TG-18 | TCP e UDP independentes. Sem exclusão de regras. | Testar troca com tráfego e retorno após falha. |
 | TG-19 | Unidades distribuídas usam DynamicUser. Hysteria continua excluído. | Confirmar compatibilidade e acesso às credenciais TLS em systemd. |
-| TG-20 | ARM64 sem artefato aprovado é recusado para os três protocolos. | Distribuição ARM64 ainda pendente. |
+| TG-20 | Arquitetura conferida pelo cabeçalho ELF e metadados assinados. | Execução em ARM64 ainda pendente. |
 | TG-21 | Um gerenciador por protocolo. Confere PID e escuta. Tenta restaurar unidade e configuração em falha. | Simulações de serviço e retorno. Falta teste real. |
 | TG-22 | Modelo JSON válido e alterações via jq em temporário. | Teste de falha preserva conteúdo inicial. Hysteria segue fora do pacote. |
 | TG-23 | Quatro fontes ajustadas para Python 3. | Compilação verificada. Geradores antigos e tráfego não homologados. |
@@ -37,9 +37,8 @@
 
 ## ARTEFATOS OPCIONAIS
 
-**Não há chaveiro nem versões assinadas fornecidas nesta revisão.** O bloqueio de instalação é intencional. Apenas o administrador deve provisionar um chaveiro confiável em `/etc/turbogh/trusted.gpg`. A validação usa gpgv. Para cada nome HCR, BHTTP ou BTUN, o diretório `/usr/local/lib/turbogh` deve conter o executável, o documento correspondente com extensão `.json` e sua assinatura destacada `.json.sig`. O documento deve identificar name, arch, version, source, license e sha256. A verificação exige ELF x86_64. Uma assinatura local improvisada não comprova procedência.
-
-**Requisitos dos módulos opcionais** incluem ss, systemd e OpenSSL para TLS. Os serviços escutam em todas as interfaces IPv4. Defina previamente o acesso no firewall. Teste com console de recuperação e sem outros painéis. A redução de privilégios pode exigir adaptações nos binários.
+**Não há chaveiro nem versões assinadas fornecidas nesta revisão.** Consulte [compilação e validação dos módulos](modulos.md) para os requisitos do chaveiro, dos arquivos e dos serviços.
+HCR e BHTTP escutam em todas as interfaces IPv4. Defina previamente o acesso no firewall. BadVPN fica restrito ao endereço local. Teste com console de recuperação e sem outros painéis.
 
 ## CRITÉRIO PARA INTEGRAÇÃO
 

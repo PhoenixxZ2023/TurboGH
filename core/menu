@@ -9,20 +9,20 @@ accounts() {
     local choice name days
     while true; do
         title 'TURBOGH • USUÁRIOS SSH' '01  CRIAR' '02  REMOVER' '03  ALTERAR SENHA' \
-          '04  LISTAR' '05  SESSÕES' '06  RENOVAR A PARTIR DE HOJE' '07  DESBLOQUEAR SENHA' \
-          '08  BLOQUEAR SENHA' '09  EXPORTAR METADADOS LOCAIS' '00  VOLTAR'
+          '04  LISTAR' '05  USUÁRIOS ONLINE' '06  RENOVAR A PARTIR DE HOJE' '07  DESBLOQUEAR SENHA' \
+          '08  BLOQUEAR SENHA' '09  EXPORTAR METADADOS LOCAIS' '10  ACRESCENTAR DIAS' '00  VOLTAR'
         read -rp 'OPÇÃO ► ' choice || return
         case "$choice" in
             0|00) return ;;
             4|04) python3 -I contas.py list; continue ;;
-            5|05) who; continue ;;
+            5|05) python3 -I contas.py online; continue ;;
             9|09) bash /etc/ADMcgh/bin/m_backup.sh; continue ;;
-            1|01|2|02|3|03|6|06|7|07|8|08) ;;
+            1|01|2|02|3|03|6|06|7|07|8|08|10) ;;
             *) continue ;;
         esac
         read -rp 'USUÁRIO ► ' name || return
         case "$choice" in
-            1|01|6|06)
+            1|01|6|06|10)
                 read -rp 'VALIDADE EM DIAS ► ' days || return
                 python3 -I contas.py "${choice#0}" "$name" "$days" ;;
             2|02)
@@ -34,19 +34,34 @@ accounts() {
 }
 while true; do
     title '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━' 'TURBOGH • GERENCIADOR DE VPS • TESTE' \
-      '01  GERENCIAR USUÁRIOS SSH' '02  CONSULTAR MEMÓRIA' '03  SESSÕES ATIVAS' \
+      '01  GERENCIAR USUÁRIOS SSH' '02  CONSULTAR MEMÓRIA' '03  USUÁRIOS ONLINE' \
       '04  SERVIÇOS DO TURBOGH' '05  PROTOCOLOS' '06  VERIFICAR INSTALAÇÃO OU REMOVER' '00  SAIR'
     read -rp 'OPÇÃO ► ' choice || exit 0
     case "$choice" in
         0|00) exit 0 ;;
         1|01) accounts ;;
         2|02) free -h ;;
-        3|03) who ;;
-        4|04) systemctl --no-pager status hcr-server btun bhttp ;;
+        3|03) python3 -I contas.py online ;;
+        4|04) systemctl --no-pager status hcr-server bhttp turbogh-udpgw ;;
         5|05)
-            title '36  BHTTP E BTUN' '37  HCR' '00  VOLTAR'
+            title '01  OPENSSH • DIAGNÓSTICO' '02  DROPBEAR • ESTADO' '04  SSL/TLS • CERTIFICADO HCR' \
+              '22  BADVPN LOCAL' '24  FAIL2BAN • ESTADO' '27  DETALHES DA VPS' \
+              '31  REINICIAR SERVIÇO DO TURBOGH' '33  FIREWALL • CONSULTAR' \
+              '36  BHTTP E BTUN' '37  HCR' '38  VALIDAR BINÁRIOS' '00  VOLTAR'
             read -rp 'OPÇÃO ► ' module || exit 0
             case "$module" in
+                1|01) sshd -t && title 'SINTAXE SSH VÁLIDA'; systemctl --no-pager status ssh || systemctl --no-pager status sshd ;;
+                2|02) systemctl --no-pager status dropbear ;;
+                4|04) openssl x509 -in /etc/ADMcgh/hcr/hcr.crt -noout -subject -dates -fingerprint -sha256 -checkend 604800 ;;
+                22) bash ./menu-badvpn ;;
+                24) systemctl --no-pager status fail2ban ;;
+                27) title 'SISTEMA E ARQUITETURA'; uname -srmo; uptime; free -h; df -h /; title 'PORTAS LOCAIS'; ss -Hlntu ;;
+                31) bash ./service-guard.sh restart ;;
+                33)
+                    if command -v ufw >/dev/null; then ufw status verbose
+                    elif command -v nft >/dev/null; then nft list ruleset
+                    else iptables-save; fi ;;
+                38) for binary in HCR BHTTP badvpn-udpgw; do python3 -I artefatos.py "$binary"; done ;;
                 36) bash ./menu-bhttp ;;
                 37) bash ./menu-hcr ;;
             esac ;;

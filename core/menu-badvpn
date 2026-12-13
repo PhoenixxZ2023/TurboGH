@@ -1,0 +1,73 @@
+#!/bin/bash
+set -eo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+source "$(dirname -- "${BASH_SOURCE[0]}")/service-guard.sh"
+(( EUID == 0 )) || exit 1
+unit=turbogh-udpgw
+path=/etc/systemd/system/$unit.service
+conf=/etc/ADMcgh/udpgw.conf
+
+configure() {
+    local port=$1
+    free_port tcp "$port" || return 1
+    approved badvpn-udpgw || return 1
+    begin_change "$unit" "$conf"
+    printf 'UDPGW_PORT="%s"\n' "$port" > "$conf"
+    cat >"$path" <<UNIT
+# TurboGH local
+[Unit]
+Description=TurboGH UDPGW local
+After=network.target
+[Service]
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+CapabilityBoundingSet=
+ExecStart=/usr/local/lib/turbogh/badvpn-udpgw --listen-addr 127.0.0.1:$port
+Restart=on-failure
+RestartSec=3
+[Install]
+WantedBy=multi-user.target
+UNIT
+    systemctl daemon-reload
+    systemctl enable "$unit"
+    systemctl restart "$unit"
+    healthy "$unit" "tcp:$port"
+    finish_change
+    echo 'SERVIÇO LOCAL ATIVO'
+}
+
+while true; do
+    owned_unit "$unit"
+    UDPGW_PORT=7300
+    [[ ! -f $conf ]] || read_settings "$conf" UDPGW_PORT
+    printf '\033[1;36m%s\033[0m\n' "BADVPN • 127.0.0.1:$UDPGW_PORT" \
+        '01  INSTALAR OU ALTERAR PORTA' '02  CONSULTAR PORTA' '03  INICIAR' \
+        '04  PARAR' '05  REMOVER SERVIÇO DO TURBOGH' '00  VOLTAR'
+    read -rp 'OPÇÃO ► ' action || exit 0
+    case $action in
+        1|01)
+            read -rp "PORTA LOCAL [$UDPGW_PORT] ► " port || exit 0
+            port=${port:-$UDPGW_PORT}
+            valid_port "$port" || continue
+            if (( port < 1024 )); then echo 'ESCOLHA UMA PORTA DE 1024 A 65535'; continue; fi
+            configure "$port" ;;
+        2|02) ss -Hltnp "sport = :$UDPGW_PORT" ;;
+        3|03|4|04|5|05)
+            [[ -f $path ]] || { echo 'SERVIÇO DO TURBOGH AUSENTE'; continue; }
+            case $action in
+                3|03) approved badvpn-udpgw; systemctl start "$unit"; healthy "$unit" "tcp:$UDPGW_PORT" ;;
+                4|04) systemctl stop "$unit" ;;
+                5|05)
+                    read -rp 'DIGITE REMOVER ► ' answer || exit 0
+                    [[ $answer == REMOVER ]] || continue
+                    systemctl disable --now "$unit"
+                    rm -f -- "$path" "$conf"
+                    systemctl daemon-reload ;;
+            esac ;;
+        0|00) exit 0 ;;
+    esac
+done

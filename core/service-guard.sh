@@ -19,35 +19,9 @@ free_port() {
 }
 
 # A confiança vem do chaveiro externo administrado pela VPS.
-approved() (
-    set -e
-    case "$1" in HCR|BTUN|BHTTP) ;; *) exit 1 ;; esac
-    [[ $(uname -m) == x86_64 ]] || { fail 'ARQUITETURA SEM BINÁRIO APROVADO'; exit 1; }
-    if [[ ! -d /usr/local/lib/turbogh || ! -f /etc/turbogh/trusted.gpg ]]; then
-        fail 'PROTOCOLO INDISPONÍVEL. FALTAM ARTEFATOS ASSINADOS OU CHAVEIRO DE CONFIANÇA.'
-        exit 1
-    fi
-    cd /usr/local/lib/turbogh || exit 1
-    [[ -f $1 && -x $1 && ! -L $1 ]] || { fail "FALTA BINÁRIO APROVADO • $1"; exit 1; }
-    gpgv --keyring /etc/turbogh/trusted.gpg "$1.json.sig" "$1.json" || exit 1
-    python3 -I - "$1" <<'PY'
-import hashlib, json, os, stat, sys
-from pathlib import Path
-name = sys.argv[1]
-for p in [Path.cwd(), Path(name), Path(name+'.json'), Path('/etc/turbogh/trusted.gpg')]:
-    st = p.lstat()
-    if st.st_uid or st.st_mode & 0o022 or stat.S_ISLNK(st.st_mode):
-        sys.exit('PERMISSÕES INSEGURAS')
-meta = json.loads(Path(name+'.json').read_text())
-data = Path(name).read_bytes()
-if not (meta.get('name') == name and meta.get('arch') == 'x86_64'
-        and all(meta.get(k) for k in ['version', 'source', 'license'])
-        and data[:6] == b'\x7fELF\x02\x01' and data[18:20] == b'\x3e\x00'
-        and hashlib.sha256(data).hexdigest() == meta.get('sha256')):
-    sys.exit('ARTEFATO NÃO APROVADO')
-print(name, meta['version'], meta['sha256'])
-PY
-)
+approved() {
+    python3 -I "$(dirname -- "${BASH_SOURCE[0]}")/artefatos.py" "$1"
+}
 
 owned_unit() {
     local unit=/etc/systemd/system/$1.service
@@ -143,3 +117,33 @@ finish_change() {
     trap - EXIT
     rm -rf -- "$tg_prev"
 }
+
+restart_local() {
+    local unit binary choice port
+    printf '\033[1;36m%s\033[0m\n' '01  HCR' '02  BHTTP' '03  BADVPN' '00  VOLTAR'
+    read -rp 'OPÇÃO ► ' choice || return
+    case $choice in
+        1|01)
+            unit=hcr-server; binary=HCR
+            read_settings /etc/ADMcgh/hcr/hcr.conf LISTEN_PORT TARGET_PORT TRANSPORT_MODE MAX_DL_FRAME DL_POLL_TIMEOUT MAX_SESSIONS || return 1
+            port=$LISTEN_PORT ;;
+        2|02)
+            unit=bhttp; binary=BHTTP
+            read_settings /etc/ADMcgh/conf/bhttp.conf BHTTP_PORT BHTTP_SSH || return 1
+            port=$BHTTP_PORT ;;
+        3|03)
+            unit=turbogh-udpgw; binary=badvpn-udpgw
+            read_settings /etc/ADMcgh/udpgw.conf UDPGW_PORT || return 1
+            port=$UDPGW_PORT ;;
+        *) return 0 ;;
+    esac
+    [[ -f /etc/systemd/system/$unit.service ]] || return 1
+    owned_unit "$unit" && approved "$binary" || return 1
+    read -rp "REINICIAR $unit? [S/N] ► " choice || return
+    [[ $choice == [Ss] ]] || return 0
+    systemctl restart "$unit" && healthy "$unit" "tcp:$port" && echo 'SERVIÇO ATIVO'
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" && ${1:-} == restart ]]; then
+    restart_local
+fi

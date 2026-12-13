@@ -12,7 +12,7 @@ def verify(root, remove=False):
     entries = json.loads(receipt.read_text())
     allowed = {'usr/bin/'+cmd for cmd in ('menu','adm','cgh','bhttp','hcr')}
     allowed.update('etc/adm-lite/'+f for f in (
-        'menu','menu-bhttp','menu-hcr','service-guard.sh','contas.py','maintain.py'))
+        'menu','menu-bhttp','menu-hcr','service-guard.sh','contas.py','maintain.py', 'artefatos.py', 'menu-badvpn'))
     allowed.add('etc/ADMcgh/bin/m_backup.sh')
     if not isinstance(entries, dict) or set(entries) != allowed:
         raise ValueError('LISTA DE ARQUIVOS INVÁLIDA')

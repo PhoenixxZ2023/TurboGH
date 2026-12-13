@@ -112,7 +112,8 @@ install_btun() {
 
 menu_btun() {
     owned_unit btun
-    approved BTUN
+    fail "BTUN COMPLETO SUSPENSO • TUN E PAM PENDENTES DE VALIDAÇÃO"
+    return 1
     while true; do
         load_btun_conf
         if [[ ! -f "/usr/local/lib/turbogh/BTUN" || ! -f "/etc/systemd/system/btun.service" ]]; then
@@ -339,18 +340,18 @@ main_menu() {
         msg -bar3
         echo -e "\033[1;36m      GERENCIADOR DE PROTOCOLOS TURBOGH\033[0m"
         msg -bar3
-        echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ${flech} ${cor[3]}GERENCIAR BTUN       $st_btun\033[0m"
+        echo -e "\033[1;35m [\033[1;36m1\033[1;35m]\033[1;33m ${flech} ${cor[3]}BTUN COMPLETO • SUSPENSO\033[0m"
         echo -e "\033[1;35m [\033[1;36m2\033[1;35m]\033[1;33m ${flech} ${cor[3]}GERENCIAR BHTTP      $st_bhttp\033[0m"
-        echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;33m ${flech} ${cor[3]}OPÇÃO 3 (RESERVADA) \033[1;37m[PRONTO]\033[0m"
+        echo -e "\033[1;35m [\033[1;36m3\033[1;35m]\033[1;33m ${flech} ${cor[3]}BADVPN LOCAL\033[0m"
         echo -e "\033[1;35m [\033[1;36m0\033[1;35m]\033[1;31m ${flech} $(msg -bra "\033[1;41m[ SAIR ]\e[0m")"
         msg -bar3
 
         read -p "$(echo -e "\033[1;33m SELECIONE UMA OPÇÃO: \033[0m")" m_opt
 
         case $m_opt in
-            1) menu_btun ;;
+            1) msg -ama "BTUN COMPLETO SUSPENSO • TUN E PAM PENDENTES DE VALIDAÇÃO" ; sleep 2 ;;
             2) menu_bhttp ;;
-            3) msg -ama "OPÇÃO 3 RESERVADA PARA FUTURAS FERRAMENTAS." ; sleep 2 ;;
+            3) bash /etc/adm-lite/menu-badvpn ;;
             0) clear ; exit 0 ;;
             *) echo -e "\033[1;31m OPÇÃO INVÁLIDA.\033[0m" ; sleep 1 ;;
         esac
