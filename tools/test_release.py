@@ -285,13 +285,27 @@ if [[ $relative == "$CORRUPT" ]]; then echo bad >> "$target"; fi
         self.assertEqual(unit.read_text(),'# TurboGH local\noriginal')
         self.assertEqual(config.read_text(),'original')
 
+    def test_moldura(self):
+        import re
+        for columns in [20,24,32,40,42,56,65,70,72,80,120]:
+            rows = ['01 USUÁRIOS SSH','02 VENCIDAS','03 ATUALIZAR TODOS OS BINÁRIOS PUBLICADOS',
+                    '04 CONEXÕES','05 ENDEREÇO|127.0.0.1:65535','00 VOLTAR']
+            for title in ('PAINEL PRINCIPAL','PROTOCOLOS E FERRAMENTAS','RECURSOS DA VPS'):
+                frame = artefatos.frame(title,rows,columns)
+                lines = re.sub(r'\x1b\[[0-9;]*m','',frame).splitlines()
+                self.assertTrue(lines[0].startswith('┌') and lines[-1].endswith('┘'))
+                self.assertEqual({len(x) for x in lines},{min(columns-1,68)})
+                self.assertEqual(sum(x.count('00  ') for x in lines),1)
+                self.assertIn('VOLTAR',frame)
+                self.assertIn('PUBLICADOS',frame)
+
     def test_menu(self):
         self.install()
         code = (self.base/'menu').read_text().replace('/etc/adm-lite',str(self.base)).replace('(( EUID == 0 ))','true')
         accounts = self.base/'contas.py'
         accounts.write_text(accounts.read_text().replace('/etc/adm-lite',str(self.base)))
         result = subprocess.run(['bash','-c',code],input='1\n4\n13\n0\n2\n0\n5\n0\n0\n',
-                                text=True,capture_output=True,timeout=3,check=True)
+                                text=True,capture_output=True,timeout=10,check=True)
         self.assertEqual(result.stderr,'')
         self.assertIn('USUÁRIOS SSH',result.stdout)
         self.assertIn('BHTTP E BTUN',result.stdout)

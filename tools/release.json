@@ -4,35 +4,35 @@
       "etc/adm-lite/menu"
     ],
     "bash": true,
-    "sha256": "d0552624db1b127140d8e898efdbadfb441865c4a0c3a6fd61c74e64ed756f5a"
+    "sha256": "16eced23f0cb37cba9742ff6d425ea50343a2184f3b6bbe6b7dd3ef30cdd5cf9"
   },
   "core/menu-bhttp": {
     "paths": [
       "etc/adm-lite/menu-bhttp"
     ],
     "bash": true,
-    "sha256": "fd90ab0c51a1f29d90fcb1372729bedecfb4689ff708146c9124fa46ae8a08b0"
+    "sha256": "fb8c1edb22323be6ba1616b2a02578b18af5d757e2e7fbc1780577e5f0222834"
   },
   "core/menu-hcr": {
     "paths": [
       "etc/adm-lite/menu-hcr"
     ],
     "bash": true,
-    "sha256": "2cc47520de6edeb3e78814f85bb4be79f9c07af0ddeaec7313fcd63cc01c37ea"
+    "sha256": "70c0b832589555083faaaace2d206cb52a0b0213c72958b10c56b074bb181eb5"
   },
   "core/service-guard.sh": {
     "paths": [
       "etc/adm-lite/service-guard.sh"
     ],
     "bash": true,
-    "sha256": "641c8257cea3102c733fef2673d821be0ed72d031130e306bac5124a8e5a561d"
+    "sha256": "1c9a726ba6db9847b05e82074c02e769c9d436a1db76ae7f1deb5dd4f3bbc75a"
   },
   "core/contas.py": {
     "paths": [
       "etc/adm-lite/contas.py"
     ],
     "bash": false,
-    "sha256": "5a1bf8563587a349c7693e5533be70e02fce0c484f0991dd6090c491e41a4c16"
+    "sha256": "13c082e80f03fdc2128f40bbaad5eedb828f8eca3a37f145044649709bf5e04c"
   },
   "core/maintain.py": {
     "paths": [
@@ -46,35 +46,35 @@
       "etc/adm-lite/artefatos.py"
     ],
     "bash": false,
-    "sha256": "20056afa5386eb0c19eaf1e8413cde88d93254b14b99f56a4b48968fc49d371b"
+    "sha256": "fa1e3fdacc442a681210c8896990f87e4e6b65099db7879d4a9c72ca0273ccdd"
   },
   "core/menu-badvpn": {
     "paths": [
       "etc/adm-lite/menu-badvpn"
     ],
     "bash": true,
-    "sha256": "833fc1b93d448290fd9aad88a542e70aa95e459cbf4213268b1a145e886bef47"
+    "sha256": "f55474dc83d541439895d58e187948226d714ff92fe165971433913e6893f2bf"
   },
   "update.sh": {
     "paths": [
       "etc/adm-lite/update.sh"
     ],
     "bash": true,
-    "sha256": "fcf83749ea94e4642d82ec9fb420ddd51bda38f4a5a6066faa6a893a13aa04d8"
+    "sha256": "c04ee9138f72af71e1dbfa2db07100f9d963316b7c16b0547ae8d116752d0e1b"
   },
   "core/modulos.py": {
     "paths": [
       "etc/adm-lite/artefatos.py"
     ],
     "bash": false,
-    "sha256": "192fce54d59c1e0e19be90a0732caf1de612cd4afe82373c9f6c553c8f4d38e5"
+    "sha256": "9b3db07be4d430c4fe8805c52fc2da7f3439ec5053eaa03890ad18087f08f716"
   },
   "core/atualizar.py": {
     "paths": [
       "etc/adm-lite/atualizar.py"
     ],
     "bash": false,
-    "sha256": "61c6fdadecea343ff4600d1eb6b814cfb451a2a62f51dc5d3aee04c2fe28084a"
+    "sha256": "90e70e7680e77aa166400b32439cf247bc539f79ff50b85b2f2e78c24a8920e3"
   },
   "Plugins/m_backup.sh": {
     "paths": [

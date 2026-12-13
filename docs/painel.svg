@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="572" viewBox="0 0 720 572">
+<rect width="100%" height="100%" rx="12" fill="#121526"/>
+<g font-family="DejaVu Sans Mono, monospace" font-weight="bold" font-size="16" xml:space="preserve">
+<text x="20" y="35" textLength="680" lengthAdjust="spacingAndGlyphs" fill="#55cafb">┌──────────────────────────────────────────────────────────────────┐</text>
+<text x="20" y="57" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="220" y="57" textLength="280" lengthAdjust="spacingAndGlyphs" fill="#55cafb">TURBOGH  •  PAINEL PRINCIPAL</text>
+<text x="690" y="57" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="79" textLength="680" lengthAdjust="spacingAndGlyphs" fill="#55cafb">├──────────────────────────────────────────────────────────────────┤</text>
+<text x="20" y="101" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="101" textLength="180" lengthAdjust="spacingAndGlyphs" fill="#55cafb">GERENCIADOR DE VPS</text>
+<text x="510" y="101" textLength="170" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">13/12/2026  15:10</text>
+<text x="690" y="101" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="123" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="123" textLength="210" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">UBUNTU 22.04 • X86_64</text>
+<text x="630" y="123" textLength="50" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">2 CPU</text>
+<text x="690" y="123" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="145" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="145" textLength="110" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">IP 10.0.0.1</text>
+<text x="570" y="145" textLength="110" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">10D 02H 05M</text>
+<text x="690" y="145" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="167" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="167" textLength="170" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">CPU ███░░░░░  33%</text>
+<text x="510" y="167" textLength="170" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">RAM ████░░░░  46%</text>
+<text x="690" y="167" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="189" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="189" textLength="140" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">DISCO 14/44 GB</text>
+<text x="580" y="189" textLength="100" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">RAM 956 MB</text>
+<text x="690" y="189" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="211" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="211" textLength="30" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">TCP</text>
+<text x="510" y="211" textLength="170" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">22, 80, 443, 7300</text>
+<text x="690" y="211" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="233" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="233" textLength="200" lengthAdjust="spacingAndGlyphs" fill="#55cafb">ONLINE 3   CONTAS 12</text>
+<text x="580" y="233" textLength="100" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">VENCIDAS 1</text>
+<text x="690" y="233" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="255" textLength="680" lengthAdjust="spacingAndGlyphs" fill="#55cafb">├──────────────────────────────────────────────────────────────────┤</text>
+<text x="20" y="277" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="277" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">01</text>
+<text x="80" y="277" textLength="220" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">GERENCIAR USUÁRIOS SSH</text>
+<text x="690" y="277" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="299" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="299" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">02</text>
+<text x="80" y="299" textLength="280" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">RECURSOS E MANUTENÇÃO DA VPS</text>
+<text x="690" y="299" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="321" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="321" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">03</text>
+<text x="80" y="321" textLength="270" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">CONTADOR DE USUÁRIOS ONLINE</text>
+<text x="690" y="321" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="343" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="343" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">04</text>
+<text x="80" y="343" textLength="240" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">SERVIÇOS E INICIALIZAÇÃO</text>
+<text x="690" y="343" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="365" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="365" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">05</text>
+<text x="80" y="365" textLength="240" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">INSTALADOR DE PROTOCOLOS</text>
+<text x="690" y="365" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="387" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="387" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">06</text>
+<text x="80" y="387" textLength="310" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">ATUALIZAR, RESTAURAR OU REMOVER</text>
+<text x="690" y="387" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="409" textLength="680" lengthAdjust="spacingAndGlyphs" fill="#55cafb">├──────────────────────────────────────────────────────────────────┤</text>
+<text x="20" y="431" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="431" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">07</text>
+<text x="80" y="431" textLength="140" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">BADVPN • UDPGW</text>
+<text x="690" y="431" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="453" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="453" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">08</text>
+<text x="80" y="453" textLength="120" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">BHTTP E BTUN</text>
+<text x="690" y="453" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="475" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="475" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#4bdfb2">09</text>
+<text x="80" y="475" textLength="170" lengthAdjust="spacingAndGlyphs" fill="#f2f4ff">HCR • HTTP CUSTOM</text>
+<text x="690" y="475" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="497" textLength="680" lengthAdjust="spacingAndGlyphs" fill="#55cafb">├──────────────────────────────────────────────────────────────────┤</text>
+<text x="20" y="519" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="40" y="519" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#ffcc80">00</text>
+<text x="80" y="519" textLength="40" lengthAdjust="spacingAndGlyphs" fill="#ffcc80">SAIR</text>
+<text x="690" y="519" textLength="10" lengthAdjust="spacingAndGlyphs" fill="#55cafb">│</text>
+<text x="20" y="541" textLength="680" lengthAdjust="spacingAndGlyphs" fill="#55cafb">└──────────────────────────────────────────────────────────────────┘</text>
+</g></svg>
