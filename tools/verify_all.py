@@ -11,6 +11,8 @@ BASE = 'etc/adm-lite/'
 BIN = 'etc/ADMcgh/bin/'
 FILES = {
     **{'core/'+s: BASE+s for s in ('menu', 'menu-bhttp', 'menu-hcr', 'service-guard.sh', 'contas.py', 'maintain.py', 'artefatos.py', 'menu-badvpn')},
+    'update.sh': BASE+'update.sh',
+    'core/atualizar.py': BASE+'atualizar.py',
     'Plugins/m_backup.sh': BIN+'m_backup.sh',
 }
 

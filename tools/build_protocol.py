@@ -40,6 +40,8 @@ def build(args):
     if os.geteuid() == 0:
         raise ValueError('COMPILE SEM ROOT')
     name, arch = args.name, args.arch
+    if name == 'BTUN' and arch != os.uname().machine:
+        raise ValueError('BTUN COM PAM EXIGE COMPILAÇÃO NATIVA')
     spec = SOURCES[name]
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -50,7 +52,7 @@ def build(args):
     go = shutil.which('go')
     if not go:
         raise ValueError('COMPILADOR GO AUSENTE')
-    env = dict(PATH=os.environ['PATH'], HOME=str(Path.home()), GOENV='off', CGO_ENABLED='0',
+    env = dict(PATH=os.environ['PATH'], HOME=str(Path.home()), GOENV='off', CGO_ENABLED='1' if name=='BTUN' else '0',
                GOTOOLCHAIN='local', GOPROXY='off', GOWORK='off', GOSUMDB='off', GOFLAGS='-buildvcs=false')
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)

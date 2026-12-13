@@ -11,7 +11,7 @@ import sys
 STORE = Path('/usr/local/lib/turbogh')
 KEY = Path('/etc/turbogh/trusted.gpg')
 MACHINES = {'x86_64': 62, 'aarch64': 183}
-NAMES = ('HCR', 'BHTTP', 'badvpn-udpgw')
+NAMES = ('HCR', 'BHTTP', 'badvpn-udpgw', 'BTUN')
 
 
 def trusted(path):

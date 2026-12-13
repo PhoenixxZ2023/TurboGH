@@ -35,7 +35,7 @@ accounts() {
 while true; do
     title '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━' 'TURBOGH • GERENCIADOR DE VPS • TESTE' \
       '01  GERENCIAR USUÁRIOS SSH' '02  CONSULTAR MEMÓRIA' '03  USUÁRIOS ONLINE' \
-      '04  SERVIÇOS DO TURBOGH' '05  PROTOCOLOS' '06  VERIFICAR INSTALAÇÃO OU REMOVER' '00  SAIR'
+      '04  SERVIÇOS DO TURBOGH' '05  PROTOCOLOS' '06  ATUALIZAÇÕES E RESTAURAÇÃO' '00  SAIR'
     read -rp 'OPÇÃO ► ' choice || exit 0
     case "$choice" in
         0|00) exit 0 ;;
@@ -65,14 +65,8 @@ while true; do
                 36) bash ./menu-bhttp ;;
                 37) bash ./menu-hcr ;;
             esac ;;
-        6|06)
-            title '01  VERIFICAR ARQUIVOS' '02  REMOVER SOMENTE O MENU' '00  VOLTAR'
-            read -rp 'OPÇÃO ► ' action || exit 0
-            case "$action" in
-                1|01) python3 -I maintain.py check ;;
-                2|02)
-                    read -rp 'DADOS E SERVIÇOS SERÃO PRESERVADOS. DIGITE REMOVER ► ' confirm || exit 0
-                    if [[ $confirm == REMOVER ]]; then python3 -I maintain.py remove && exit 0; fi ;;
-            esac ;;
+        6|06) bash ./update.sh
+            [[ -f ./menu ]] || exit 0
+            exec bash ./menu ;;
     esac
 done

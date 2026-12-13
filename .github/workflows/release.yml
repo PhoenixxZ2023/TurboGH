@@ -1,0 +1,112 @@
+name: Publicar TurboGH
+on:
+  workflow_dispatch:
+    inputs:
+      perfil:
+        description: 'base: painel + BadVPN | hcr: inclui HCR | completa: inclui BHTTP e BTUN'
+        required: true
+        type: choice
+        options: [base, hcr, completa]
+permissions:
+  contents: read
+concurrency:
+  group: turbogh-release
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'PhoenixxZ2023/TurboGH'
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: stable
+          cache: false
+      - name: Conferir código e instalar dependências de compilação
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq libpam0g-dev
+          python3 tools/verify_all.py
+          python3 tools/test_release.py
+          python3 tools/test_updates.py
+      - name: BadVPN
+        run: |
+          git clone --no-checkout https://github.com/PhoenixxZ2023/badvpn-promax.git bad
+          git -C bad checkout --detach fc448e42caa5a8a343f466042b4668838ce1fd8b
+          (cd bad && cargo test --locked && cargo build --release --locked)
+          python3 tools/publish.py bad out
+      - name: HCR
+        if: inputs.perfil != 'base'
+        env:
+          LICENSE_REF: ${{ vars.HCR_LICENSE }}
+        run: |
+          test -n "$LICENSE_REF"
+          git clone --no-checkout https://github.com/PhoenixxZ2023/HCR2026.git hcr
+          git -C hcr checkout --detach 98769b529d6313c95bfdc7096cde1e866fa1a793
+          python3 tools/build_protocol.py HCR hcr/source out --license "$LICENSE_REF"
+      - name: Obter fonte privada verificada
+        if: inputs.perfil == 'completa'
+        env:
+          SOURCE_URL: ${{ secrets.BTUN_SOURCE_URL }}
+        run: |
+          test -n "$SOURCE_URL"
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-filesize 1048576 -o "$RUNNER_TEMP/btun.zip" "$SOURCE_URL"
+          echo "b26fbf56401d8c6d1fc8dd0eca5de9e71f06ac63adba6cdda088561f028d38da  $RUNNER_TEMP/btun.zip" | sha256sum -c -
+      - name: BHTTP e BTUN com PAM
+        if: inputs.perfil == 'completa'
+        env:
+          LICENSE_REF: ${{ vars.BTUN_LICENSE }}
+        run: |
+          test -n "$LICENSE_REF"
+          for name in BHTTP BTUN; do
+            python3 tools/build_protocol.py "$name" "$RUNNER_TEMP/btun.zip" out --license "$LICENSE_REF"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ matrix.arch }}
+          path: out/
+          retention-days: 1
+          if-no-files-found: error
+  release:
+    needs: build
+    environment: producao
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: turbogh-${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          path: inputs
+      - name: Assinar e verificar
+        env:
+          SIGNER_FINGERPRINT: ${{ vars.SIGNER_FINGERPRINT }}
+          SIGNING_KEY: ${{ secrets.TURBOGH_SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.TURBOGH_SIGNING_PASSWORD }}
+          PROFILE: ${{ inputs.perfil }}
+        run: |
+          export GNUPGHOME="$(mktemp -d)"
+          trap 'gpgconf --kill gpg-agent || true; rm -rf -- "$GNUPGHOME"' EXIT
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
+          unset SIGNING_KEY
+          python3 tools/publish.py release "$PROFILE"
+      - name: Publicar arquivos verificados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TAG" --notes "TurboGH • $GITHUB_SHA" --latest

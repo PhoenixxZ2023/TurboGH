@@ -9,11 +9,12 @@
 **USE UMA CÓPIA COMPLETA DE UMA REVISÃO CONFERIDA. VERIFIQUE O IDENTIFICADOR DO COMMIT NO GITHUB ANTES DE EXECUTAR QUALQUER ARQUIVO.**
 
 ```bash
-git clone --branch correcao/auditoria-turbogh https://github.com/PhoenixxZ2023/TurboGH.git
+git clone --branch main https://github.com/PhoenixxZ2023/TurboGH.git
 cd TurboGH
 git rev-parse HEAD
 python3 tools/verify_all.py
 python3 tools/test_release.py
+python3 tools/test_updates.py
 ```
 
 **A VERIFICAÇÃO REQUER BASH, PYTHON 3.9 OU SUPERIOR E JQ PARA O TESTE DE JSON. O MANIFESTO LOCAL DETECTA DIVERGÊNCIAS DE CONTEÚDO. A AUTENTICIDADE DA REVISÃO DEPENDE DA ORIGEM DO CÓDIGO.**
@@ -38,7 +39,9 @@ sudo bash install.sh
 | **01** | **CONTAS SSH, DIAS ADICIONAIS, VALIDADE E EXPORTAÇÃO DE METADADOS** |
 | **02 A 04** | **MEMÓRIA, USUÁRIOS ONLINE E ESTADO DOS SERVIÇOS** |
 | **05** | **DIAGNÓSTICOS, BADVPN LOCAL, BHTTP E HCR COM VERIFICAÇÃO DE ASSINATURA** |
-| **06** | **VERIFICAR INTEGRIDADE OU REMOVER OS ARQUIVOS DO MENU** |
+| **06** | **ATUALIZAR SCRIPT E BINÁRIOS, VERIFICAR, RESTAURAR OU REMOVER** |
+
+**[CONFIGURAR ATUALIZAÇÕES ASSINADAS E GITHUB RELEASES](docs/atualizacoes.md)**
 
 **[COMPILAÇÃO E TESTES DE HCR E BHTTP](docs/modulos.md)**
 
