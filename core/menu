@@ -87,7 +87,7 @@ services() {
     local selection unit action
     while true; do
         page 'SERVIÇOS DA VPS'
-        for unit in ssh dropbear nginx openvpn stunnel4 fail2ban xray v2ray turbogh-xhttp turbogh-btun turbogh-udpgw bhttp hcr-server turbogh-python turbogh-websocket turbogh-slowdns turbogh-telegram; do
+        for unit in ssh dropbear nginx openvpn stunnel4 fail2ban xray hysteria-server v2ray turbogh-xhttp turbogh-btun turbogh-udpgw bhttp hcr-server turbogh-python turbogh-websocket turbogh-slowdns turbogh-telegram; do
             case $(systemctl is-active "$unit" 2>/dev/null) in
                 active) rows+=("${unit^^}|ATIVO") ;;
                 failed) rows+=("${unit^^}|FALHOU") ;;
@@ -161,7 +161,11 @@ badvpn() {
     bash ./menu-badvpn || pause
 }
 existing_service() {
-    local unit=$1 selection state action
+    local unit=$1 selection state action expected field
+    case $unit in
+        xray.service|hysteria-server.service) ;;
+        *) return 1 ;;
+    esac
     while true; do
         state=$(systemctl show "$unit" -p LoadState --value) || { pause; return; }
         if [[ $state != loaded ]]; then
@@ -170,7 +174,8 @@ existing_service() {
             return
         fi
         page "${unit^^}"
-        items '01 ESTADO' '02 INICIAR' '03 PARAR' '04 REINICIAR' '05 ATIVAR NO INÍCIO' '06 DESATIVAR NO INÍCIO' '00 VOLTAR'
+        rows+=("ESTADO|$(systemctl is-active "$unit" 2>/dev/null)" "INÍCIO|$(systemctl is-enabled "$unit" 2>/dev/null)" '--')
+        items '01 ESTADO' '02 INICIAR' '03 PARAR' '04 REINICIAR' '05 ATIVAR NO INÍCIO' '06 DESATIVAR NO INÍCIO' '07 PORTAS EM USO' '08 LOGS LOCAIS' '00 VOLTAR'
         pick || return
         case $selection in
             0|00) return ;;
@@ -180,11 +185,30 @@ existing_service() {
             4|04) action=restart ;;
             5|05) action=enable ;;
             6|06) action=disable ;;
+            7|07)
+                local pid
+                pid=$(systemctl show "$unit" -p MainPID --value)
+                if [[ $pid =~ ^[1-9][0-9]*$ ]]; then
+                    ss -Hltunp | grep -F "pid=$pid," || echo 'SEM PORTAS CONFIRMADAS NO PROCESSO PRINCIPAL'
+                else echo 'SEM PROCESSO PRINCIPAL'; fi
+                pause; continue ;;
+            8|08) journalctl -u "$unit" -n 25 --no-pager; pause; continue ;;
             *) continue ;;
         esac
         read -rp "ALTERAR O SERVIÇO $unit? [s/N] ► " selection || return
         if [[ $selection == [Ss] ]]; then
-            systemctl "$action" "$unit" && systemctl show "$unit" -p ActiveState -p UnitFileState
+            field=ActiveState
+            case $action in
+                start|restart) expected=active ;;
+                stop) expected=inactive ;;
+                enable) field=UnitFileState; expected=enabled ;;
+                disable) field=UnitFileState; expected=disabled ;;
+            esac
+            if systemctl "$action" "$unit" && [[ $(systemctl show "$unit" -p "$field" --value) == "$expected" ]]; then
+                echo 'ALTERAÇÃO CONFIRMADA PELO SYSTEMD'
+            else
+                echo 'ESTADO ESPERADO NÃO CONFIRMADO • CONSULTE OS LOGS'
+            fi
             pause
         fi
     done
@@ -240,7 +264,7 @@ tools_menu() {
         items '12 DNS TCP • DNSUTILS' '19 PORTAS TCP E UDP' '23 TCP • BBR E CONGESTÃO' \
               '24 FAIL2BAN' '26 TESTE DE VELOCIDADE' '27 DETALHES DA VPS' '29 CONSULTAR DNS' \
               '31 REINICIAR SERVIÇO' '33 CONSULTAR FIREWALL' '35 CERTIFICADO TLS DO HCR' \
-              '38 VALIDAR BINÁRIOS' '00 VOLTAR'
+              '38 VALIDAR BINÁRIOS' '40 REPARAR UNIDADES DO SYSTEMD' '00 VOLTAR'
         pick || return
         case $selection in
             0|00) return ;;
@@ -269,6 +293,7 @@ tools_menu() {
                 elif command -v nft >/dev/null; then nft list ruleset
                 else iptables-save; fi ;;
             35) openssl x509 -in /etc/ADMcgh/hcr/hcr.crt -noout -subject -dates -fingerprint -sha256 ;;
+            40) python3 -I artefatos.py modulo reparar ;;
             38) for binary in HCR BHTTP BTUN badvpn-udpgw dnstt-server; do
                     if [[ -f /usr/local/lib/turbogh/$binary ]]; then python3 -I artefatos.py "$binary"
                     else echo "$binary • AUSENTE"; fi

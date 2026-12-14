@@ -74,7 +74,7 @@ render_service() {
     if [[ "$TRANSPORT_MODE" == tls || "$TRANSPORT_MODE" == auto ]]; then
         credential_lines="LoadCredential=cert:$CERT_PATH
 LoadCredential=key:$KEY_PATH"
-        tls_args=" --tls-cert %d/cert --tls-key %d/key"
+        tls_args=' --tls-cert ${CREDENTIALS_DIRECTORY}/cert --tls-key ${CREDENTIALS_DIRECTORY}/key'
     fi
 
     cat <<EOF > "$UNIT_PATH"
