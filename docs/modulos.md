@@ -1,6 +1,6 @@
 # TURBOGH • MÓDULOS EM VALIDAÇÃO
 
-**O PR mantém a instalação limitada a uma VPS nova de teste.** A instalação base não inicia os serviços.
+A instalação inicial deixa os serviços opcionais desligados. A atualização com `--upgrade` exige um painel reconhecido com manifesto íntegro.
 
 ## RECURSOS RECUPERADOS
 
@@ -13,6 +13,18 @@
 **05 • SSH_XHTTP** usa TLS e HTTP/2 no binário BHTTP, em unidade separada `turbogh-xhttp`. O serviço escuta apenas em 127.0.0.1. A primeira configuração gera um certificado autoassinado local válido por 365 dias em `/etc/ADMcgh/modulos/xhttp.crt` e uma chave privada em `xhttp.key`. O menu verifica o par e a validade antes de iniciar. A remoção preserva o par. A opção não instala o binário legado XHTTP_S nem configura transportes do Xray.
 
 **13 • BTUN** usa a unidade `turbogh-btun` e escuta em 127.0.0.1 nas portas TCP e UDP escolhidas. A configuração padrão usa 7301. Exige AMD64, dispositivo TUN, conta de serviço sem privilégios `turbogh-btun`, interface TUN persistente `tgbtun0` ativa com endereço 10.77.0.1/16 e pertencente a essa conta, além de perfil PAM dedicado em `/etc/pam.d/turbogh-btun` compatível com o processo sem privilégios. O gestor recusa iniciar a configuração se faltarem esses pré-requisitos. A validação dos arquivos não garante autenticação ou roteamento. O teste isolado da opção 07 termina sem manter o serviço ativo.
+
+**05 → 13 → 11 • PREPARAR TUN LOCAL**
+
+O gestor exige o dispositivo `/dev/net/tun` e o perfil PAM dedicado previamente configurado. Ele confere a arquitetura, as permissões do perfil e as rotas IPv4. Se a rede já estiver ocupada, a operação é cancelada. Uma interface existente é verificada e preservada.
+
+Ao confirmar com **S**, o gestor cria a conta de sistema sem shell se ela estiver ausente e prepara a interface `tgbtun0`. A operação atribui o endereço 10.77.0.1/16 e não ativa encaminhamento ou NAT. Uma falha de configuração aciona a tentativa de remover a interface recém-criada. A conta permanece. A interface criada pelo menu dura até a reinicialização da VPS.
+
+Use **01** para configurar o serviço. A primeira instalação deixa o início automático do BTUN desligado. Depois de reiniciar a VPS, repita **11** e inicie com **03**. Use **08** somente se o sistema já recriar a interface no boot. O teste **07** usa uma rede isolada e não comprova autenticação de um usuário.
+
+**05 → 39 → 40 • REPARAR UNIDADES**
+
+O Ubuntu 22.04 exige a variável `$CREDENTIALS_DIRECTORY` nos comandos dos serviços afetados. A opção revisa SSH_XHTTP, Proxy Python, Telegram, SlowDNS e HCR. Apenas unidades locais reconhecidas, sem substituições externas detectadas e com os caminhos antigos, entram na lista. A operação preserva os arquivos de credenciais e tenta desfazer as alterações se o systemd recusar uma unidade. A restauração do painel em **06 → 08** não reverte configurações de serviços.
 
 **09 • XRAY E 11 • HYSTERIA** controlam unidades existentes por meio do systemd. O painel não baixa instaladores externos, não cria contas nesses serviços e não modifica suas configurações.
 
@@ -39,4 +51,6 @@ Para cada nome `HCR`, `BHTTP` ou `badvpn-udpgw`, a pasta `/usr/local/lib/turbogh
 
 **Os testes isolados** cobrem instalação, contas fictícias, validação de portas, geração das unidades, falhas e restauração simulada. As compilações de laboratório com Go 1.22.12 e 1.24.12 passaram nos testes internos de HCR, BHTTP e XHTTP. Em Linux x86_64 houve conexão TCP local a HCR e BHTTP e negociação TLS 1.3 com HCR. O teste de ARM64 conferiu o formato e a arquitetura do executável.
 
-Continuam pendentes tráfego completo com cliente Android e SSH, execução em ARM64, inicialização real por systemd, BadVPN real, convivência com outros painéis e migração de instalações anteriores. O teste local do SSH_XHTTP confirmou a negociação TLS 1.3 e HTTP/2. O login PAM e o tráfego pelo dispositivo TUN ainda precisam de validação em uma VPS compatível.
+A sequência de 65 testes passou no Ubuntu 22.04 AMD64 e Ubuntu 24.04 ARM64. O systemd recebeu uma credencial pública em um serviço temporário de cada ambiente. O teste local do SSH_XHTTP em AMD64 confirmou TLS 1.3, negociação HTTP/2 e o quadro SETTINGS. A simulação de atualização e restauração usou o painel 1f99b97 e um cadastro fictício.
+
+Continuam pendentes a autenticação PAM, o tráfego com TUN e cliente Android externo, a execução dos binários de rede em ARM64 e a validação dos serviços instalados na VPS. A aprovação dos testes não certifica uma instalação em produção.

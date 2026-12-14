@@ -42,6 +42,8 @@ curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.
 wget -O painel.sh https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/main/install.sh && bash painel.sh --upgrade && menu
 ```
 
+**APÓS ATUALIZAR** • Se já usava SSH_XHTTP, HCR com TLS, Proxy Python, SlowDNS ou Telegram, abra **05 → 39 → 40**. A opção identifica os caminhos antigos de credenciais do systemd. Confira a lista e digite **S** para aplicar a correção. O gestor recarrega as unidades e não reinicia seus serviços. Reinicie cada serviço corrigido quando puder interromper as conexões.
+
 **USE EM INSTALAÇÕES COM MANIFESTO VÁLIDO E VERSÃO RECONHECIDA, INCLUSIVE O PAINEL COM MOLDURAS.** A troca preserva os cadastros e substitui o último backup do atualizador. Para desfazer, acesse **06 → 08** antes de fazer outra atualização. Arquivos alterados localmente bloqueiam a troca.
 
 ## VERIFICAÇÃO LOCAL COM GIT
@@ -90,10 +92,10 @@ sudo bash install.sh
 | **01 → 11** | **TELEGRAM** • Bot exclusivo, sem webhook. Somente o administrador pode consultar `/status` no privado. |
 | **05 → 05** | **SSH_XHTTP** • TLS local em 127.0.0.1, porta padrão 8443. Usa o executável BHTTP sem abrir a porta do BHTTP. |
 | **05 → 07** | **PROXY PYTHON** • TCP para SSH local, porta padrão 8081. |
-| **05 → 09** | **XRAY** • Controla uma unidade `xray.service` já instalada. |
+| **05 → 09** | **XRAY** • Controla `xray.service` já instalado. Opções 07 e 08 mostram portas e logs. |
 | **05 → 10** | **SHADOWSOCKS** • Pacote `shadowsocks-libev` do APT. |
-| **05 → 11** | **HYSTERIA UDP** • Controla uma unidade `hysteria-server.service` já instalada. |
-| **05 → 13** | **BTUN** • Serviço local AMD64 para VPS com TUN e PAM preparados. A opção 07 mantém o teste isolado. |
+| **05 → 11** | **HYSTERIA UDP** • Controla `hysteria-server.service` já instalado. Opções 07 e 08 mostram portas e logs. |
+| **05 → 13** | **BTUN** • Serviço local AMD64. Use 07 para o teste isolado e 11 para preparar a TUN até a próxima reinicialização. É necessário um perfil PAM dedicado. |
 | **05 → 14** | **SLOWDNS** • UDP 5300. Gera chaves na VPS. A opção 07 mostra a chave pública. |
 | **05 → 17** | **WEBSOCKET** • Websockify para SSH local, porta padrão 8080. |
 | **05 → 22** | **BADVPN** • UDPGW local. |
@@ -105,6 +107,8 @@ O Proxy Python, o WebSocket e o SlowDNS escutam em 127.0.0.1 por padrão. O aces
 A opção 05 permite consultar serviços e instalar pacotes disponíveis no APT, incluindo OpenVPN, Stunnel, Squid, SSLH, Dante, V2Ray, Nginx, Dropbear e Fail2ban. A instalação depende dos repositórios do sistema. Cada pacote pode exigir configuração própria e iniciar serviços. Confira as portas antes de confirmar. A instalação de pacotes pelo APT fica fora da restauração do menu.
 
 **[CONFIGURAR ATUALIZAÇÕES COM SHA-256 E GITHUB RELEASES](docs/atualizacoes.md)**
+
+**[TESTES AUTOMATIZADOS EM AMD64 E ARM64](https://github.com/PhoenixxZ2023/TurboGH/actions/runs/49239236504)**
 
 **[COMPILAÇÃO E TESTES DE HCR E BHTTP](docs/modulos.md)**
 
