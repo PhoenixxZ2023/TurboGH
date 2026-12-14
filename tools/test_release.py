@@ -52,7 +52,7 @@ class Release(unittest.TestCase):
             self.assertRaises(ValueError,mod.render,kind,'127.0.0.1','22;id',22)
         unit=mod.render('xhttp','127.0.0.1',8443,22)
         self.assertIn('-listen= -xhttp-listen 127.0.0.1:8443',unit)
-        self.assertIn('-tls-cert %d/cert -tls-key %d/key',unit)
+        self.assertIn('-tls-cert ${CREDENTIALS_DIRECTORY}/cert -tls-key ${CREDENTIALS_DIRECTORY}/key',unit)
         unit=mod.render('btun','127.0.0.1',7301)
         self.assertIn('-auth pam -pam-service turbogh-btun',unit)
         self.assertIn('-udp-listen 127.0.0.1:7301',unit)
@@ -75,6 +75,82 @@ class Release(unittest.TestCase):
             for code in codes:
                 self.assertIn(code+')',body)
             self.assertIn('00',codes)
+
+    def test_reparar(self):
+        unit=self.root/'turbogh-xhttp.service'
+        new=mod.render('xhttp','127.0.0.1',8443,22)
+        old=new.replace('${CREDENTIALS_DIRECTORY}/','%d/')
+        unit.write_text(old)
+        external=self.root/'hcr-server.service'
+        external.write_text('externa')
+        with patch.object(mod,'UNITS',self.root), patch.object(mod.os,'geteuid',return_value=0), \
+             patch.object(mod,'trusted',create=True), patch.object(mod,'ctl') as ctl, \
+             patch.object(mod.subprocess,'check_output',side_effect=['error','loaded']), \
+             patch('builtins.input',side_effect=['','S','S']):
+            mod.repair_credentials()
+            self.assertEqual(unit.read_text(),old)
+            self.assertRaises(ValueError,mod.repair_credentials)
+            self.assertEqual(unit.read_text(),old)
+            mod.repair_credentials()
+            self.assertEqual(unit.read_text(),new)
+            mod.repair_credentials()
+            self.assertEqual(ctl.call_args_list,[call('daemon-reload')]*3)
+            self.assertEqual(external.read_text(),'externa')
+
+    def test_tun_conflict(self):
+        mod.check_network([{'dst':'default'},{'dst':'172.16.0.0/16'}])
+        for conflict in ('10.77.1.0/24','10.77.0.0/16','10.0.0.0/8','10.77.0.1'):
+            self.assertRaises(ValueError,mod.check_network,[{'dst':conflict}])
+
+    def test_tun_cancel(self):
+        with patch.object(mod,'check_btun_host'), patch.object(mod,'btun_user',return_value=None), \
+             patch.object(Path,'exists',return_value=False), patch.object(mod,'run') as run, \
+             patch.object(mod.subprocess,'check_output',return_value=b'[]'), patch('builtins.input',return_value=''):
+            mod.prepare_tun()
+            run.assert_not_called()
+
+    def test_tun_rollback(self):
+        with patch.object(mod,'check_btun_host'), patch.object(mod,'btun_user',return_value=1234), \
+             patch.object(Path,'exists',return_value=False), patch.object(Path,'read_text',return_value='1234'), \
+             patch.object(mod,'run',side_effect=[None,ValueError,None]) as run, \
+             patch.object(mod.subprocess,'check_output',return_value=b'[]'), patch('builtins.input',return_value='S'):
+            self.assertRaises(ValueError,mod.prepare_tun)
+            run.assert_called_with('ip','tuntap','del','dev','tgbtun0','mode','tun')
+
+    def test_existing_services(self):
+        source=(ROOT/'core/menu').read_text().split('existing_service() {')[1].split('protocols() {')[0]
+        code='existing_service() {'+source+"""
+page(){ rows=(); }
+items(){ :; }
+pause(){ :; }
+pick(){ read -r selection; }
+systemctl(){
+    case "$*" in
+        *LoadState*) echo loaded ;;
+        *ActiveState*) echo active ;;
+        *) echo "$*" ;;
+    esac
+}
+existing_service "$1"
+"""
+        for name in ('xray.service','hysteria-server.service'):
+            result=subprocess.run(['bash','-c',code,'test',name],input='3\nn\n2\ns\n0\n',
+                                  capture_output=True,text=True,timeout=4,check=True)
+            self.assertIn('start '+name,result.stdout)
+            self.assertNotIn('stop '+name,result.stdout)
+            self.assertIn('ALTERAÇÃO CONFIRMADA',result.stdout)
+
+    def test_modelos_systemd(self):
+        for kind in mod.KINDS:
+            unit=mod.render(kind,'127.0.0.1',8443,22,'ns.example.org')
+            self.assertNotIn('%d/',unit)
+            if 'LoadCredential=' in unit:
+                self.assertIn('${CREDENTIALS_DIRECTORY}/', unit)
+            if shutil.which('systemd-analyze'):
+                import re
+                path=self.root/f'turbogh-{kind}.service'
+                path.write_text(re.sub(r'ExecStart=\S+', 'ExecStart=/usr/bin/true',unit))
+                subprocess.run(['systemd-analyze','verify',str(path)],check=True,capture_output=True)
 
     def test_bot(self):
         msg = {'chat':{'id':4,'type':'private'},'from':{'id':4},'text':'/status'}
@@ -458,7 +534,7 @@ finish_change(){ :; }
                 self.assertNotIn('0.0.0.0',unit)
             elif name=='hcr-server':
                 self.assertIn('LoadCredential=key:',unit)
-                self.assertIn('--tls-key %d/key',unit)
+                self.assertIn('--tls-key ${CREDENTIALS_DIRECTORY}/key',unit)
 
     def test_incomplete_settings(self):
         self.shell("read_settings <(echo BHTTP_PORT=80) BHTTP_PORT BHTTP_SSH",False)

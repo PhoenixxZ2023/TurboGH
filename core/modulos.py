@@ -174,17 +174,74 @@ def local_tls():
     run('openssl','x509','-in',str(crt),'-noout','-checkend','0','-fingerprint','-sha256')
 
 
-def btun_ready():
-    import pwd
+def check_btun_host():
     if os.uname().machine != 'x86_64' or not Path('/dev/net/tun').is_char_device():
         raise ValueError('BTUN EXIGE AMD64 E DISPOSITIVO TUN')
-    if not Path('/etc/pam.d/turbogh-btun').is_file():
+    profile = Path('/etc/pam.d/turbogh-btun')
+    if not profile.is_file() or not profile.stat().st_size:
         raise ValueError('FALTA O PERFIL PAM DEDICADO /etc/pam.d/turbogh-btun')
-    trusted(Path('/etc/pam.d/turbogh-btun'))
+    trusted(profile)
+
+
+def btun_user():
+    import pwd
     try:
-        uid = pwd.getpwnam('turbogh-btun').pw_uid
+        account = pwd.getpwnam('turbogh-btun')
     except KeyError:
-        raise ValueError('FALTA A CONTA DE SERVIÇO turbogh-btun') from None
+        return None
+    if (not account.pw_uid or not account.pw_gid or account.pw_shell not in
+            ('/usr/sbin/nologin','/sbin/nologin','/bin/false')):
+        raise ValueError('CONTA DE SERVIÇO INCOMPATÍVEL • NENHUMA ALTERAÇÃO')
+    return account.pw_uid
+
+
+def check_network(routes):
+    import ipaddress
+    subnet = ipaddress.ip_network('10.77.0.0/16')
+    for route in routes:
+        dst = route.get('dst','default')
+        if dst not in ('default','0.0.0.0/0') and subnet.overlaps(ipaddress.ip_network(dst,strict=False)):
+            raise ValueError('REDE 10.77.0.0/16 EM USO • INTERFACE NÃO CRIADA')
+
+
+def prepare_tun():
+    check_btun_host()
+    uid = btun_user()
+    interface = Path('/sys/class/net/tgbtun0')
+    if interface.exists():
+        btun_ready()
+        print('INTERFACE JÁ CONFIGURADA')
+        return
+    check_network(json.loads(subprocess.check_output(['ip','-j','-4','route','show','table','all'])))
+    print('INTERFACE tgbtun0 • 10.77.0.1/16 • SEM NAT OU ENCAMINHAMENTO')
+    print('A INTERFACE PERSISTE ATÉ REINICIAR A VPS. A CONTA DE SERVIÇO É MANTIDA.')
+    if uid is None:
+        print('SERÁ CRIADA A CONTA DE SISTEMA turbogh-btun SEM SHELL OU SENHA.')
+    if input('PREPARAR A INTERFACE? [s/N] ► ').strip().upper() not in ('S','SIM'):
+        return
+    if uid is None:
+        run('/usr/sbin/useradd','--system','--no-create-home','--home-dir','/nonexistent',
+            '--shell','/usr/sbin/nologin','--user-group','turbogh-btun')
+        uid = btun_user()
+        if not uid:
+            raise ValueError('CONTA DE SERVIÇO NÃO CONFIRMADA')
+    run('ip','tuntap','add','dev','tgbtun0','mode','tun','user',str(uid))
+    try:
+        run('ip','addr','add','10.77.0.1/16','dev','tgbtun0')
+        run('ip','link','set','dev','tgbtun0','up')
+        btun_ready()
+    except BaseException:
+        if (interface/'owner').read_text().strip()==str(uid):
+            run('ip','tuntap','del','dev','tgbtun0','mode','tun')
+        raise
+    print('INTERFACE PRONTA • USE 01 PARA CONFIGURAR O SERVIÇO LOCAL')
+
+
+def btun_ready():
+    check_btun_host()
+    uid = btun_user()
+    if not uid:
+        raise ValueError('CONTA DE SERVIÇO AUSENTE • USE A OPÇÃO 11')
     owner = Path('/sys/class/net/tgbtun0/owner')
     if not uid or not owner.is_file() or owner.read_text().strip()!=str(uid):
         raise ValueError('TUN tgbtun0 DEVE SER PERSISTENTE E PERTENCER AO SERVIÇO')
@@ -243,12 +300,14 @@ def render(kind, bind='127.0.0.1', listen=0, target=0, domain=''):
             creds.append('key:'+str(CONFIG/'server.key'))
             cmd = (f'/usr/local/lib/turbogh/dnstt-server -udp {bind}:{listen} '
                    f'-privkey-file %d/key {zone(domain)} 127.0.0.1:{target}')
+    cmd = cmd.replace('%d/', '${CREDENTIALS_DIRECTORY}/')
     credentials = ''.join('LoadCredential='+c+'\n' for c in creds)
+    condition = 'ConditionPathExists=/sys/class/net/tgbtun0\n' if kind=='btun' else ''
     caps = 'CAP_NET_BIND_SERVICE' if 0 < listen < 1024 else ''
     return MARK+f"""[Unit]
 Description=TurboGH {kind}
 After=network-online.target
-[Service]
+{condition}[Service]
 {identity}
 NoNewPrivileges=yes
 PrivateTmp=yes
@@ -348,7 +407,10 @@ def configure(kind, name, path):
         else:
             time.sleep(1)
             ctl('is-active','--quiet',name)
-        ctl('enable',name)
+        if kind != 'btun' or was_enabled:
+            ctl('enable',name)
+        else:
+            print('BTUN • INÍCIO MANUAL. USE 08 SOMENTE SE A TUN FOR RECRIADA NO BOOT.')
     except BaseException:
         subprocess.call(['systemctl','stop',name])
         if not was_enabled:
@@ -363,6 +425,72 @@ def configure(kind, name, path):
             ctl('start',name)
         raise
     print('SERVIÇO ATIVO')
+
+
+def repair_credentials():
+    """Só altera os argumentos de credenciais das unidades geradas pelo painel."""
+    if os.geteuid():
+        raise ValueError('REQUER ROOT')
+    candidates = {'turbogh-'+k+'.service': MARK for k in ('xhttp','python','telegram','slowdns')}
+    candidates['hcr-server.service'] = '# TurboGH local\n'
+    changes = {}
+    for name, mark in candidates.items():
+        path = UNITS/name
+        if not os.path.lexists(path):
+            continue
+        try:
+            trusted(path)
+            if name != 'hcr-server.service':
+                owned(name,path)
+            if any(os.path.lexists(Path(base)/(name+suffix))
+                   for base in ('/run/systemd/system','/usr/lib/systemd/system','/lib/systemd/system')
+                   for suffix in ('','.d')) or os.path.lexists(str(path)+'.d'):
+                raise ValueError()
+            old = path.read_bytes()
+            if not old.startswith(mark.encode()) or b'\nDynamicUser=yes\n' not in old:
+                raise ValueError()
+            lines = old.splitlines(keepends=True)
+            starts = [i for i,x in enumerate(lines) if x.startswith(b'ExecStart=')]
+            if len(starts)!=1:
+                raise ValueError()
+            i = starts[0]
+            args = lines[i]
+            refs = re.findall(rb' %d/(cert|key|program)(?=\s|$)',args)
+            if not refs:
+                continue
+            if any(b'\nLoadCredential='+ref+b':/' not in old for ref in refs):
+                raise ValueError()
+            lines[i] = re.sub(rb' %d/(?=(?:cert|key|program)(?:\s|$))', b' ${CREDENTIALS_DIRECTORY}/',args)
+            changes[path] = (old,b''.join(lines),path.stat().st_mode & 0o777)
+            print('CORREÇÃO DISPONÍVEL •',name)
+        except (ValueError,OSError):
+            print('UNIDADE EXTERNA OU INCOMPATÍVEL PRESERVADA •',name)
+    if not changes:
+        print('NENHUMA UNIDADE COMPATÍVEL PENDENTE')
+        return
+    if input('CORRIGIR CAMINHOS SEM REINICIAR SERVIÇOS? [s/N] ► ').strip().upper() not in ('S','SIM'):
+        return
+    updated = []
+    try:
+        for path,(old,new,mode) in changes.items():
+            trusted(path)
+            if path.read_bytes()!=old:
+                raise ValueError('UNIDADE ALTERADA DURANTE A REVISÃO')
+            atomic(path,new,mode)
+            updated.append(path)
+        ctl('daemon-reload')
+        for path in updated:
+            state = subprocess.check_output(['systemctl','show',path.name,'-p','LoadState','--value'],text=True)
+            if state.strip() != 'loaded':
+                raise ValueError('SYSTEMD NÃO CARREGOU '+path.name)
+    except BaseException:
+        for path in updated:
+            old,_,mode = changes[path]
+            atomic(path,old,mode)
+        if updated:
+            ctl('daemon-reload')
+        raise
+    print('UNIDADES CORRIGIDAS • REINICIE CADA SERVIÇO PELO MENU QUANDO CONVENIENTE')
 
 
 def manage_module(kind):
@@ -383,10 +511,11 @@ def manage_module(kind):
                        '4':'PARAR','5':'REMOVER','6':'LOGS'}
             actions.update({'8':'ATIVAR NO INÍCIO','9':'DESATIVAR NO INÍCIO','10':'REINICIAR'})
             if kind=='btun':
+                actions['11']='PREPARAR TUN LOCAL ATÉ REINICIAR'
                 actions['7']='TESTE TEMPORÁRIO EM REDE ISOLADA'
             if kind=='slowdns':
                 actions['7']='CHAVE PÚBLICA'
-            panel(KINDS[kind], *(f'{int(k):02} {v}' for k,v in actions.items()), '00 VOLTAR')
+            panel(KINDS[kind], *(f'{int(k):02} {v}' for k,v in sorted(actions.items(),key=lambda x:int(x[0]))), '00 VOLTAR')
             selected=input('OPÇÃO ► ').lstrip('0')
             if not selected:
                 return
@@ -395,6 +524,8 @@ def manage_module(kind):
             panel(KINDS[kind], actions[selected])
             if selected=='1':
                 configure(kind,name,path)
+            elif selected=='11' and kind=='btun':
+                prepare_tun()
             elif selected=='7' and kind=='btun':
                 run('bash','/etc/adm-lite/menu-bhttp','teste-btun')
                 continue
@@ -431,7 +562,9 @@ def manage_module(kind):
 
 if __name__=='__main__' and sys.argv[1:2]==['modulo']:
     try:
-        if sys.argv[2]=='bot':
+        if sys.argv[2]=='reparar':
+            repair_credentials()
+        elif sys.argv[2]=='bot':
             bot()
         elif sys.argv[2]=='tcp':
             asyncio.run(python_service(sys.argv[3],port(sys.argv[4]),port(sys.argv[5])))

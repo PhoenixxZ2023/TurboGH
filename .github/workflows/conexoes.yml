@@ -1,17 +1,27 @@
 name: Conferir conexões no Ubuntu 22.04
 on:
   push:
-    branches: [integracao/conexoes]
+    branches: [integracao/conexoes, entrega/ubuntu22]
 permissions:
   contents: read
 jobs:
   validar:
-    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [ubuntu-22.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.sistema }}
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Validar credencial pública em serviço temporário sem privilégios
+        run: |
+          sudo systemd-run --wait --collect --quiet \
+            --property=DynamicUser=yes --property=NoNewPrivileges=yes \
+            --property=LoadCredential=exemplo:/etc/os-release \
+            /usr/bin/cmp /etc/os-release '${CREDENTIALS_DIRECTORY}/exemplo'
       - name: Verificar instalador, navegação e reversão em diretórios temporários
         run: |
           bash install.sh --check
