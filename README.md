@@ -95,7 +95,7 @@ sudo bash install.sh
 | **05 → 09** | **XRAY** • Controla `xray.service` já instalado. Opções 07 e 08 mostram portas e logs. |
 | **05 → 10** | **SHADOWSOCKS** • Pacote `shadowsocks-libev` do APT. |
 | **05 → 11** | **HYSTERIA UDP** • Controla `hysteria-server.service` já instalado. Opções 07 e 08 mostram portas e logs. |
-| **05 → 13** | **BTUN** • Serviço local AMD64. Use 07 para o teste isolado e 11 para preparar a TUN até a próxima reinicialização. É necessário um perfil PAM dedicado. |
+| **05 → 13** | **BTUN** • Serviço local AMD64. Use 07 para o teste isolado e 11 para preparar a TUN até a próxima reinicialização. Veja [PAM dedicado ao BTUN](#pam-dedicado-ao-btun). |
 | **05 → 14** | **SLOWDNS** • UDP 5300. Gera chaves na VPS. A opção 07 mostra a chave pública. |
 | **05 → 17** | **WEBSOCKET** • Websockify para SSH local, porta padrão 8080. |
 | **05 → 22** | **BADVPN** • UDPGW local. |
@@ -123,3 +123,27 @@ A opção 05 permite consultar serviços e instalar pacotes disponíveis no APT,
 ## CRÉDITOS
 
 **PROJETO DERIVADO DE CHUMOGH, ADMCGH E LATAM. CONSULTE A [LICENÇA MIT](LICENSE).**
+
+## **PAM DEDICADO AO BTUN**
+
+**OPCIONAL • UBUNTU 22.04 COM SYSTEMD** — Após instalar o painel, execute o bloco abaixo como root antes de preparar a TUN. O pacote `pamtester` precisa estar disponível no APT. Use uma VPS descartável na primeira validação.
+
+```bash
+(
+  set -eu
+  arquivo=$(mktemp)
+  trap 'rm -f -- "$arquivo"' EXIT
+  curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/TurboGH/32e06d8e9a76fd34e593d94d74b65afa2aa1b064/tools/pam_btun.py -o "$arquivo"
+  printf '%s  %s\n' '801f73d4304600019e944213be4edbdc9143e29d7439b9e90988ee4925328777' "$arquivo" | sha256sum -c -
+  apt-get update
+  apt-get install -y --no-install-recommends pamtester
+  /usr/bin/python3 -I -B "$arquivo" instalar
+  systemctl is-active turbogh-btun-pam.socket
+)
+```
+
+**USO** — Aguarde `active`. Escolha **05 → 13 → 11** para preparar a TUN e volte ao submenu **05 → 13**. O BTUN continua local. O instalador preserva configurações diferentes e cria a conta de serviço `turbogh-btun` se necessário. O socket inicia com o sistema. A interface TUN precisa ser preparada novamente após reiniciar. Os dois painéis usam a mesma faixa de rede para a TUN. Teste um por vez em VPS separadas.
+
+**AUTENTICAÇÃO** — Use a senha Linux da conta criada pelo próprio painel, com grupo privado e sem grupos extras. O perfil `/etc/pam.d/turbogh-btun` encaminha a verificação por socket Unix exclusivo para um processo local temporário, executado como root. Ele valida o cadastro e exige autenticação e aprovação da conta pelo PAM local (`pam_unix`). Não há chave compartilhada, token HMAC ou alteração em `/etc/pam.d/sshd`. A senha deve ter de 1 a 511 bytes, sem quebra de linha. Bloquear uma conta impede novas autenticações. As sessões abertas continuam ativas.
+
+**DESATIVAR** — Pare primeiro o BTUN no painel. Execute `systemctl disable --now turbogh-btun-pam.socket` para bloquear novas verificações. Os perfis continuam instalados. Para reativar, execute `systemctl enable --now turbogh-btun-pam.socket`. A remoção do painel não remove este complemento.
