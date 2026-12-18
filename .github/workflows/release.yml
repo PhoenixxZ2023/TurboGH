@@ -1,7 +1,7 @@
 name: Publicar TurboGH
 on:
   push:
-    branches: [main, entrega/hcr-compat1]
+    branches: [main, entrega/bhttp-btun]
     paths: ['tools/hcr-compat.patch', 'tools/hcr_compat_test.go', 'tools/build_protocol.py', '.github/workflows/release.yml']
   workflow_dispatch:
     inputs:
@@ -20,8 +20,8 @@ jobs:
     if: >-
       github.repository == 'PhoenixxZ2023/TurboGH' &&
       ((github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
-      github.event.before == '4ed7ab645141d63c54a3ea0de8911771792d08c5')) ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/entrega/hcr-compat1'))
+      github.event.before == '9add2eeef2346fcec8e43e699ee57fda8f64f5f5')) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/entrega/bhttp-btun'))
     strategy:
       matrix:
         include:
