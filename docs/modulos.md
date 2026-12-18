@@ -2,6 +2,16 @@
 
 A instalação inicial deixa os serviços opcionais desligados. A atualização com `--upgrade` exige um painel reconhecido com manifesto íntegro.
 
+## HCR COMPAT1
+
+O módulo HCR com sufixo `-compat1` aceita a abertura estendida do HCR 2.0 e a abertura compacta de Forjado e Game no mesmo serviço. A forma de confirmar os envios é escolhida por sessão. A negociação estendida respeita o menor limite de quadro entre cliente e servidor. Não exige alteração do aplicativo.
+
+Quando a versão estiver publicada, use **06 → 03** para atualizar somente o HCR e **06 → 07** para conferir sua integridade. Uma reinicialização pode interromper conexões. Confira o serviço em **05 → 37**. Em caso de problema, **06 → 08** restaura a última alteração registrada pelo atualizador.
+
+O servidor continua exigindo o token da sessão. O login e a chave de host continuam sob responsabilidade do SSH. Mantenha o transporte e o certificado configurados no perfil. A atualização não abre novas portas nem altera o firewall.
+
+O compilador valida as fontes fixadas do HCR2026 e aplica `tools/hcr-compat.patch` em uma cópia temporária. Ele confere o SHA-256 do resultado, executa os testes de ambos os formatos e registra os hashes nos metadados. Não é necessário editar o repositório de origem.
+
 ## RECURSOS RECUPERADOS
 
 - **USUÁRIOS ONLINE** mostra nomes, sessões por usuário e totais. Conta sessões identificáveis de contas gerenciadas pelo TurboGH pelos processos do OpenSSH, inclusive sem terminal. Dropbear e formatos de processo desconhecidos podem ficar de fora.
