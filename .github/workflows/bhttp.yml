@@ -1,0 +1,41 @@
+name: BHTTP v1 e v2 em loopback
+on:
+  push:
+    branches: [entrega/bhttp-btun]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bhttp:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir origem e SHA-256
+        run: |
+          set -eu
+          xzcat prebuilt/${{ matrix.arch }}/BHTTP.xz > "$RUNNER_TEMP/bhttp"
+          expected=$(PYTHONPATH=tools python3 -c 'import stage_modules as m; print(m.DIGESTS["${{ matrix.arch }}"]["BHTTP"])')
+          echo "$expected  $RUNNER_TEMP/bhttp" | sha256sum -c -
+          source core/service-guard.sh
+          eval "$(sed -n '/^portas_bhttp() {/,/^}/p' core/menu-bhttp)"
+          portas_bhttp 80 22
+          if portas_bhttp 80 80; then exit 1; fi
+          bash -n core/menu-bhttp
+          python3 tools/verify_all.py
+          python3 tools/test_release.py
+          python3 tools/test_updates.py
+      - name: Validar transferência e confirmações nos dois sentidos
+        run: |
+          chmod 700 "$RUNNER_TEMP/bhttp"
+          timeout 45 python3 -IB tools/bhttp_ci.py "$RUNNER_TEMP/bhttp"

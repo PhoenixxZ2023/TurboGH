@@ -121,6 +121,11 @@ EOF
     systemctl daemon-reload
 }
 
+portas_bhttp() {
+    valid_port "$1" && valid_port "$2" || return 1
+    [[ $1 != "$2" ]] || fail 'A PORTA BHTTP DEVE SER DIFERENTE DA PORTA SSH'
+}
+
 install_bhttp() {
     tg_screen 'INSTALAR BHTTP' 'PORTA DE ESCUTA|80' 'SSH LOCAL|22'
     read -p "$(echo -e "\033[1;33m PORTA DE ESCUTA (--port) [PADRÃO 80]: \033[0m")" in_port
@@ -130,7 +135,7 @@ install_bhttp() {
     BHTTP_SSH=${in_ssh:-22}
 
     free_port tcp "$BHTTP_PORT"
-    valid_port "$BHTTP_SSH"
+    portas_bhttp "$BHTTP_PORT" "$BHTTP_SSH" || return 1
     begin_change bhttp "$BHTTP_CONF"
     save_bhttp_conf
     render_bhttp_service
@@ -165,6 +170,7 @@ menu_bhttp() {
                 read -p "$(echo -e "\033[1;33m NOVA PORTA DE ESCUTA: \033[0m")" n_port
                 if [[ -n "$n_port" ]]; then
                     free_port tcp "$n_port" || continue
+                    portas_bhttp "$n_port" "$BHTTP_SSH" || continue
                     BHTTP_PORT="$n_port"
                     begin_change bhttp "$BHTTP_CONF"
                     save_bhttp_conf && render_bhttp_service && systemctl restart bhttp || exit 1
@@ -175,7 +181,7 @@ menu_bhttp() {
             2)
                 read -p "$(echo -e "\033[1;33m NOVO DESTINO SSH: \033[0m")" n_ssh
                 if [[ -n "$n_ssh" ]]; then
-                    valid_port "$n_ssh" || continue
+                    portas_bhttp "$BHTTP_PORT" "$n_ssh" || continue
                     BHTTP_SSH="$n_ssh"
                     begin_change bhttp "$BHTTP_CONF"
                     save_bhttp_conf && render_bhttp_service && systemctl restart bhttp || exit 1
@@ -184,11 +190,13 @@ menu_bhttp() {
                 fi
                 ;;
             3)
+                portas_bhttp "$BHTTP_PORT" "$BHTTP_SSH" || continue
                 systemctl restart bhttp || exit 1
                 healthy bhttp tcp:$BHTTP_PORT || exit 1
                 ;;
             4)
                 if systemctl is-active --quiet bhttp; then systemctl stop bhttp; continue; fi
+                portas_bhttp "$BHTTP_PORT" "$BHTTP_SSH" || continue
                 systemctl start bhttp || exit 1
                 healthy bhttp tcp:$BHTTP_PORT || exit 1
                 ;;

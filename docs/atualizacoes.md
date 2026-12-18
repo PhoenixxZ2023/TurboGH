@@ -33,7 +33,7 @@ O verificador usa Python 3.9+. Para um serviço ativo também requer systemd e s
 | **01** | Atualizar os arquivos gerenciados do menu |
 | **02** | Atualizar todos os binários presentes na publicação atual |
 | **03 / 04** | Atualizar HCR ou BHTTP |
-| **05** | Atualizar o arquivo BTUN. O serviço completo continua suspenso |
+| **05** | Atualizar o arquivo BTUN. O serviço local fica em **05 → 13** e exige AMD64, TUN e PAM |
 | **06** | Atualizar BadVPN |
 | **07** | Conferir a instalação e o SHA-256 dos binários locais |
 | **08** | Restaurar a última alteração concluída |

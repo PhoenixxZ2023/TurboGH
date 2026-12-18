@@ -181,6 +181,12 @@ def check_btun_host():
     if not profile.is_file() or not profile.stat().st_size:
         raise ValueError('FALTA O PERFIL PAM DEDICADO /etc/pam.d/turbogh-btun')
     trusted(profile)
+    if b'/usr/lib/turbogh-btun-pam.py' in profile.read_bytes():
+        sock = Path('/run/turbogh-btun-pam.sock')
+        if (sock.is_symlink() or not sock.is_socket() or
+                subprocess.run(['/usr/bin/systemctl','is-active','--quiet','turbogh-btun-pam.socket'],
+                               timeout=5).returncode):
+            raise ValueError('AUTENTICAÇÃO BTUN INDISPONÍVEL • VERIFIQUE turbogh-btun-pam.socket')
 
 
 def btun_user():
