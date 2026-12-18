@@ -1,0 +1,136 @@
+--- a/internal/hcr/server.go
++++ b/internal/hcr/server.go
+@@ -48,10 +48,12 @@
+ }
+ 
+ type session struct {
+-	id       SessionID
+-	token    Token
+-	target   net.Conn
+-	sourceIP string
++	extended     bool
++	pendingBytes int
++	id           SessionID
++	token        Token
++	target       net.Conn
++	sourceIP     string
+ 
+ 	mu             sync.Mutex
+ 	uploadNext     uint64
+@@ -202,6 +204,9 @@
+ 		if err := current.upload(request.Sequence, request.Payload); err != nil {
+ 			return errorResponse(request.Sequence, err.Error())
+ 		}
++		if current.extended {
++			response.Sequence++
++		}
+ 	case OperationDownload:
+ 		count := 1
+ 		if len(request.Payload) == 2 {
+@@ -229,7 +234,17 @@
+ 	case OperationCreate:
+ 		var zeroToken Token
+ 		var zeroID SessionID
+-		return request.SessionID != zeroID && request.Sequence == 0 && len(request.Payload) == 0 && request.Token == zeroToken
++		if request.SessionID == zeroID || request.Sequence != 0 || request.Token != zeroToken {
++			return false
++		}
++		if len(request.Payload) == 0 {
++			return true
++		}
++		if len(request.Payload) != 5 || request.Payload[0] != 1 {
++			return false
++		}
++		frame := binary.BigEndian.Uint32(request.Payload[1:])
++		return frame >= 1 && frame <= MaxPayloadSize-4
+ 	case OperationUpload:
+ 		return len(request.Payload) > 0
+ 	case OperationDownload:
+@@ -256,7 +271,12 @@
+ 	if err != nil {
+ 		return errorResponse(request.Sequence, "TARGET_UNAVAILABLE")
+ 	}
+-	current := &session{id: request.SessionID, target: target, sourceIP: sourceIP, uploadPending: make(map[uint64][]byte), downloadFrames: make(map[uint64][]byte), lastSeen: time.Now(), changed: make(chan struct{})}
++	frameSize := server.config.MaxDownloadFrame
++	extended := len(request.Payload) == 5
++	if extended {
++		frameSize = min(frameSize, int(binary.BigEndian.Uint32(request.Payload[1:])))
++	}
++	current := &session{extended: extended, id: request.SessionID, target: target, sourceIP: sourceIP, uploadPending: make(map[uint64][]byte), downloadFrames: make(map[uint64][]byte), lastSeen: time.Now(), changed: make(chan struct{})}
+ 	if _, err := rand.Read(current.token[:]); err != nil {
+ 		target.Close()
+ 		return errorResponse(request.Sequence, "TOKEN_FAILED")
+@@ -277,9 +297,13 @@
+ 	server.wait.Add(1)
+ 	go func() {
+ 		defer server.wait.Done()
+-		current.readTarget(server.config.MaxDownloadFrame, server.config.MaxReplayBytes)
++		current.readTarget(frameSize, server.config.MaxReplayBytes)
+ 	}()
+-	return Response{Status: StatusOK, Sequence: request.Sequence, Payload: append([]byte(nil), current.token[:]...)}
++	payload := append([]byte(nil), current.token[:]...)
++	if extended {
++		payload = binary.BigEndian.AppendUint32(append(payload, 1), uint32(frameSize))
++	}
++	return Response{Status: StatusOK, Sequence: request.Sequence, Payload: payload}
+ }
+ 
+ func (server *Server) sessionLimitReachedLocked(sourceIP string) bool {
+@@ -304,7 +328,15 @@
+ 	if sequence < current.uploadNext {
+ 		return nil
+ 	}
++	// O perfil estendido envia em ordem. O compacto permite várias conexões.
++	if sequence == ^uint64(0) || (current.extended && sequence != current.uploadNext) || sequence-current.uploadNext > 256 {
++		return errors.New("INVALID_SEQUENCE")
++	}
+ 	if _, exists := current.uploadPending[sequence]; !exists {
++		if sequence != current.uploadNext && current.pendingBytes+len(payload) > 8*1024*1024 {
++			return errors.New("UPLOAD_LIMIT")
++		}
++		current.pendingBytes += len(payload)
+ 		current.uploadPending[sequence] = append([]byte(nil), payload...)
+ 	}
+ 	for {
+@@ -312,10 +344,15 @@
+ 		if !exists {
+ 			break
+ 		}
++		if err := current.target.SetWriteDeadline(time.Now().Add(10 * time.Second)); err != nil {
++			current.closeLocked()
++			return errors.New("TARGET_BROKEN")
++		}
+ 		if err := writeAll(current.target, chunk); err != nil {
+ 			current.closeLocked()
+ 			return errors.New("TARGET_BROKEN")
+ 		}
++		current.pendingBytes -= len(chunk)
+ 		delete(current.uploadPending, current.uploadNext)
+ 		current.uploadNext++
+ 	}
+@@ -332,7 +369,7 @@
+ 			current.downloadFrames[current.downloadNext] = frame
+ 			current.downloadNext++
+ 			current.replayBytes += len(frame)
+-			if current.replayBytes > maxReplay {
++			if current.replayBytes > maxReplay || len(current.downloadFrames) > 16384 {
+ 				current.closeLocked()
+ 			}
+ 			current.notifyLocked()
+@@ -355,6 +392,7 @@
+ 			return nil, StatusClosed
+ 		}
+ 		if _, exists := current.downloadFrames[sequence]; exists {
++			count = min(count, len(current.downloadFrames))
+ 			frames := make([][]byte, 0, count)
+ 			total := 0
+ 			for offset := 0; offset < count; offset++ {
+@@ -393,7 +431,7 @@
+ func (current *session) acknowledge(sequence uint64) {
+ 	current.mu.Lock()
+ 	defer current.mu.Unlock()
+-	if sequence < current.downloadBase {
++	if sequence < current.downloadBase || sequence >= current.downloadNext {
+ 		return
+ 	}
+ 	for index := current.downloadBase; index <= sequence; index++ {

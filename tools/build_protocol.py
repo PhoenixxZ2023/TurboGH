@@ -57,6 +57,21 @@ def build(args):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         stage(name, args.source, work)
+        inputs = dict(spec['files'])
+        version = spec['version']
+        if name == 'HCR':
+            folder = Path(__file__).resolve().parent
+            patch = (folder/'hcr-compat.patch').read_bytes()
+            subprocess.run(['git','apply','--whitespace=error','-'], input=patch,
+                           cwd=work, env=env, check=True)
+            server = work/'internal/hcr/server.go'
+            if hashlib.sha256(server.read_bytes()).hexdigest() != 'dbc11d2bb346bdcfed8040a5ceb69474e6b074143efc77ef402f2f691f57bac8':
+                raise ValueError('HCR CORRIGIDO DIVERGENTE')
+            tests = (folder/'hcr_compat_test.go').read_bytes()
+            server.with_name('compat_test.go').write_bytes(tests)
+            inputs['tools/hcr-compat.patch'] = hashlib.sha256(patch).hexdigest()
+            inputs['tools/hcr_compat_test.go'] = hashlib.sha256(tests).hexdigest()
+            version += '-compat1'
 
         def run(*params):
             subprocess.run([go, *params], cwd=work, env=env, check=True)
@@ -65,9 +80,9 @@ def build(args):
         env.update(GOOS='linux', GOARCH=ARCH[arch])
         run('build', '-ldflags=-s -w', '-trimpath', '-o', 'server', './'+spec['command'])
         data = (work/'server').read_bytes()
-        record = dict(name=name, arch=arch, version=spec['version'], license=args.license,
+        record = dict(name=name, arch=arch, version=version, license=args.license,
                       source='PhoenixxZ2023/HCR2026' if name == 'HCR' else 'BTUN-1.0.44-servidor-source.zip',
-                      inputs=spec['files'], sha256=hashlib.sha256(data).hexdigest())
+                      inputs=inputs, sha256=hashlib.sha256(data).hexdigest())
         with target.open('xb') as stream:
             stream.write(data)
         target.chmod(0o755)

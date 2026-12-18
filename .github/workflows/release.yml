@@ -1,5 +1,8 @@
 name: Publicar TurboGH
 on:
+  push:
+    branches: [main, entrega/hcr-compat1]
+    paths: ['tools/hcr-compat.patch', 'tools/hcr_compat_test.go', 'tools/build_protocol.py', '.github/workflows/release.yml']
   workflow_dispatch:
     inputs:
       perfil:
@@ -14,7 +17,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && github.repository == 'PhoenixxZ2023/TurboGH'
+    if: >-
+      github.repository == 'PhoenixxZ2023/TurboGH' &&
+      ((github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
+      github.event.before == '4ed7ab645141d63c54a3ea0de8911771792d08c5')) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/entrega/hcr-compat1'))
     strategy:
       matrix:
         include:
@@ -55,7 +62,7 @@ jobs:
           git -C hcr checkout --detach 98769b529d6313c95bfdc7096cde1e866fa1a793
           python3 tools/build_protocol.py HCR hcr/source out --license "$LICENSE_REF"
       - name: Compilar SlowDNS e conferir módulos autorizados
-        if: inputs.perfil == 'completa'
+        if: github.event_name == 'push' || inputs.perfil == 'completa'
         env:
           ARCH: ${{ matrix.arch }}
         run: |
@@ -86,6 +93,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   release:
+    if: github.ref == 'refs/heads/main'
     needs: build
     environment: producao
     runs-on: ubuntu-24.04
@@ -102,7 +110,7 @@ jobs:
           path: inputs
       - name: Gerar e conferir o manifesto SHA-256
         env:
-          PROFILE: ${{ inputs.perfil }}
+          PROFILE: ${{ inputs.perfil || 'completa' }}
         run: |
           python3 tools/publish.py release "$PROFILE"
           cd dist
