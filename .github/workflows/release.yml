@@ -20,7 +20,7 @@ jobs:
     if: >-
       github.repository == 'PhoenixxZ2023/TurboGH' &&
       ((github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
-      github.event.before == '9add2eeef2346fcec8e43e699ee57fda8f64f5f5')) ||
+      github.event.before == 'c0adb377fba5de248cca18d7739f282bab8f0359')) ||
       (github.event_name == 'push' && github.ref == 'refs/heads/entrega/bhttp-btun'))
     strategy:
       matrix:
