@@ -2,6 +2,9 @@ name: BTUN local com PAM e TUN
 on:
   push:
     branches: [entrega/bhttp-btun]
+  pull_request:
+    branches: [main]
+    paths: ['tools/release.json', 'core/modulos.py', 'tools/btun_ci.py', '.github/workflows/btun.yml']
   workflow_dispatch:
 permissions:
   contents: read
