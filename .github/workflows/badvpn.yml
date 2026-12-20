@@ -1,0 +1,46 @@
+name: BadVPN publicado em loopback
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'core/menu'
+      - 'core/menu-badvpn'
+      - 'tools/badvpn_ci.py'
+      - '.github/workflows/badvpn.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  badvpn:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            arch: amd64
+            sha: 131ace75c92e55a35788d5e64541d6af6294d74ff3bf5b772527dcd0c46bf8f6
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+            sha: 86bdb66206b86dd3d50d32a327909369792fb4d83e46481a4d6f8b7aff948862
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar instalador e módulo do menu
+        run: |
+          bash install.sh --check
+          bash -n core/menu-badvpn
+      - name: Conferir arquivo oficial e exercitar UDP em loopback
+        env:
+          ARCH: ${{ matrix.arch }}
+          SHA256: ${{ matrix.sha }}
+        run: |
+          set -eu
+          binary="$RUNNER_TEMP/badvpn-udpgw"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 30 \
+            "https://github.com/PhoenixxZ2023/TurboGH/releases/download/turbogh-12/badvpn-udpgw-$ARCH" -o "$binary"
+          printf '%s  %s\n' "$SHA256" "$binary" | sha256sum --check --strict -
+          chmod 700 "$binary"
+          timeout 20 python3 -B tools/badvpn_ci.py "$binary"
