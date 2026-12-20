@@ -11,7 +11,7 @@
       "etc/adm-lite/menu-bhttp"
     ],
     "bash": true,
-    "sha256": "8dfe36e42d355eecb47d38777b8e2ee6bc7628f64dd50bb37b4f3a334aa5b3c5"
+    "sha256": "846f2d7daf440ce910575fe98723e8914252033fae1f4c5c48fa93b3ee281c25"
   },
   "core/menu-hcr": {
     "paths": [
@@ -67,7 +67,7 @@
       "etc/adm-lite/artefatos.py"
     ],
     "bash": false,
-    "sha256": "f7f6b7b7aba6105751782b8b2f7d9a7e4490743d402f338ab7ed67a79567813c"
+    "sha256": "207825d5b6a9bed9fbcec6f4aca13f1ba28f3d658df1766486679a6a93aba099"
   },
   "core/atualizar.py": {
     "paths": [

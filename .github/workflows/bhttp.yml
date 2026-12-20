@@ -2,6 +2,9 @@ name: BHTTP v1 e v2 em loopback
 on:
   push:
     branches: [entrega/bhttp-btun]
+  pull_request:
+    branches: [main]
+    paths: ['install.sh', 'tools/release.json', 'core/menu-bhttp', 'tools/bhttp_ci.py', '.github/workflows/bhttp.yml']
   workflow_dispatch:
 permissions:
   contents: read
