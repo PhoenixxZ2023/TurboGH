@@ -63,4 +63,10 @@ Para cada nome `HCR`, `BHTTP` ou `badvpn-udpgw`, a pasta `/usr/local/lib/turbogh
 
 A sequência de 65 testes passou no Ubuntu 22.04 AMD64 e Ubuntu 24.04 ARM64. O systemd recebeu uma credencial pública em um serviço temporário de cada ambiente. O teste local do SSH_XHTTP em AMD64 confirmou TLS 1.3, negociação HTTP/2 e o quadro SETTINGS. A simulação de atualização e restauração usou o painel 1f99b97 e um cadastro fictício.
 
-Continuam pendentes a autenticação PAM, o tráfego com TUN e cliente Android externo, a execução dos binários de rede em ARM64 e a validação dos serviços instalados na VPS. A aprovação dos testes não certifica uma instalação em produção.
+### Validação da versão turbogh-12
+
+- **BHTTP v1 e v2:** [os testes do GitHub Actions](https://github.com/PhoenixxZ2023/TurboGH/actions/runs/50519297941) transferiram dados em laboratório em AMD64 e ARM64.
+- **BTUN:** [o teste em AMD64](https://github.com/PhoenixxZ2023/TurboGH/actions/runs/50519297995) validou autenticação PAM e tráfego pela interface TUN em ambiente isolado. O BTUN publicado é somente AMD64.
+- **Instalador e arquivos:** a [publicação](https://github.com/PhoenixxZ2023/TurboGH/actions/runs/50519452309) validou a integridade dos arquivos da [release turbogh-12](https://github.com/PhoenixxZ2023/TurboGH/releases/tag/turbogh-12). O instalador baixado pelo endereço documentado também passou com `--check`.
+
+Ainda faltam testes do cliente Android pela rede externa e a validação na VPS de destino. Esses resultados não certificam uma instalação em produção.
