@@ -1,0 +1,41 @@
+name: SSH_XHTTP e WebSocket locais
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'core/menu'
+      - 'core/modulos.py'
+      - 'core/artefatos.py'
+      - 'prebuilt/*/BHTTP.xz'
+      - 'tools/stage_modules.py'
+      - 'tools/transportes_ci.py'
+      - '.github/workflows/transportes.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  transportes:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Instalar Websockify e cliente de teste pelo APT
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-remove --no-upgrade websockify python3-websocket
+      - name: Conferir instalador, navegação e unidades
+        run: |
+          bash install.sh --check
+          python3 -B tools/test_release.py
+      - name: Conferir transportes usando apenas 127.0.0.1
+        run: timeout 45 /usr/bin/python3 -B tools/transportes_ci.py ${{ matrix.arch }}
